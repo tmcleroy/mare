@@ -262,6 +262,7 @@ namespace {
 } // namespace
 
 CartPatch cartPatch = nullptr;
+std::string playerFiles;
 
 bool LoadNaomiSet(const std::string &where, const GameConfig &config, Naomi &naomi, std::string &error) {
     // (the set's zip or 7z, or the folder it is in: the BIOS set, naomi.zip or .7z, is looked for beside it)
