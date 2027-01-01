@@ -1078,9 +1078,11 @@ int main(int argc, char **argv) {
             return 1;
         }
     }
-    if (!loadState.empty()) {
+    // A state's file put on the board: one of --save-state's, or one of the game's program (its save slots, --state-out).
+    // False: it can't be read, or is another game's (the board may then be half the state's)
+    const auto putState = [&](const std::string &path) {
         std::vector<uint8_t> saved;
-        if (FILE *in = fopen(loadState.c_str(), "rb")) {
+        if (FILE *in = fopen(path.c_str(), "rb")) {
             fseek(in, 0, SEEK_END);
             saved.resize(static_cast<size_t>(ftell(in)));
             fseek(in, 0, SEEK_SET);
@@ -1090,22 +1092,33 @@ int main(int argc, char **argv) {
             fclose(in);
         }
         if (saved.empty() || !UnpackState(saved)) {
-            fprintf(stderr, "could not load %s\n", loadState.c_str());
-            return 1;
+            return false;
         }
         Archive ar(saved, false);
+        if (HasStateHead(saved)) {
+            ar.version = ReadStateHead(ar, config.count("id") ? config["id"] : "naomi");
+            if (!ar.version) {
+                return false;
+            }
+        }
         naomi->Serialize(ar);
         if (!ar.Ok()) {
-            fprintf(stderr, "could not load %s\n", loadState.c_str());
-            return 1;
+            return false;
         }
         if (training) {
-            // (the session as it was saved after the board, by --training runs; a state without it: the session on
-            // where the state is, not driven to the select screen again, which would hold the controls at nothing)
+            // (the session as it was saved after the board; a state without it: the session on where the state is, not
+            // driven to the select screen again, which would hold the controls at nothing)
             session::State(ar);
             if (!ar.Ok()) {
                 session::Resume();
             }
+        }
+        return true;
+    };
+    if (!loadState.empty()) {
+        if (!putState(loadState)) {
+            fprintf(stderr, "could not load %s\n", loadState.c_str());
+            return 1;
         }
         firstFrame = naomi->frame;
         fprintf(stderr, "state: loaded %s at frame %llu\n", loadState.c_str(), static_cast<unsigned long long>(firstFrame));
@@ -1586,28 +1599,7 @@ int main(int argc, char **argv) {
     for (uint64_t f = firstFrame; f < frames; f++) {
         if (const auto it = loadsAt.find(f); it != loadsAt.end()) {
             loadedBefore = f;
-            std::vector<uint8_t> saved;
-            if (FILE *in = fopen(it->second.c_str(), "rb")) {
-                fseek(in, 0, SEEK_END);
-                saved.resize(static_cast<size_t>(ftell(in)));
-                fseek(in, 0, SEEK_SET);
-                if (fread(saved.data(), 1, saved.size(), in) != saved.size()) {
-                    saved.clear();
-                }
-                fclose(in);
-            }
-            bool ok = !saved.empty() && UnpackState(saved);
-            if (ok) {
-                Archive ar(saved, false);
-                naomi->Serialize(ar);
-                ok = ar.Ok();
-                if (ok && training) {
-                    session::State(ar); // (as at the start: a state without the session's, the session on where it is)
-                    if (!ar.Ok()) {
-                        session::Resume();
-                    }
-                }
-            }
+            const bool ok = putState(it->second);
             fprintf(stderr, "state: %s %s before frame %llu (the board's frame now %llu)\n", ok ? "loaded" : "could not load",
                     it->second.c_str(), static_cast<unsigned long long>(f), static_cast<unsigned long long>(naomi->frame));
         }

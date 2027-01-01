@@ -593,7 +593,7 @@ void NativeVideo::Serialize(Archive &ar) {
         m_scenes.clear();
         m_lent = kNoneLent;
         m_open = nullptr;
-        for (uint64_t i = 0; i < count; i++) {
+        for (uint64_t i = 0; i < count && ar.Ok(); i++) {
             uint32_t b = 0;
             ar.Pod(b);
             ar.Vec(m_scenes[b]);
