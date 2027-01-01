@@ -1758,7 +1758,7 @@ inline constexpr recomp::i18n::Entry kKorean[] = {
     {"Make side art", "사이드 아트 만들기"},
     {"Make", "만들기"},
     {"Next frame", "다음 프레임"},
-    {"No backups yet.", "아직 백업이 없습니다."},
+    {"No backups yet. MARE makes one when it is updated.", "아직 백업이 없습니다. MARE를 업데이트할 때 만들어집니다."},
     {"Not used with a shader.", "셰이더와 함께 쓰이지 않습니다."},
     {"Nothing found", "찾은 항목 없음"},
     {"Off: no slowdown in busy scenes, unlike the arcade.", "끄기: 복잡한 장면에서도 느려지지 않습니다. 아케이드와 다릅니다."},

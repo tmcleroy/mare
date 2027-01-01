@@ -7,6 +7,7 @@ What a player notices, newest first.
 - **Virtua Fighter 4 Final Tuned**: no more walls and posts standing in the ring or floating behind it on the stages with a mirroring floor or water
   (Shun Di's, Aoi's and the harbor).
 - **Join Discord can be hidden**: a switch in Settings > General.
+- **Backups**: with no backup yet, Settings says when one is made, in place of a greyed Choose button. A backup copied into the folder shows up at once.
 
 ## 0.1.0-alpha.1: the first alpha
 
