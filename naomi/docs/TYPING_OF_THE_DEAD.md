@@ -4,23 +4,28 @@ The arcade set (MAME's `totd`) is the Japanese release, so its words are Japanes
 letters under it). The English words were only ever on the Dreamcast and PC versions. If you own one of those, the
 game can take its words from your copy as it loads. Your own word list works too.
 
+Choose them in MARE: the game's page has **Words**, with Japanese, English and each of your own lists. A change is used from
+the next time the game starts.
+
 None of these files are in this repository or in a release. Bring your own.
 
 ## English from the US Dreamcast disc (best)
 
 1. Get your disc's image as a `.chd` or as a `.gdi` with its track files. Redump's name for it is
    *Typing of the Dead, The (USA)*. Any CHD that MAME's `chdman` writes will work: LZMA, deflate, FLAC or Zstandard.
-2. Make a folder called `totd-dc` in your ROM folder, next to `totd.zip`, and put the image in it:
-
-   ```
-   roms/
-     totd.zip
-     totd-dc/
-       Typing of the Dead, The (USA).chd
-   ```
-
-   For a `.gdi`, put the `.gdi` file and all its `.bin` and `.raw` tracks in `totd-dc` together.
+2. Under **Words** on the game's page, press **Choose…** beside English words and pick the `.chd` or `.gdi`. It can stay where it is.
 3. Start The Typing of the Dead. The words are in English: the American release's.
+
+MARE also finds the disc by itself in a folder called `totd-dc` next to `totd.zip`:
+
+```
+roms/
+  totd.zip
+  totd-dc/
+    Typing of the Dead, The (USA).chd
+```
+
+For a `.gdi`, put the `.gdi` file and all its `.bin` and `.raw` tracks in `totd-dc` together.
 
 ## English from the PC release
 
@@ -35,7 +40,9 @@ If both the Dreamcast disc and the PC files are there, the game uses the disc.
 
 ## Your own words
 
-Make a text file called `totd-words.txt` next to `totd.zip`. Put one word or phrase on each line:
+Under **Words** on the game's page, **New** makes an empty list and opens it, and **Add…** copies a text file you have. You can keep
+several and switch between them. A file called `totd-words.txt` next to `totd.zip` is used as well. Put one word or phrase on
+each line:
 
 ```
 # lines starting with # are skipped
@@ -44,18 +51,18 @@ zombie apocalypse
 where's my keyboard?
 ```
 
-- Each line can be up to 40 characters: letters, digits, spaces and `! " # $ % & ' ( ) * , - . / : ? @`. Any other
-  line is left out, and the game says how many it skipped when it starts.
+- Each line can be up to 40 characters: letters, digits, spaces and `! " # $ % & ' ( ) * , - . / : ? @`. An
+  editor's curly quotes and long dashes count as plain ones. Any other line is left out, and MARE says which.
 - Your words go into every word list except the quizzes. Each slot gets the word of yours closest to it in how long it
   takes to type, so short words still come early in a stage and long ones late. A long list works best: words repeat
   when there are few.
 - They take the place of the English words if those are there, and of the Japanese ones if not.
-- To go back to the normal words, rename or delete the file.
+- To go back to the normal words, choose English or Japanese.
 
 ## What stays Japanese
 
-- The bosses' words. Both the Dreamcast disc and the PC release keep only placeholder lists for them.
-- The kana words at the very start of the first stage. They are built into the game's program, not stored as lists.
+- The bosses' words, unless you use a list of your own. Both the Dreamcast disc and the PC release keep only placeholder lists
+  for them.
 - The menus, the instructions and the story's captions. The romaji under each word still shows what to type.
 
 ## Typing

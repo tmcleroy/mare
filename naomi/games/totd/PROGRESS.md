@@ -44,8 +44,7 @@ release: each word is typed in romaji (or kana). The English-language versions w
   directory record pointed there (271 lists).
 - The number in each entry differs between the two (it goes with the text typed: the PC's goes with the English).
 - Not English: the bosses' lists (SB01: the PC's are its developers' stand-ins, ZEAL, QUAR, 1st BOSS; its bosses'
-  words not found in its executable or data), the first stage's opening kana (three lists built into the program at
-  0x8C14249C, 0x8C142630, 0x8C142BC4, not files), and every other text and picture (menus, instructions, the story's
+  words not found in its executable or data), and every other text and picture (menus, instructions, the story's
   captions). The romaji under each Japanese word still says what to type.
 - Seen headless (`--auto-type`, the program typing each word the game waits for): stage 1 to MISSION COMPLETED and
   into stage 2 in English (TEAR, SWEATER, MANIAC, RAW MEAT, OYSTER EXTRACT, E-MAIL, T-BONE STEAK); a word's box shows
@@ -82,6 +81,15 @@ release: each word is typed in romaji (or kana). The English-language versions w
   digits 9-12, space 2, punctuation 8-14). Each entry gets the player's word nearest its number (within a quarter of
   it, the least used of those; none so near, the nearest), so short words stay early and long ones late.
 - Seen headless: a 206-word test file, stage 1 played on `--auto-type` with its words (UNHOLLOW, WHERRYMAN, INTACTLY).
+
+## The opening words, and the choice in the launcher (2027-01-01)
+
+- The first stage's opening words are two tables in the program (0x0C142630, its 27th to 66th entries one kana each, and
+  0x0C142BC4, 60 of two to four), in the cart as they are in RAM from 0x0C020000. They are changed where they are, so a word must fit
+  its string's room: three letters mostly. In English they are the shortest list's (S000L010's) that fit; with the player's own list, theirs.
+- The launcher's Words card (launcher/src/words_card.inc) keeps the choice in words.ini in the game's folder, which the game is
+  given with --player-files (game.cfg's word_lists). With no words.ini: totd-words.txt beside the set, else English if found, else Japanese.
+- Seen headless, `--auto-type`: RAT, OK, ANT, SLUG in English; TI, SA, MA, HETA with Japanese chosen, as before.
 
 ## Facts found
 
