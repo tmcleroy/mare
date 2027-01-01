@@ -12,8 +12,8 @@ battle to themselves, an input display and a damage readout. Its dummy stands, j
 by the game at a difficulty of your choice; the game has no guarding or crouching, so the page has no Guards row and
 Dummy does no Crouches (a Crouches chosen before, or by the other side online, stands), and its answers after a hit
 wait for a state of being hit not found yet. Its Hit boxes page has where each fighter can be hit (an upright cylinder),
-their attacks (balls) and what else can hit: thrown things, shots, explosions. No frame data yet
-(games/pstone2/PROGRESS.md).
+their attacks (balls) and what else can hit: thrown things, shots, explosions. It has frame
+data and the frame meter (games/pstone2/PROGRESS.md).
 
 Dead or Alive 2 Millennium (`doa2m`) has a first page, not in the tables either: Start (both players in, each choosing
 a character, then a fight with the clock and health kept), Health refills, Clock runs, an input display and a combo

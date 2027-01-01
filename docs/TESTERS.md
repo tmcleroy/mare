@@ -94,7 +94,7 @@ To start again as new, quit MARE and move that folder away. That takes your save
   this. **Reset game** in the menu gets out of it.
 - **Fighters' Impact** can fill the screen with noise for about four seconds after a coin or Start in its demo, and some colors can be wrong in the
   next fight. **Picture noise fix** on the Game page prevents it. It is on in the Enhanced preset.
-- **Power Stone 2** has no first to 3, 5 or 10 online, and in a recording you can't take over the side the computer played. Its training mode has no frame data, frame meter or stage choice.
+- **Power Stone 2** has no first to 3, 5 or 10 online, and in a recording you can't take over the side the computer played. Its training mode has no stage choice.
 - **Metal Slug 6** has no hit boxes.
 - **Virtua Fighter 4 Final Tuned and Dead or Alive 2 Millennium** have no stage choice or corner reset in training.
 - **Guilty Gear XX, Guilty Gear XX Accent Core, Melty Blood Actress Again and Fist of the North Star** have one dummy recording slot instead of three, and no stage choice or corner reset in training.
