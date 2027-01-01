@@ -1796,7 +1796,7 @@ inline constexpr recomp::i18n::Entry kPortuguese[] = {
     {"Make side art", "Criar arte lateral"},
     {"Make", "Criar"},
     {"Next frame", "Próximo quadro"},
-    {"No backups yet.", "Nenhum backup ainda."},
+    {"No backups yet. MARE makes one when it is updated.", "Nenhum backup ainda. O MARE faz um quando é atualizado."},
     {"Not used with a shader.", "Não é usado com um shader."},
     {"Nothing found", "Nada encontrado"},
     {"Off: no slowdown in busy scenes, unlike the arcade.", "Desativado: sem lentidão em cenas cheias, diferente do arcade."},

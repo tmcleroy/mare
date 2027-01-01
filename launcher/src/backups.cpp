@@ -35,6 +35,7 @@ struct State {
     std::vector<backup::Kept> list;
     bool known = false, open = false, armed = false;
     std::string chosen, problem;
+    uint64_t listed = 0; // (when the list was read)
     uint64_t looked = 0; // (when for a game run by another program)
     bool played = false;
     int what = 0;
@@ -147,22 +148,28 @@ std::string Front::before_update() {
 void Front::tools_cards(App &app, float width) {
     State &s = the();
     backup::AddWords();
-    if (!s.known) {
+    // (with none, looked for again each second: one put in the folder by hand shows up)
+    if (const uint64_t now = SDL_GetTicks(); !s.known || (s.list.empty() && now - s.listed > 1000)) {
         s.list = backup::List(s.where.home);
         s.known = true;
+        s.listed = now;
     }
     const std::filesystem::path folder = s.where.home / backup::kFolder;
     layout::section("BACKUPS");
     ui::gap(10);
     layout::Card card(width);
-    const std::string about = s.list.empty() ? Tr("No backups yet.") : TrFormat("Settings and saves. Last backup: {}.", {when_of(s.list.front())});
-    layout::row(width, "Restore a backup", about.c_str(), 120.0f, 36.0f, [&] {
-        if (ui::button(s.open ? "Close###backups" : "Choose…###backups", Kind::Secondary, 120.0f, !s.list.empty())) {
-            s.open = !s.open;
-            s.known = s.armed = false; // (looked for again)
-            s.chosen.clear();
-        }
-    });
+    if (s.list.empty()) { // (no button: a greyed one looked broken)
+        s.open = false;
+        layout::row(width, "Restore a backup", Tr("No backups yet. MARE makes one when it is updated."), 0.0f, 36.0f, [] {});
+    } else {
+        layout::row(width, "Restore a backup", TrFormat("Settings and saves. Last backup: {}.", {when_of(s.list.front())}).c_str(), 120.0f, 36.0f, [&] {
+            if (ui::button(s.open ? "Close###backups" : "Choose…###backups", Kind::Secondary, 120.0f)) {
+                s.open = !s.open;
+                s.known = s.armed = false; // (looked for again)
+                s.chosen.clear();
+            }
+        });
+    }
     if (s.open) {
         if (const uint64_t now = SDL_GetTicks(); !s.looked || now - s.looked > 1000) {
             s.looked = now;
