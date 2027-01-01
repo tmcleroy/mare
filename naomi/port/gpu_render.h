@@ -286,6 +286,7 @@ private:
         Pvr *pvr = nullptr;
         const std::vector<uint32_t> *data = nullptr; // (the board's, read where it is until ReleaseScene)
         Pvr::WideView view;
+        std::vector<ta::Span> passesLeftOut; // (the passes of the lists this render does not draw)
         uint32_t textControl = 0, buffer = 0, background = 0, xclip = 0, yclip = 0;
         uint32_t width = 0, height = 0, side = 0, tw = 0, th = 0;
         unsigned scale = 1;

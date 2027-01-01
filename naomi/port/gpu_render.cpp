@@ -938,6 +938,7 @@ void GpuRenderer::Render(Pvr &pvr) {
     l.rounding = std::fegetround(); // (the game's thread's, which machine/sh4.cpp sets: the lists' floats as they were made here)
     l.view = pvr.wide;
     l.textControl = pvr.regs[ta::kTextControl >> 2];
+    l.passesLeftOut = ta::Scene::PassesOut(pvr.renderData, pvr);
     PixelsOf(pvr);
     l.sorted = SortedByChip(pvr);
     l.fineDepth = fineDepth;
@@ -1223,6 +1224,7 @@ void GpuRenderer::MakeLists() {
     }
     scene.measure = true;
     scene.seenOnly = l.view.pillarbox || (l.view.side <= 0 && l.view.squeeze == 1.0f); // (widened, the corners are moved first)
+    scene.passesLeftOut = &l.passesLeftOut;
     scene.Parse(*l.data);
     l.depthScale = DepthScale(scene.least, scene.most, l.backgroundZ);
     // (widescreen, video/wide.h: `side` more columns each side, the scene moved over by that; pillarboxed: the board's)

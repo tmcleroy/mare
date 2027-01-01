@@ -300,7 +300,11 @@ void NativeVideo::SetRegister(uint32_t offset, uint32_t value) {
             m_listInitAnnounced = true;
         }
         return;
-    case kTaListCont: return;
+    case kTaListCont:
+        if ((value & 0x80000000u) && m_sceneOpen) {
+            ta::MarkPass(SceneAt(m_sceneBase), state.regs);
+        }
+        return;
     default:
         if (offset >= 0x1000) {
             state.paletteGen++;

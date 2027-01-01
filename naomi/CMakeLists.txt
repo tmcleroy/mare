@@ -331,6 +331,8 @@ add_executable(board_pixels tests/board_pixels.cpp)
 target_link_libraries(board_pixels ${P}machine ${P}gen)
 
 # (a picture for a texture, only what is kept of it drawn: the same as in the whole one)
+add_executable(ta_passes_test tests/ta_passes_test.cpp)
+target_link_libraries(ta_passes_test ${P}machine ${P}gen)
 add_executable(kept_tiles_test tests/kept_tiles_test.cpp)
 target_link_libraries(kept_tiles_test ${P}machine ${P}gen)
 add_executable(see_through_order_test tests/see_through_order_test.cpp)

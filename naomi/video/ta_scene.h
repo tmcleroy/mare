@@ -9,6 +9,7 @@
 #pragma once
 
 #include "../machine/pvr.h"
+#include "../machine/ta_passes.h"
 
 #include <algorithm>
 #include <array>
@@ -524,6 +525,13 @@ public:
         return (x < 0 ? 1u : 0u) | (y < 0 ? 2u : 0u) | (x >= static_cast<float>(right) ? 4u : 0u) | (y >= static_cast<float>(bottom) ? 8u : 0u) |
                (std::isfinite(x) && std::isfinite(y) ? 0u : 16u);
     }
+    // (the passes this render does not draw, found before: the GPU's lists are read on a thread beside the game, which may
+    // have written another region array by then. Null: found here)
+    const std::vector<Span> *passesLeftOut = nullptr;
+    static std::vector<Span> PassesOut(const std::vector<uint32_t> &data, const Pvr &board) {
+        return PassesLeftOut(data, board.regs, [&](uint32_t a) { return board.Read32(a); });
+    }
+
     void Parse(const std::vector<uint32_t> &data) {
         int list = -1;
         uint32_t pcw = 0;
@@ -619,7 +627,16 @@ public:
             Vertex v;
         } corners[3];
         size_t cornersIn = 0; // (of this strip)
+        // (the passes this render's region array does not point at: machine/ta_passes.h)
+        const std::vector<Span> leftOut = passesLeftOut ? *passesLeftOut : PassesOut(data, pvr);
+        size_t nextOut = 0;
         for (size_t at = 0; at + 8 <= data.size();) {
+            if (nextOut < leftOut.size() && at >= leftOut[nextOut].first) {
+                at = leftOut[nextOut++].end;
+                list = -1;
+                strip.clear(), cornersIn = 0;
+                continue;
+            }
             const uint32_t *d = &data[at];
             const unsigned type = d[0] >> 29;
             unsigned words = 8;
