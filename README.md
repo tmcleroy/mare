@@ -11,7 +11,11 @@
 The games are from Sega NAOMI, NAOMI 2, Atomiswave, ST-V and Model 2, Sony ZN-1 and ZN-2, Taito G-Net, and Namco System 11 and 12. Each game's code is
 translated to C++ ahead of time.
 
-https://github.com/user-attachments/assets/1b75851e-1d07-467a-ab83-0ca97a2f6ea3
+
+
+https://github.com/user-attachments/assets/75391af7-2e33-4e59-88df-8c1f702f409a
+
+
 
 - **Online play with rollback netcode** in the 70 two-player games, with a lobby and spectators.
 - **Training mode** in every fighting game: hit boxes, frame data, a frame meter, and a dummy that records and replays.
