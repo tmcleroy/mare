@@ -20,11 +20,12 @@ PARTS = ["General", "Games", "Controls", "Pictures and scenes", "Backups", "Help
 SIZES = ["1280x800", "1920x1080"]
 COG = "......U..R..R..R..R..R..R..A......"  # (from My Games: two tabs on, Search, Filter, Sort, the cog)
 SWITCH = "R...D..D..D..D..D..D..D..A....."  # (Live preview in Big Picture)
+DISCORD = "R...D..D..D..D..D..D..D..D..A....."  # (Join Discord button, the row after it)
 
 
 def main():
     build = sys.argv[1] if len(sys.argv) > 1 else "build"
-    faults, tabs = [], {}
+    faults, tabs, discord = [], {}, {}
     with tempfile.TemporaryDirectory() as folder:
         launcher = shutil.copy(os.path.join(build, "mare-launcher"), folder)
         game = os.path.join(folder, "tekken3")  # (a program that does nothing)
@@ -46,6 +47,8 @@ def main():
             with open(ini) as f:
                 kept = f.read()
             live = re.search(r"^live=(\d)", kept, re.M)
+            found = re.search(r"^discord=(\d)", kept, re.M)
+            discord[size, name] = found and found[1]
             tabs[size, name] = re.search(r"^big_tab=(\w*)", kept, re.M)[1]
             went = []
             for m in re.finditer(r"^ring (\w+) \S+ \d+ (.+)$", done.stderr, re.M):
@@ -69,6 +72,10 @@ def main():
                     faults.append(f"{size}: {part}: the ring went {went[-4:]}")
             if (live := run(size, "once", COG + SWITCH)[1]) != "0":
                 faults.append(f"{size}: the switch is {live}, not off")
+            run(size, "discord", COG + DISCORD)
+            run(size, "discord-again", COG + DISCORD + "B......A......" + DISCORD)
+            if (kept := (discord[size, "once"], discord[size, "discord"], discord[size, "discord-again"])) != (None, "0", "1"):
+                faults.append(f"{size}: the Join Discord button's switch is kept as {kept}, not left alone, off, then on")
             if (live := run(size, "again", COG + SWITCH + "B......A......" + SWITCH)[1]) != "1":
                 faults.append(f"{size}: after B and the cog again the switch is {live}, not on")
 

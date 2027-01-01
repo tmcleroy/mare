@@ -189,6 +189,13 @@ void general_part(float width) {
             a->prefs_.save();
         }
     });
+    layout::inset_separator(width);
+    const bool discord = discord_shown();
+    layout::row(width, Tr("Join Discord button"), Tr("Beside the logo."), 42, 24, [&] {
+        if (ui::toggle("##discord-button", discord)) {
+            keep("discord", discord ? "0" : "1");
+        }
+    });
     look.end();
     a->startup_card(width, [this, width] {
         static constexpr const char *kFirst[] = {"home", "games", "favorites", "collections", "catalog", "online"};
@@ -375,6 +382,7 @@ std::vector<Entry2> settings_index() {
         {kGeneral, "Look", "Background", ""},
         {kGeneral, "Look", "Background shapes", ""},
         {kGeneral, "Look", "Live preview in Big Picture", "Shows the chosen game running."},
+        {kGeneral, "Look", "Join Discord button", "Beside the logo."},
         {kGeneral, "STARTUP", "Open MARE when you sign in", ""},
         {kGeneral, "STARTUP", "Open in full screen", ""},
         {kGeneral, "STARTUP", "Open in Big Picture", ""},
