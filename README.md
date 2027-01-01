@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/icon/logo.svg" alt="MARE" width="360"></p>
+
 # MARE: Multiple Arcade REcomp
 
 **[Join me on Discord](https://discord.gg/cyVJBEgvbE)**
