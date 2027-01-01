@@ -1,20 +1,20 @@
 # ST-V: where it stands, and what is next
 
-Six games: Shienryu, Groove on Fight, Final Fight Revenge, Radiant Silvergun, Cotton 2, Soukyugurentai. Timing and the comparisons with the FPGA core are
+Seven games: Shienryu, Groove on Fight, Final Fight Revenge, Radiant Silvergun, Cotton 2, Soukyugurentai, Puyo Puyo Sun. Timing and the comparisons with the FPGA core are
 in [ST-V-TIMING.md](ST-V-TIMING.md). (1 January 2027)
 
-All six run translated code on all three CPUs (a game is not done while an interpreter runs it).
+All seven run translated code on all three CPUs (a game is not done while an interpreter runs it).
 
-| | Shienryu | Groove on Fight | Final Fight Revenge | Radiant Silvergun | Cotton 2 | Soukyugurentai |
-|---|---|---|---|---|---|---|
-| **Runs translated** (`make check-native GAME=<id>`) | yes | yes | yes | yes | yes | yes |
-| Runs, full speed | yes | yes | yes | yes | headless 128 frames a second on the busy M4; not timed in a quiet window, nor on the Deck | headless 477 frames a second on the M4; not timed on the Deck |
-| Save states (`state.sh`) | same | same | same | same | same | same |
-| Rollback (`rollback.sh`) | same | same | same | same | same | same |
-| Online check (`online.sh`) | same | same | same | same | same | same |
-| Practice tools, hit boxes | yes | yes | yes | yes, with a stage chosen | yes, with a stage chosen | yes, with a stage chosen |
-| Training mode (`make check-dummy GAME=<id>`) | - | passes, looked at in the real program | passes, looked at in the real program | - | - | - |
-| Launcher: set found, Play, online, buttons, cover | yes | yes | yes | yes | set found, Play, online; the cover is where it looks for it | set found, program installed from a made-up release, Play; its covers are where it looks for them; not tried: its Online card |
+| | Shienryu | Groove on Fight | Final Fight Revenge | Radiant Silvergun | Cotton 2 | Soukyugurentai | Puyo Puyo Sun |
+|---|---|---|---|---|---|---|---|
+| **Runs translated** (`make check-native GAME=<id>`) | yes | yes | yes | yes | yes | yes | yes |
+| Runs, full speed | yes | yes | yes | yes | headless 128 frames a second on the busy M4; not timed in a quiet window, nor on the Deck | headless 477 frames a second on the M4; not timed on the Deck | headless 400 frames a second on the M4; not timed on the Deck |
+| Save states (`state.sh`) | same | same | same | same | same | same | same |
+| Rollback (`rollback.sh`) | same | same | same | same | same | same | same |
+| Online check (`online.sh`) | same | same | same | same | same | same | same |
+| Practice tools, hit boxes | yes | yes | yes | yes, with a stage chosen | yes, with a stage chosen | yes, with a stage chosen | practice tools, with a stage chosen |
+| Training mode (`make check-dummy GAME=<id>`) | - | passes, looked at in the real program | passes, looked at in the real program | - | - | - | - |
+| Launcher: set found, Play, online, buttons, cover | yes | yes | yes | yes | set found, Play, online; the cover is where it looks for it | set found, program installed from a made-up release, Play; its covers are where it looks for them; not tried: its Online card | set found; its covers are where it looks for them; not tried: its Online card |
 
 ## Translated code
 
@@ -43,6 +43,7 @@ has not seen (27 December 2026; the same at every frame of both):
 | Final Fight Revenge | 99.9959 / 99.9955 % | 99.9996 / 99.9996 % | 100 / 100 % | 4440 |
 | Cotton 2 | 99.9985 / 99.9960 % | 100 / 99.9953 % | 100 / 100 % | 3500 |
 | Soukyugurentai (1 January 2027) | 99.9996 / 99.9941 % | 100 / 100 % | 100 / 100 % | 3500 |
+| Puyo Puyo Sun (1 January 2027) | 99.9971 / 99.9928 % | 100 / 100 % | 100 / 100 % | 3500 |
 
 Later stages, endings and characters nobody has picked yet are where code not found so far would be: it is interpreted, and right all the
 same. More plays (`SEEDS`, `PLAY`) find more of it.
@@ -51,7 +52,9 @@ A route in `game.cfg` whose name begins with `whole` plays a game from start to 
 translated, and notes only what it still had to interpret (`build/checks/<id>-misses --explore FILE` also lists the instructions that were,
 most often first). Cotton 2 has four: all seven stages with one player and with two, and both endings. Over a whole game (95,000 frames, two plays by random hands)
 99.9928 and 99.9835 % of the first SH-2's instructions are translated, 99.9968 and 99.9967 % of the second's, and all of the sound CPU's. Soukyugurentai has two, each all six stages (75,000 frames); before them 99.90 % of the
-first SH-2's were; after them, in two more by hands not seen, 99.970 and 99.983 %, and all of the other two CPUs'. Two faults of the translator came to
+first SH-2's were; after them, in two more by hands not seen, 99.970 and 99.983 %, and all of the other two CPUs'.
+Puyo Puyo Sun has two: its courses won one after another, and a long play. Over four plays by hands not seen (25,000 frames each, every course to its
+ending) 99.990 to 99.994 % of the first SH-2's are translated, 99.9999 % of the second's, and all of the sound CPU's. Two faults of the translator came to
 light there, for games translated before 27 December 2026 too, until they are translated again: a word that is data and changes, guessed to
 be the start of a routine, kept the whole routine from ever being the right one; and a word that two programs loaded at one place have in
 common was missing from the second.
@@ -83,6 +86,7 @@ test in the board's test menu (Each game test) plays them in order. A tune not i
 | Cotton 2 | 2.10 | yes, songs by their data: all 25 (found in the cart ROMs, 23 heard over its 7 stages); offered |
 | Final Fight Revenge | 2.2.0 | no: its effects are on control 0 too |
 | Soukyugurentai | 2.04 | no: its music is on control 7 and its effects on 0 to 6 (`music_control = 7` in its game.cfg), songs by their data: all 22 (found in the cart ROMs, 17 heard); offered |
+| Puyo Puyo Sun | not looked at | not checked |
 | Groove on Fight | 1.33 | not checked |
 
 ## Run-ahead and frames nobody sees
@@ -135,3 +139,15 @@ Where it keeps things is in `games/sokyugrt/src/features.cpp`. What was learnt o
 - It writes some sound commands command first and some parameters first (those that waited in its own queue, copied from the last byte to the
   first). Read as they are written, a boss's song was missed and a fade looked like a song; so they are read when the driver takes them.
 - With Slowdown off the game begins to make a stage ready in the frame it is set, so Start at stage has it begun again.
+
+## Puyo Puyo Sun, for whoever works on it next
+
+Where it keeps things is in `games/puyosun/src/features.cpp`. What was learnt on the way:
+
+- A Japanese set, and the board's BIOS here is the Japanese one: it says so on its warning.
+- Its 8-bit EPROM is half the size of Soukyugurentai's: shown twice on the odd bytes, then twice byte after byte (`cart/plain`).
+- A stage past a course's last freezes the game, so Start at stage stops at the last: 3 in the easy course, 13 in the normal, 8 in the hard.
+- The pairs are in three tables made anew for each match (three, four and five colours), and a side has the address of its own. Next pair gives the
+  player a table the computer does not use; the pairs already shown when a match begins stay the game's.
+- With No nuisance Puyo nothing waits over the field, so there is nothing to offset, and no Sun Puyo come for it.
+- A course is won stage after stage by the pokes of its `explore_route` lines, to its ending in some 8,000 frames.

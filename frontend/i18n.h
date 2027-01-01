@@ -102,7 +102,7 @@ namespace detail {
                                    "Heavy punch", "High attack", "Horizontal", "Hug launcher", "Jump", "Kick", "Laser",
                                    "Left kick", "Left punch", "Light Kick", "Light Punch", "Light attack", "Light kick",
                                    "Light punch", "Low attack", "Medium kick", "Medium punch", "Overhead", "Punch",
-                                   "Right kick", "Right punch", "Roll", "Rotate left", "Rotate left (2nd)", "Rotate right",
+                                   "Right kick", "Right punch", "Roll", "Rotate left", "Rotate left (2nd)", "Rotate right", "Rotate right (2nd)",
                                    "Shot", "Sidestep", "Slash 1", "Slash 2", "Slash A", "Slash B", "Special",
                                    "Special attack", "Special item", "Sword", "Tag", "Vertical",
                                    "Full auto", "Rapid", "Hyper", "Formation", "Charge", "Option", "Phantom", "Dragon",

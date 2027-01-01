@@ -42,6 +42,7 @@ psyforce 5940
 psyvar2 4450
 psyvaria 3970
 psyvarrv 2740
+puyosun 4600
 raycris 3780
 raystorm 5440
 rsgun 1728

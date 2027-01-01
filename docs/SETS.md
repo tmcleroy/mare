@@ -54,6 +54,7 @@ This page is made by `tools/set_list.py` from the games' settings.
 | Psyvariar 2 | Psyvariar 2 (Japan) (GDL-0024) | `psyvar2` |  | `psyvar2/gdl-0024.chd` |
 | Psyvariar: Medium Unit | Psyvariar -Medium Unit- (V2.02O) | `psyvaria` | `coh3002t` | `psyvaria/psyvaria.chd` |
 | Psyvariar: Revision | Psyvariar -Revision- (V2.04J) | `psyvarrv` | `coh3002t` | `psyvarrv/psyvarrv.chd` |
+| Puyo Puyo Sun | Puyo Puyo Sun (J 961115 V0.001) | `puyosun` | `stvbios` |  |
 | Radiant Silvergun | Radiant Silvergun (JUET 980523 V1.000) | `rsgun` | `stvbios` |  |
 | RayCrisis | Ray Crisis (V2.03O) | `raycris` | `coh3002t` | `raycris/raycris.chd` |
 | RayStorm | RayStorm (Ver 2.06A) | `raystorm` | `coh1000t` |  |
