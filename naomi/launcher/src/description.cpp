@@ -131,9 +131,13 @@ launcher::Description describe_game(const char *config, const char *id) {
         }
         return paths;
     };
-    d.arguments = [](const launcher::Launch &launch) {
+    const bool ownWords = get("word_lists") == "yes"; // (its words are the player's to choose: words.ini in its folder)
+    d.arguments = [ownWords](const launcher::Launch &launch) {
         std::vector<std::string> args = {"--roms", launch.file, "--settings", (launch.folder / "settings.ini").string(),
                                          "--saves", (launch.folder / "saves").string()};
+        if (ownWords) {
+            args.insert(args.end(), {"--player-files", launch.folder.string()});
+        }
         if (launch.on("fullscreen")) {
             args.push_back("--fullscreen");
         }

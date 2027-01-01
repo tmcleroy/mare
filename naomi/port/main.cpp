@@ -225,8 +225,8 @@ std::string ShaderPreset(int value, const std::string &settingsPath, const std::
     if (const char *folder = getenv("NAOMICOMP_SHADERS")) {
         return (fs::path(folder) / entry).string();
     }
-    const char *base = SDL_GetBasePath();
-    const fs::path program = base ? fs::path(base) : fs::path(".");
+    const std::string &base = port::AppBase();
+    const fs::path program = !base.empty() ? fs::path(base) : fs::path(".");
     std::error_code error;
     for (const fs::path &at : {program / "shaders", program / ".." / "Resources" / "shaders"}) {
         if (fs::exists(at / entry, error)) {
@@ -347,6 +347,8 @@ int main(int argc, char **argv) {
             romFolder = argv[++i];
         } else if (a == "--soundtrack" && i + 1 < argc) {
             soundtrackFolder = argv[++i]; // (the custom soundtrack's folder, as the launcher chose it: port/soundtrack.h)
+        } else if (a == "--player-files" && i + 1 < argc) {
+            naomicomp::playerFiles = argv[++i]; // (the game's own folder: runtime/romset.h)
         } else if ((a == "--settings" || a == "--saves") && i + 1 < argc) {
             (a == "--saves" ? savesFolder : settingsPath) = argv[++i]; // (both kept for the menu and NVRAM saves, to come)
         } else if (a == "--match-replay" && i + 1 < argc) {
@@ -466,7 +468,7 @@ int main(int argc, char **argv) {
         port::WarmProgram(); // (its code read from the disk now, not a piece at a time in play: frontend/warm_program.h)
     }
     // (before anything of the player's is read: a copy of it, when another build ran last)
-    const bool notBackedUp = !makeSideArt && !preview && mare::backup::GameStart(settingsPath, SDL_GetBasePath(), getenv("NAOMICOMP_HIDDEN_WINDOW") == nullptr);
+    const bool notBackedUp = !makeSideArt && !preview && mare::backup::GameStart(settingsPath, port::AppBase().c_str(), getenv("NAOMICOMP_HIDDEN_WINDOW") == nullptr);
     GameConfig config;
     std::string error;
     auto naomi = std::make_unique<Naomi>();
@@ -494,7 +496,7 @@ int main(int argc, char **argv) {
     }
     naomi->logUnknown = false;
     // (the card reader's card, Initial D's: kept in the saves folder)
-    if (naomi->hasCardReader && !savesFolder.empty()) {
+    if (naomi->hasCardReader && !savesFolder.empty() && !makeSideArt) {
         naomi->cardReader.cardPath = savesFolder + "/card.bin";
     }
     // (the menu's colours, its cog: one choice for the collection's games, kept beside the launcher's settings)
@@ -571,7 +573,7 @@ int main(int argc, char **argv) {
         const bool wrote = fwrite(data.data(), 1, data.size(), f) == data.size();
         return fclose(f) == 0 && wrote && ReplaceFileWith(temp, path);
     });
-    if (!savesFolder.empty()) {
+    if (!savesFolder.empty() && !makeSideArt) { // (side art: a new board's run, or its moments would be at other frames)
         for (const Kept &k : keptNow()) {
             if (FILE *f = fopen(keptPath(k).c_str(), "rb")) {
                 std::vector<uint8_t> data(k.size);

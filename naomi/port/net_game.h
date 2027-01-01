@@ -11,6 +11,7 @@
 
 #include "../machine/naomi.h"
 #include "../runtime/game.h"
+#include "../../runtime/online_build.h"
 
 #include <zlib.h>
 #include <algorithm>
@@ -70,11 +71,14 @@ public:
         return set;
     }
     uint32_t BuildHash() const override {
-        // (the game's id, the program's version and what its states hold, and the game's data: the cartridge's or the disc's,
-        // and the BIOS)
+        // (the game's id, the sources and the translation its program is made of, whatever release that is from
+        // (tools/online_build.py), what its states hold, and the game's data: the cartridge's or the disc's, and the BIOS)
         uLong h = crc32(0, nullptr, 0);
         h = crc32(h, reinterpret_cast<const Bytef *>(id.data()), static_cast<uInt>(id.size()));
-        h = crc32(h, reinterpret_cast<const Bytef *>(kVersion), static_cast<uInt>(strlen(kVersion)));
+        for (int at = 0; at < 4; at++) {
+            const auto byte = static_cast<Bytef>(mare::OnlineBuild() >> (8 * at));
+            h = crc32(h, &byte, 1);
+        }
         const Bytef states = static_cast<Bytef>(kStateVersion);
         h = crc32(h, &states, 1);
         for (const std::vector<uint8_t> *data : {&(*naomi)->cart.rom, &(*naomi)->bios}) {

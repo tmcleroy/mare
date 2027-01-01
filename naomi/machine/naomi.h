@@ -118,6 +118,9 @@ public:
     uint8_t lightGuns = 0;
     // The BIOS (2 MB; the Atomiswave's 128 KB repeated through it), the MIE's firmware, the cartridge
     std::vector<uint8_t> bios;
+    // With no BIOS file, its first 4 KB read as zeros, not FFs (game.cfg's bios_start = zeros: a game that goes through
+    // a pointer still null, and takes FFs there for something. Not for all: Dead or Alive 2 waits for a word there to be set)
+    bool biosStartZeros = false;
     Cartridge cart;
     bool Start(std::string &error);
     // Whether the work begun at load is done (the M2 cartridge's key: its search hurried meanwhile), so that no frame

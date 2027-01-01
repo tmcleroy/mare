@@ -18,6 +18,7 @@
 #endif
 
 #include "netplay.h"
+#include "../../frontend/online_version.h"
 #include "log_later.h"
 
 #include "again.h"
@@ -921,7 +922,7 @@ bool Netplay::Begin(NetGame &game, std::string &error) {
         hello.U16(kProtocol);
         hello.Text(gameId);
         hello.U32(build);
-        hello.Text(kVersion);
+        hello.Text(port::kOnlineVersion);
         hello.Text(settings.name);
         if (settings.watching) {
             // (joining by an address, the service off: a token of its own; by a code, the service's: Introduce)
@@ -1151,7 +1152,7 @@ bool Netplay::Introduce(uint64_t now, std::string &error) {
         });
     };
     const auto answered = [&] { return asking.valid() && asking.wait_for(std::chrono::seconds(0)) == std::future_status::ready; };
-    const std::string about = "\"game\":\"" + gameId + "\",\"title\":\"" + gameName + "\",\"version\":\"" + kVersion + "\",\"protocol\":" +
+    const std::string about = "\"game\":\"" + gameId + "\",\"title\":\"" + gameName + "\",\"version\":\"" + port::kOnlineVersion + "\",\"protocol\":" +
                               std::to_string(Netplay::kLobbyProtocol) +
                               ",\"build\":\"" + std::to_string(build) + "\"";
     if (getenv("NAOMICOMP_NET_DEBUG")) {
@@ -1385,7 +1386,7 @@ bool Netplay::Introduce(uint64_t now, std::string &error) {
                 hello.U16(kProtocol);
                 hello.Text(gameId);
                 hello.U32(build);
-                hello.Text(kVersion);
+                hello.Text(port::kOnlineVersion);
                 hello.Text(settings.name);
                 hello.Text(watchToken);
                 greeting = hello.out;
@@ -1500,14 +1501,14 @@ int Netplay::Waiting(NetGame &game, std::string &error) {
                     continue; // (someone else: this match has its player)
                 }
                 std::string why;
-                if (protocol == kProtocol && version != kVersion) {
-                    why = "The other player has version " + version + " and this one " + kVersion + ": both need the same version.";
+                if (protocol == kProtocol && version != port::kOnlineVersion) {
+                    why = "The other player has version " + version + " and this one " + port::kOnlineVersion + ": both need the same version.";
                 } else if (protocol != kProtocol) {
                     why = "The two copies of the game are different versions: update both.";
                 } else if (theirGame != gameId) {
                     why = "The other player started " + theirGame + ", this side " + gameId + ".";
                 } else if (theirs != build) {
-                    why = "The two copies of the game are different builds: use the same release on both.";
+                    why = "The two copies of the game are different builds: update it on both sides.";
                 }
                 if (!why.empty()) {
                     Writer refuse(kRefuse);
@@ -2485,7 +2486,7 @@ void Netplay::WatchPacket(const uint8_t *data, size_t size, const NetAddress &fr
         if (!in.ok || !told || token.empty() || token.size() > 64) {
             return;
         }
-        if (protocol != kProtocol || game != gameId || theirs != build || version != kVersion) {
+        if (protocol != kProtocol || game != gameId || theirs != build || version != port::kOnlineVersion) {
             Writer refuse(kRefuse);
             refuse.Text("Watching needs the same game and version as the players.");
             SendTo(from, refuse.out);

@@ -12,6 +12,10 @@
 #include "front.h"
 #include "game_mode.h"
 #include "layout.h"
+#ifdef LAUNCHER_UPDATE_REPO
+#include "launcher.h"
+#include "program_install.h"
+#endif
 #include "ui.h"
 
 #include <cstdlib>
@@ -123,6 +127,9 @@ void Front::before_folders(const std::filesystem::path &home, const std::vector<
         s.where.shared["CRT"] = backup::CrtFile();
     }
     backup::Stamp(s.where, program);
+#ifdef LAUNCHER_UPDATE_REPO
+    mare::programs::begin(home, program, LAUNCHER_VERSION);
+#endif
     {
         backup::Window window(home, shown);
         s.made = backup::BeforeStart(s.where, [&](uint64_t done, uint64_t all) { window(done, all); });
@@ -140,9 +147,28 @@ void Front::before_folders(const std::filesystem::path &home, const std::vector<
     }
 }
 
+void Front::updates(Updater &updater) {
+#ifdef LAUNCHER_UPDATE_REPO
+    std::vector<std::string> exes;
+    for (const CollectionGame &game : describe_collection().games) {
+        exes.push_back(game.exe);
+    }
+    mare::programs::set_updater(updater, LAUNCHER_UPDATE_REPO, std::move(exes));
+#else
+    (void)updater;
+#endif
+}
+
 std::string Front::before_update() {
     const backup::Result result = backup::BeforeUpdate(the().where);
-    return result.Failed() ? TrFormat("your settings and saves could not be backed up first: {}.", {backup::Said(result.problem, result.about)}) : "";
+    if (result.Failed()) {
+        return TrFormat("your settings and saves could not be backed up first: {}.", {backup::Said(result.problem, result.about)});
+    }
+#ifdef LAUNCHER_UPDATE_REPO
+    return mare::programs::before_update();
+#else
+    return "";
+#endif
 }
 
 void Front::tools_cards(App &app, float width) {

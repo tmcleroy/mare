@@ -20,14 +20,17 @@
 #include <cmath>
 #include <cstdlib>
 #include <fstream>
+#include <future>
 #include <iomanip>
 #include <iterator>
 #include <map>
 #include <memory>
+#include <mutex>
 #include <random>
 #include <set>
 #include <sstream>
 #include <thread>
+#include <tuple>
 #include <utility>
 
 #include "backups.h"
@@ -35,11 +38,15 @@
 #include "front_draw.h"
 #include "game_mode.h"
 #include "kept_lists.h"
+#ifdef LAUNCHER_UPDATE_REPO
+#include "program_install.h"
+#endif
 #include "front_flow.h"
 #include "i18n.h"
 #include "jpeg_to_png.h"
 #include "layout.h"
 #include "../../frontend/pad_names.h"
+#include "../../naomi/games/totd/src/words.h"
 #include "ui.h"
 
 using mare::Face;
@@ -1671,11 +1678,15 @@ struct FrontView {
         if (!installed) {
             const bool dl_now = catalog_downloading(slot.id), dl_busy = catalog_any_downloading();
             const std::string dl_err = catalog_download_error(slot.id);
-            main = large_button("##play", dl_now ? Tr("Downloading…") : Tr("Download"), &mare::kDown, p, pw, Look::Blue, !dl_busy);
+            const float cw = dl_now ? std::min(measure(Face::Bold, 14, Tr("Cancel")).x + px(36), std::round(wide * .4f)) : 0;
+            main = large_button("##play", dl_now ? Tr("Installing program…") : Tr("Install program"), &mare::kDown, p, dl_now ? wide - cw - px(10) : pw, Look::Blue, !dl_busy);
             if (main.pressed) {
                 start_catalog_download(which);
             }
-            status = dl_now ? std::string(Tr("Downloading…")) : !dl_err.empty() ? dl_err : std::string(Tr("Not installed"));
+            if (dl_now && large_button("##cancel-program", Tr("Cancel"), nullptr, p + ImVec2(wide - cw, 0), cw, Look::Quiet, true).pressed) {
+                cancel_program();
+            }
+            status = dl_now ? program_progress() : std::string(Tr(dl_err.empty() ? "Program not installed" : "The program wasn't installed"));
             dot = dl_now ? c.hot : !dl_err.empty() ? c.warn : c.dim;
             ink = !dl_err.empty() ? c.warn : c.soft;
         } else if (running) {
@@ -1724,6 +1735,16 @@ struct FrontView {
             text(d, Face::Bold, 13, p + ImVec2(wide - sw, px(1)), c.warn, still);
         }
         p.y += px(17 + 14);
+        if (!installed) { // (what the button installs, always said: never taken for a ROM)
+            const std::string dl_err = catalog_download_error(slot.id), note = program_note(slot);
+            for (const auto &[words, colour] : {std::pair<std::string, ImU32>(dl_err, c.warn), std::pair<std::string, ImU32>(note, c.soft)}) {
+                if (!words.empty()) {
+                    text(d, Face::Regular, 14, p, colour, words, wide);
+                    p.y += measure(Face::Regular, 14, words, wide).y + px(8);
+                }
+            }
+            p.y += px(6);
+        }
     }
 
     void details(ImVec2 at, ImVec2 box) {
@@ -2319,6 +2340,7 @@ struct FrontView {
     // ---- Settings, and the list beside the launcher's own pages
 
 #include "settings_page.inc"
+#include "words_card.inc"
 
     // A column of the window (the rail, a list, the pages, the details): up and down stay in the one the ring is in, then go
     // to what is over or under them all. Dear ImGui's search takes the nearest, which can be in the next column.
@@ -2709,7 +2731,10 @@ struct FrontView {
 
     void begin(App &app) {
         app.title_head_ = [this](size_t which, float width) { return game_head(which, width); };
-        app.title_more_ = [this](size_t which, float width) { game_measured(which, width); };
+        app.title_more_ = [this](size_t which, float width) {
+            words_page(which, width);
+            game_measured(which, width);
+        };
         a = &app;
         entry.assign(app.slots_.size(), &kEntries[0]);
         std::map<std::string, const Entry *> by_id;
