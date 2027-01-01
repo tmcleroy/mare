@@ -6,6 +6,8 @@ What a player notices, newest first.
 
 - **Virtua Fighter 4 Final Tuned**: no more walls and posts standing in the ring or floating behind it on the stages with a mirroring floor or water
   (Shun Di's, Aoi's and the harbor).
+- **Virtua Fighter 4 Final Tuned**: a fence or a pole between the camera and the fighters turns see-through, as the game means it to.
+- **Initial D Arcade Stage**: headlights light the road in front of the car, not the car's own front.
 - **Join Discord can be hidden**: a switch in Settings > General.
 - **Backups**: with no backup yet, Settings says when one is made, in place of a greyed Choose button. A backup copied into the folder shows up at once.
 

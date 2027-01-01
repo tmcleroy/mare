@@ -330,6 +330,8 @@ target_link_libraries(render_time_scenes ${P}machine ${P}gen)
 add_executable(board_pixels tests/board_pixels.cpp)
 target_link_libraries(board_pixels ${P}machine ${P}gen)
 
+add_executable(cone_light_test tests/cone_light_test.cpp)
+target_link_libraries(cone_light_test ${P}machine ${P}gen)
 # (a picture for a texture, only what is kept of it drawn: the same as in the whole one)
 add_executable(ta_passes_test tests/ta_passes_test.cpp)
 target_link_libraries(ta_passes_test ${P}machine ${P}gen)
