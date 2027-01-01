@@ -733,6 +733,18 @@ uint64_t Naomi::Read(uint32_t a, unsigned size) {
                     }
                     return v;
                 }
+                // The BIOS's name for itself, at 0x1FFD00 in every release of it. NL's nlaCheckReleaseBootROM compares
+                // these 112 bytes with its own copy, and Capcom vs. SNK 2 stops at "THIS BOOT ROM IS NOT A REGULAR ROM"
+                // when they differ
+                static constexpr char kBootRomName[] = "COPYRIGHT (C)SEGA ENTERPRISES,LTD.\0"
+                                                       "1998 All rights reserved by SEGA ENTERPRISES,LTD.\0"
+                                                       "\xFF\xFF\xFF\xFF\xFF\xFF\xFF\xFF\xFF\xFF\xFF"
+                                                       "NAOMI BOOT ROM\0";
+                static_assert(sizeof(kBootRomName) == 112);
+                if (!atomiswave && a >= 0x001FFD00u && a + size <= 0x001FFD00u + sizeof(kBootRomName)) {
+                    std::memcpy(&v, &kBootRomName[a - 0x001FFD00u], size);
+                    return v;
+                }
                 if (!atomiswave) {
                     Unknown("read from the BIOS (none loaded)", a, 0);
                 }

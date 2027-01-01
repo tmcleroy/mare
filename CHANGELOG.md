@@ -4,6 +4,7 @@ What a player notices, newest first.
 
 ## Unreleased
 
+- **Capcom vs. SNK 2**, both versions: starts without the NAOMI BIOS files, in place of stopping at "This boot ROM is not a regular ROM".
 - **Virtua Fighter 4 Final Tuned**: no more walls and posts standing in the ring or floating behind it on the stages with a mirroring floor or water
   (Shun Di's, Aoi's and the harbor).
 - **Virtua Fighter 4 Final Tuned**: a fence or a pole between the camera and the fighters turns see-through, as the game means it to.
