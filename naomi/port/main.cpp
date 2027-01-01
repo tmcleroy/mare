@@ -157,13 +157,13 @@ constexpr unsigned kSetOnLauncher = static_cast<unsigned>(kFeatureLauncherOnly) 
 // settings that are set once are the launcher's (kFeatureLauncher: the arcade monitor's below), and the board's own
 // settings its Board card. Resolution, Slowdown and the SOCD cleaner are on both: the difference is seen at once
 bool InGameMenu(const recomp::FeatureInfo &f) {
-    return f.category != recomp::layout::kBoard && f.category != "Arcade monitor" && (!(f.flags & recomp::kFeatureLauncher) || f.name == "resolution" || f.name == "slowdown_off" || f.name == "socd");
+    return f.category != recomp::layout::kBoard && f.category != "Arcade monitor" && (!(f.flags & recomp::kFeatureLauncher) || f.name == "resolution" || f.name == "screen" || f.name == "slowdown_off" || f.name == "socd");
 }
 // The order a tab's rows come in: those most often changed first (the rest after them, as the game lists them)
 int MenuRank(const std::string &name) {
     static const char *const kOrder[] = {
         "free_play", "slowdown_off", "run_ahead", "early_frame", "one_frame_less", "draw_at_once", "newest_controls", "rewind", "rewind_countdown", "practice_point",                                                 // Game
-        "widescreen", "resolution", "shader", "scaling", "flicker_blend", "display_vsync", "side_art", "side_art_picture", "side_art_size", "side_art_blur", "overlay_opacity", "overlay_text", "overlay_font", "input_lag", "fps_counter",                     // Display
+        "widescreen", "resolution", "screen", "shader", "scaling", "flicker_blend", "display_vsync", "side_art", "side_art_picture", "side_art_size", "side_art_blur", "overlay_opacity", "overlay_text", "overlay_font", "input_lag", "fps_counter",                     // Display
         "unlock_all", "infinite_lives",                                                                       // Cheats
         "boxes", "frame_data", "frame_meter", "input_display", "damage", "infinite_health", "infinite_meter", // Training
         "infinite_time", "start_over_at", "training_stage", "join_two",
@@ -730,25 +730,33 @@ int main(int argc, char **argv) {
     const std::string title = config.count("title") ? config["title"] : "MARE";
     // A game made for a monitor on its side (game.cfg's rotate: port/turn.h): its picture turned upright, in a 3:4 window
     const int boardTurn = port::QuarterTurns(config.count("rotate") ? atoi(config["rotate"].c_str()) : 0);
-    // (Screen, the game's own feature where it has one, chosen before it starts: stood up, or as the board sends it, for
-    // a monitor turned on its side one way or the other; the readouts turned with the picture, port/hud.h)
+    // (Rotate screen, the game's own feature where it has one: stood up, or turned right or left for a monitor on its
+    // side; the readouts turned with the picture, port/hud.h. Changed while playing: followTurn, below)
     const size_t screenAt = FeatureIndex("screen");
-    const int screenChoice = boardTurn && screenAt < features.size() ? features[screenAt] : 0;
     // (on a CRT, the arcade monitor's output: as the board sends it, unless Screen says the other way round, as a vertical
     // game's own monitor is a CRT turned on its side)
     const size_t crtOutputAt = FeatureIndex("crt_output");
-    const bool crtAtStart = crtOutputAt < features.size() && features[crtOutputAt] != 0;
-    const int turn = screenChoice == 2 ? 2 : screenChoice == 1 || (boardTurn && crtAtStart) ? 0 : boardTurn;
-    const bool sideways = turn % 2 != 0;
-    const int shownWidth = sideways ? 480 : 640, shownHeight = sideways ? 640 : 480; // (the picture as the window shows it)
+    auto turnWanted = [&]() {
+        const int choice = boardTurn && screenAt < features.size() ? features[screenAt] : 0;
+        if (choice) {
+            return (boardTurn + (choice == 1 ? 1 : 3)) % 4;
+        }
+        return crtOutputAt < features.size() && features[crtOutputAt] != 0 ? 0 : boardTurn;
+    };
+    int turn = turnWanted();
+    bool sideways = turn % 2 != 0;
+    int shownWidth = sideways ? 480 : 640, shownHeight = sideways ? 640 : 480; // (the picture as the window shows it)
     // Menu orientation (recomp-common/menu_turn.h, a game made for a monitor on its side): the menu, the notes and the
     // readouts turned with the picture (Auto) or as chosen
     const size_t menuTurnAt = FeatureIndex("menu_orientation");
     auto menuTurnNow = [&]() {
         return boardTurn && menuTurnAt < features.size() ? recomp::turn::MenuTurn(features[menuTurnAt], turn * 90, boardTurn * 90) : 0;
     };
-    SetHudTurn(menuTurnNow() / 90);
-    SetBoxTurn(boardTurn ? recomp::turn::MenuTurn(recomp::turn::kAuto, turn * 90, boardTurn * 90) / 90 : 0);
+    auto turnWords = [&]() {
+        SetHudTurn(menuTurnNow() / 90);
+        SetBoxTurn(boardTurn ? recomp::turn::MenuTurn(recomp::turn::kAuto, turn * 90, boardTurn * 90) / 90 : 0);
+    };
+    turnWords();
     // (Scanline direction, runtime/features.cpp: a shader's lines down the picture stood up, as on the cabinet's turned
     // monitor: the board's picture shaded as it is made and the shader's drawing turned; else turned first and shaded
     // standing, the lines across the screen. Auto: across on a window wider than tall, the cabinet's way on one taller)
@@ -1973,7 +1981,8 @@ int main(int argc, char **argv) {
     // that was blown up with it, blurred (a 4K window: six times). So the picture is first made as large as it is shown,
     // each of its pixels a block, and the menu drawn on that. Again if the window changes size while it is open. (The
     // software renderer's texture is the board's size: left so.)
-    std::vector<uint32_t> frozenSmall;
+    std::vector<uint32_t> frozenSmall, frozenBoard; // (frozenBoard: as the board sends it, before its turn)
+    int boardWidth = 640, boardHeight = 480;
     int smallWidth = 640, smallHeight = 480;
     auto fitFrozen = [&]() {
         if (renderer || frozenSmall.size() < static_cast<size_t>(smallWidth) * smallHeight) {
@@ -2052,6 +2061,19 @@ int main(int argc, char **argv) {
             showPicture(loadingPicture, shownWidth, shownHeight);
         }
     };
+    // (the picture under the menu turned as the window shows it, so that the menu is drawn on it the way up it is seen)
+    auto turnFrozen = [&]() {
+        frozen = frozenBoard;
+        frozenWidth = boardWidth;
+        frozenHeight = boardHeight;
+        if (turn) {
+            frozen = port::Turned(frozen.data(), frozenWidth, frozenHeight, turn);
+        }
+        frozenSmall = frozen;
+        smallWidth = frozenWidth;
+        smallHeight = frozenHeight;
+        fitFrozen();
+    };
     auto openMenu = [&]() {
         training::Dummy::MenuOpens(naomi->frame, features);
         if (!online || shaderRowsStale) {
@@ -2076,14 +2098,10 @@ int main(int argc, char **argv) {
         } else {
             naomi->ReadFrameBuffer(frozen, frozenWidth, frozenHeight);
         }
-        // (turned as the window shows it, so that the menu is drawn on it the way up it is seen)
-        if (turn) {
-            frozen = port::Turned(frozen.data(), frozenWidth, frozenHeight, turn);
-        }
-        frozenSmall = frozen;
-        smallWidth = frozenWidth;
-        smallHeight = frozenHeight;
-        fitFrozen();
+        frozenBoard = frozen;
+        boardWidth = frozenWidth;
+        boardHeight = frozenHeight;
+        turnFrozen();
         menu.Open();
     };
     int testHeld = 0;
@@ -2885,6 +2903,37 @@ int main(int argc, char **argv) {
         };
     };
     capture.Begin({savesFolder, gameId, turn, shownLater});
+    // Rotate screen changed (or the CRT output put back to off): the picture, the words, the menu and a window's shape
+    auto followTurn = [&]() {
+        if (turnWanted() == turn) {
+            return;
+        }
+        if (shading) {
+            shading->Wait(); // (the pictures on their way to it were made for the turn before)
+        }
+        const bool wasSideways = sideways;
+        turn = turnWanted();
+        sideways = turn % 2 != 0;
+        shownWidth = sideways ? 480 : 640;
+        shownHeight = sideways ? 640 : 480;
+        gpu.turn = turn;
+        capture.SetTurn(turn);
+        turnWords();
+        if (renderer && sideways != wasSideways) {
+            SDL_DestroyTexture(texture);
+            texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, shownWidth, shownHeight);
+            SDL_SetTextureScaleMode(texture, SDL_SCALEMODE_LINEAR);
+            SDL_SetRenderLogicalPresentation(renderer, shownWidth, shownHeight, onArcade ? SDL_LOGICAL_PRESENTATION_STRETCH : SDL_LOGICAL_PRESENTATION_LETTERBOX);
+        }
+        int ww = 0, wh = 0;
+        if (sideways != wasSideways && !isFullScreen(window) && !(SDL_GetWindowFlags(window) & SDL_WINDOW_MAXIMIZED) &&
+            SDL_GetWindowSize(window, &ww, &wh) && wh > 0) {
+            SDL_SetWindowSize(window, windowAcross(wh, gpu.wideOutput), wh);
+        }
+        if (menu.IsOpen() && !frozenBoard.empty()) {
+            turnFrozen();
+        }
+    };
     slotPicture = shownPicture;
     // The menu's picture on the window: 4:3 (3:4 for a game stood up) in the middle, as large as fits (SDL's renderer: its
     // logical presentation, letterboxed; the GPU: gpu_render.cpp's Present), in the window's pixels
@@ -4171,6 +4220,7 @@ int main(int argc, char **argv) {
         }
         // The Shader changed otherwise than in the menu (Reset all options), or one that could not be drawn at the start
         followShader();
+        followTurn();
         if (!shaderProblem.empty()) {
             SetNotice(shaderProblem);
             shaderProblem.clear();
