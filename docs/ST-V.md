@@ -1,0 +1,123 @@
+# ST-V: where it stands, and what is next
+
+Five games: Shienryu, Groove on Fight, Final Fight Revenge, Radiant Silvergun, Cotton 2. Timing and the comparisons with the FPGA core are
+in [ST-V-TIMING.md](ST-V-TIMING.md). (27 December 2026)
+
+All five run translated code on all three CPUs (a game is not done while an interpreter runs it).
+
+| | Shienryu | Groove on Fight | Final Fight Revenge | Radiant Silvergun | Cotton 2 |
+|---|---|---|---|---|---|
+| **Runs translated** (`make check-native GAME=<id>`) | yes | yes | yes | yes | yes |
+| Runs, full speed | yes | yes | yes | yes | headless 128 frames a second on the busy M4; not timed in a quiet window, nor on the Deck |
+| Save states (`state.sh`) | same | same | same | same | same |
+| Rollback (`rollback.sh`) | same | same | same | same | same |
+| Online check (`online.sh`) | same | same | same | same | same |
+| Practice tools, hit boxes | yes | yes | yes | yes, with a stage chosen | yes, with a stage chosen |
+| Training mode (`make check-dummy GAME=<id>`) | - | passes, looked at in the real program | passes, looked at in the real program | - | - |
+| Launcher: set found, Play, online, buttons, cover | yes | yes | yes | yes | set found, Play, online; the cover is where it looks for it |
+
+## Translated code
+
+`make explore GAME=<id>` plays the game by itself, several times over, and notes what of its programs runs (`cpus/sh2/explore.h`,
+`boards/stv/sound_explore.h`); `translators/sh2` and `translators/m68k` turn that into C++ in `work/<id>/native`, made from the game and
+never committed. `cpus/sh2/native.h` says what it is written in terms of. A unit can be entered and left at
+any instruction, and keeps the interpreter's time to the cycle. What the instructions do is written once, for both
+(`cpus/sh2/execute.h`, `boards/stv/sound_m68k_ops.h`).
+
+The two SH-2s go by one clock: what one does that the other could notice (a write, a read past its cache, a chip's register)
+happens in the order it has on the board, to the cycle. In between, each runs on ahead with what stays inside it: its registers and what its cache
+holds. Before it does, it keeps a copy of itself (`SH2::GoAhead`, `cpus/sh2/sh2.h`); if the other then does something that would have reached it
+(an interrupt, a write to what it read ahead), it is put back to the copy and runs again to where it would have been. While
+either sleeps or has a timer's interrupt on they simply take turns. The interpreter does the same, so `check-native` would not show a
+fault in this order: a change to it is compared with a build from before the change, by `--hash-log`.
+
+`make check-native GAME=<id>` compares a run translated with one interpreted: RAM, picture, sound, program counters and clock at every
+frame, and the share of instructions translated, by CPU. Attract mode, and a play the explorer
+has not seen (27 December 2026; the same at every frame of both):
+
+| Translated, attract mode / play | first SH-2 | second SH-2 | 68000 | frames, each |
+|---|---|---|---|---|
+| Radiant Silvergun | 99.9991 / 99.9986 % | 99.9995 / 99.9995 % | 100 / 100 % | 4440 |
+| Shienryu | 99.9987 / 99.9955 % | 99.9997 / 99.9978 % | 100 / 100 % | 3500 |
+| Groove on Fight | 99.9862 / 99.9796 % | 100 / 99.9998 % | 100 / 100 % | 4440 |
+| Final Fight Revenge | 99.9959 / 99.9955 % | 99.9996 / 99.9996 % | 100 / 100 % | 4440 |
+| Cotton 2 | 99.9985 / 99.9960 % | 100 / 99.9953 % | 100 / 100 % | 3500 |
+
+Later stages, endings and characters nobody has picked yet are where code not found so far would be: it is interpreted, and right all the
+same. More plays (`SEEDS`, `PLAY`) find more of it.
+
+A route in `game.cfg` whose name begins with `whole` plays a game from start to finish on the translated program itself, once the rest is
+translated, and notes only what it still had to interpret (`build/checks/<id>-misses --explore FILE` also lists the instructions that were,
+most often first). Cotton 2 has four: all seven stages with one player and with two, and both endings. Over a whole game (95,000 frames, two plays by random hands)
+99.9928 and 99.9835 % of the first SH-2's instructions are translated, 99.9968 and 99.9967 % of the second's, and all of the sound CPU's. Two faults of the translator came to
+light there, for games translated before 27 December 2026 too, until they are translated again: a word that is data and changes, guessed to
+be the start of a routine, kept the whole routine from ever being the right one; and a word that two programs loaded at one place have in
+common was missing from the second.
+
+Two of the sound drivers write over their own code as they run (NOPs over a branch, a number inside an instruction): `cut` and `? ` lines in
+`translators/m68k/translate.py`.
+
+To find a unit that goes wrong: build with `-DSH2_PART=ON`; `TURNS=<first clock>:<last clock>:<file>` writes a line a turn of either CPU, to
+be compared with the interpreter's (the clocks are in `--hash-log`), and NATIVE_FROM and NATIVE_TO leave only some of the units.
+
+## Custom soundtrack
+
+Sega's sound driver (`boards/stv/sound_driver.h`) is watched, never changed: the song the game starts on sound control 0 (its music; 1 to 7
+are its effects), and which voices control 0 keyed on, from byte 6 of each voice's work at 0x8000. While a player's file plays, only those
+voices are left out of what is heard: they play on, into the board's DSP as well, and the board's state is the same with a soundtrack on or
+off (`--state-log`, each frame of a game from the title to stage 3). Radiant Silvergun sends much of its music through the DSP (47 % of the
+level), so what is heard of the effects comes from a second DSP (`sound_chip.h` Heard): the same program, fed only by the voices heard, its
+own ring buffer, kept a frame at a time outside the state for run-ahead and rollback and started again as a copy of the board's DSP at
+any other jump and when a file starts (the music's echo already in it dies away; started empty, the DSP's program gave a thump, an offset
+of 20,000 against the game's 3,000 that took half a second to go). Measured in stage 3: the music heard with the file on is -53 dB of the music, plain, with run-ahead 1 and with `--rollback-test`
+(the last two give the plain run's sound bit for bit); fed everything, the second DSP gives the board's sound bit for bit from its start. It costs about as much as the board's DSP, 1 % of a frame. A game whose tunes all come
+as one bank's song 0 (Radiant Silvergun, Cotton 2) names them by their data: `MARE_MUSIC_LOG=1` prints each one asked for, and the sound
+test in the board's test menu (Each game test) plays them in order. A tune not in a game's list is music all the same: a playlist plays on for it, named files leave it to the board, and stderr says its data.
+
+| Game | Driver | Music on control 0 only |
+|---|---|---|
+| Radiant Silvergun | 2.2.0 | yes: 9 tunes, sound test 001 to 009; offered |
+| Shienryu | 2.x (Sakura) | yes: bank 0's 25 songs by number (bank 1 holds the effects); offered |
+| Cotton 2 | 2.10 | yes, songs by their data: all 25 (found in the cart ROMs, 23 heard over its 7 stages); offered |
+| Final Fight Revenge | 2.2.0 | no: its effects are on control 0 too |
+| Groove on Fight | 1.33 | not checked |
+
+## Run-ahead and frames nobody sees
+
+With run-ahead the frame shown is one or two ahead of the game's own. The frames in between, those run while the board starts, and those on
+the way to a stage are run without making their picture (`Machine::unseen`), unless a check, a shot or side art wants it; nothing else of the
+frame is left out. The picture is always made when it is interlaced, and so is one that begins after a frame's late end: it belongs to
+the next frame, which may be shown (Final Fight Revenge has such ends).
+
+The frame ahead is kept and used as the game's next frame while the controls stay the same, now with Rewind on too: Rewind's moment is
+copied from the board as it was before the first frame ahead.
+
+The search for the game's own lag (the input lag readout, and the most run-ahead may hide) starts from the board as it is, so with a
+kept frame it starts a frame or two later than without. Single tries can then differ: Shienryu's first, taken as play begins, reads 7
+without a kept frame and 6 with one frame kept. What it settles on doesn't. With Rewind on the tries are now those of Rewind off.
+
+## Next
+
+1. Radiant Silvergun against the core: stage 3A is in step through its boss (ST-V-TIMING.md); next the other stages, then the
+   other ways through the game. (The title's black right half is the board's own: the core shows it too.)
+2. Side art.
+
+## Groove on Fight, for whoever works on it next
+
+Where it keeps things is in `games/groovef/src/features.cpp`. What was learnt on the way:
+
+- A match is one fight, two against two: the partner steps in when the leader is down. Everything is there four times over (leaders, then
+  partners); the one that fights is the leader while it has health.
+- Health is never written alone. The life bar has two lengths of its own (+26 and +27 of the record), and the second only ever gets shorter
+  until it meets the first: health given back without them sent it below nothing, and the bar's drawing over the game's stack (a crash some
+  seconds later, in a jump to a task that was none).
+- The gauge is not filled to give a special: at 6000 the game makes the fighter burst into flames for a second, and the burst hits. The
+  specials held and the number shown are set instead.
+- The camera is moved with the fighters, or the game pushes both back onto the picture and they change sides.
+- Every 245 frames the game stops for two: one loop (06074242) copies 24 KB of a background from the cartridge to work RAM, and the
+  match waits. A move that is on then is two frames longer; the training check allows for it. The FPGA core stops as long (ST-V-TIMING.md).
+- The byte that is 1 while the characters are chosen (060CA478) is used for something else in a fight, where it is 1 now and then. It
+  only counts outside one: it once put a round mark in a replay each time.
+- The training session does not hold the choice's clock (20 seconds for four characters): what is not chosen by then, the game chooses.
+- Headless script to a fight: `--hold c:3000:3005:1 --hold c:3040:3045:2 --hold c:3100:3106:0x10 --hold c:3200:3206:0x20
+  --hold a:3400:3405:1 --hold b:3500:3505:1 --hold a:3650:3655:1 --hold b:3650:3655:1`; they move from about frame 4640.

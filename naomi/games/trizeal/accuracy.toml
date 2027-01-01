@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# How near Trizeal is to its board: what was compared, with what, and what is known to be missing. The parts it shares with
+# other games are in naomi/accuracy.toml. After a change here: tools/accuracy.py (makes docs/ACCURACY.md).
+
+parts = ["naomi-picture", "naomi-cpu", "naomi-draw-time", "naomi-sound"]
+gaps = []
+
+[[compared]]
+title = "Picture"
+level = "unproven"
+against = "Nothing of this game"
+basis = "none"
+result = "Its picture rests on the shared parts"
+gaps = ["No scene of the game has been held against a board's or a console's"]
+tool = ""
+
+[[compared]]
+title = "Speed"
+level = "unproven"
+against = "Nothing of this game"
+basis = "none"
+result = "The board's speed rests on the shared parts"
+gaps = ["No capture of a real board has been held against it"]
+tool = ""

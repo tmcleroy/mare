@@ -1,0 +1,7 @@
+# naomicomp block list: address, length in instructions, the first 12 hex digits of the code's SHA-256 (found: not seen running, found by following the code). No code: tools/translate.sh reads it from your set
+AC179420 10 41C098084EE5
+AC179434 8 39DD966C5D5B
+AC179480 12 AD66FD52A54C
+AC17948A 7 D3220DB29F12
+AC179498 8 FFE42AB84453
+AC1794A8 12 EFFF86090700

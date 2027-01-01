@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# How near Shienryu is to its board: what was compared, with what, and what is known to be missing. The parts it shares with other
+# games are in boards/stv/accuracy.toml. After a change here: tools/accuracy.py (makes docs/ACCURACY.md).
+
+parts = ["stv-time", "stv-start", "stv-sound"]
+gaps = [
+  "No capture of a real board has been held against it",
+]
+
+[[compared]]
+title = "Picture"
+level = "unproven"
+against = "Nothing yet"
+basis = "none"
+result = "Looked at only"
+gaps = [
+  "No picture of it has been held against the core's",
+]
+tool = ""
+
+[[compared]]
+title = "Speed"
+level = "measured"
+against = "MiSTer's ST-V core, simulated"
+basis = "fpga"
+result = "Stage 1, 3,263 steps: the same four pauses, a frame apart at most; the work in a frame within 0.6 % (first CPU) and 1.8 % (second)"
+gaps = [
+  "Stages after the first have not been compared",
+]
+tool = "tools/reference/stv (--watch, --shot)"
+
+[[compared]]
+title = "Music's tempo and pitch"
+level = "partly"
+against = "A capture of the Saturn version made in 2006 (Retro Core), which does not say what it was played on"
+basis = "other"
+result = "The capture's tempo is 0.04 % slower than ours over 12 seconds of the first stage; the pitch is the same to 0.01 %"
+gaps = [
+  "Not a capture of the arcade board, and that it is of a real Saturn is likely, not known",
+  "12 seconds is the longest stretch that matches without a break; its samples and the balance of its voices were not compared",
+]
+tool = "tools/reference/stv/music.py"

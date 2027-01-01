@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Its catalog entry: recomp-common/launcher/catalog/README.md
+schema = 1
+id = "fotns"
+title = "Fist of the North Star"
+series = ["Fist of the North Star"]
+released = "2005-12"
+developer = ["Arc System Works"]
+publisher = ["Sega"]
+board = "atomiswave"
+genre = "fighting"
+subgenre = ["2d-versus"]
+players = { max = 2, simultaneous = true, coop = false, versus = true }
+orientation = "horizontal"
+controls = { stick = "8-way", buttons = 5 }
+status = "beta"
+features = ["online", "rollback", "training", "widescreen", "side-art", "replays", "hit-boxes", "crt", "save-states"]

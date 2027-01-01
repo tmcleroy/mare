@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# How near Ehrgeiz is to its board: what was compared, with what, and what is known to be missing. The parts it shares with
+# other games are in boards/zn/accuracy.toml. After a change here: tools/accuracy.py (makes docs/ACCURACY.md).
+
+parts = ["cpu-50", "gte", "draw-time-50", "h8", "start-12", "interlace"]
+gaps = []
+
+[[compared]]
+title = "Picture"
+level = "same"
+against = "MiSTer's PlayStation core, simulated, with 2 MB"
+basis = "fpga"
+result = "Two frames up to their first upload, the same pixel for pixel"
+gaps = [
+  "The bench can't go on after the game's uploads at the end of a frame",
+]
+tool = "tools/reference/zn-gpu (KIND=board)"
+
+[[compared]]
+title = "Speed"
+level = "measured"
+against = "A capture of a real board, the Japanese version (youtube.com/watch?v=G8_9Ii1xVyM)"
+basis = "board"
+result = "The rankings in step for 8 seconds, within 3 frames but for a few moments"
+gaps = [
+  "The world version here has another show, so only the rankings could be compared",
+]
+tool = "tools/reference/zn-video/beside.py"

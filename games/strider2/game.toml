@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Its catalog entry: recomp-common/launcher/catalog/README.md
+schema = 1
+id = "strider2"
+title = "Strider 2"
+released = "1999"
+developer = ["Capcom"]
+publisher = ["Capcom"]
+board = "zn2"
+genre = "platform"
+players = { max = 1, simultaneous = false, coop = false, versus = false }
+orientation = "horizontal"
+controls = { stick = "8-way", buttons = 3 }
+status = "experimental"
+features = ["crt", "save-states", "training", "side-art", "replays", "stages"]

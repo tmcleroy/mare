@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Its catalog entry: recomp-common/launcher/catalog/README.md
+schema = 1
+id = "crzytaxi"
+title = "Crazy Taxi"
+series = ["Crazy Taxi"]
+released = "1999"
+developer = ["Sega"]
+board = "naomi"
+genre = "racing"
+players = { max = 1 }
+orientation = "horizontal"
+status = "beta"
+features = ["widescreen", "side-art", "crt", "save-states"]

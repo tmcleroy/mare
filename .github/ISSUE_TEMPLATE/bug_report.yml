@@ -1,0 +1,55 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Tommy McLeroy. Part of MARE.
+name: Report a problem
+description: A game or the launcher does something wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Look at the [known problems](https://github.com/tmcleroy/mare/blob/main/docs/TESTERS.md#known-problems) first.
+        Never attach a ROM set, a disc image, a BIOS or a save state.
+  # (the launcher's Report on GitHub fills in `game` by this id, and names this file: LAUNCHER_ISSUES_FORM in CMakeLists.txt)
+  - type: input
+    id: game
+    attributes:
+      label: Game
+      description: Or "launcher".
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Also say what you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: how
+    attributes:
+      label: How can we make it happen?
+      description: The mode, the characters or stage, and what you pressed. Does it happen every time?
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: Problem report file
+      description: >-
+        In MARE, open Settings, then Help, and press Save beside "Save a problem report". Drag the file from your Downloads folder
+        into this box. Do it before you play three other games. If MARE won't open, say so here.
+        The file has no IP addresses or match codes. The names players chose online are in it, so look through it first.
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options: [Mac, Windows, Steam Deck, Steam Machine, Other Linux]
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Screenshot or video
+      description: Drag it here, if you have one.

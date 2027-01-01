@@ -1,0 +1,5 @@
+# Recordings made by older programs, which today's must still open and play the same (tools/check_old_recordings.py). Facts only:
+# the files have a game's memory in them and never go in the repository. Raising kStateVersion or changing how the games run: add
+# one made just before. The first 16 digits of the file's sha256, game, the build it was made with, its state version, its PlaysAs number, frames
+bb515974f292d673 doa2m 1aaac1b150 5 1 5849
+1ae2ba42f5d81a5e kofnw 81f432ae 5 1 2662

@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# How near RayStorm is to its board: what was compared, with what, and what is known to be missing. The parts it shares with
+# other games are in boards/zn/accuracy.toml. After a change here: tools/accuracy.py (makes docs/ACCURACY.md).
+
+parts = ["cpu-33", "gte", "draw-time-33", "spu", "start-33", "zoom", "mix-fx1b", "mdec"]
+gaps = [
+  "A board with a blank EEPROM is started again once, at frame 1000, as an operator would",
+]
+
+[[compared]]
+title = "Picture"
+level = "same"
+against = "MiSTer's PlayStation core, simulated, with 2 MB"
+basis = "fpga"
+result = "Two frames of play picked at random, and two or three before that with the 1 MB core: the same pixel for pixel"
+gaps = []
+tool = "tools/reference/zn-gpu (KIND=board)"
+
+[[compared]]
+title = "Speed"
+level = "measured"
+against = "A capture of a real board (youtube.com/watch?v=ZchahRZ1WOo)"
+basis = "board"
+result = "The opening 5 frames slow in 36 seconds; 115 frames missed in 25 busy seconds, 116 on the board"
+gaps = [
+  "The 5 frames are not explained",
+  "Play was not compared",
+]
+tool = "tools/reference/zn-video/beside.py"
+
+[[compared]]
+title = "PlayStation sound"
+level = "same"
+against = "MiSTer's ZN-1 core, simulated"
+basis = "fpga"
+result = "4,000 samples of its play, the same sample for sample"
+gaps = []
+tool = "tools/reference/zn-spu"

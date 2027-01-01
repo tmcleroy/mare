@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# How near Tekken is to its board: what was compared, with what, and what is known to be missing. The parts it shares with
+# other games are in boards/zn/accuracy.toml. After a change here: tools/accuracy.py (makes docs/ACCURACY.md).
+
+parts = ["cpu-33", "gte", "draw-time-11", "c76", "start-11"]
+gaps = []
+
+[[compared]]
+title = "Picture"
+level = "measured"
+against = "MiSTer's System 11 core, simulated, with the board's 2 MB"
+basis = "fpga"
+result = "Two frames, one the same pixel for pixel; in the other 2,550 of 33,570 pixels differ"
+gaps = [
+  "The core never dithers, though the game asks for it there: with that request taken out the frame is the same. Here it is dithered",
+]
+tool = "tools/reference/zn-gpu (KIND=old)"
+
+[[compared]]
+title = "Speed"
+level = "measured"
+against = "A capture of a real board (youtube.com/watch?v=akOyAW4w2c8)"
+basis = "board"
+result = "One film (Kazuya's) within 6 frames for 9 seconds"
+gaps = [
+  "Only 9 seconds; fights were not compared",
+]
+tool = "tools/reference/zn-video/beside.py"

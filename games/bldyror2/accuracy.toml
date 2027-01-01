@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# How near Bloody Roar 2 is to its board: what was compared, with what, and what is known to be missing. The parts it shares with
+# other games are in boards/zn/accuracy.toml. After a change here: tools/accuracy.py (makes docs/ACCURACY.md).
+
+parts = ["cpu-33", "gte", "draw-time-33", "spu", "start-33", "raizing", "mix-half", "interlace", "mdec"]
+gaps = [
+  "It counts out waits with interrupts off and stops for good if the RAM's refresh is wrong: that is where the figure for the refresh comes from",
+  "Its movie shows each frame arriving in strips, as its program draws it; not seen beside a board",
+]
+
+[[compared]]
+title = "Picture"
+level = "same"
+against = "MiSTer's PlayStation core, simulated, with 2 MB"
+basis = "fpga"
+result = "Two frames of play picked at random, and two or three before that with the 1 MB core: the same pixel for pixel"
+gaps = []
+tool = "tools/reference/zn-gpu (KIND=board)"
+
+[[compared]]
+title = "Speed"
+level = "unproven"
+against = "Nothing yet"
+basis = "none"
+result = "The board's speed rests on the shared parts"
+gaps = [
+  "No capture of a real board was found",
+]
+tool = ""
+
+[[compared]]
+title = "PlayStation sound"
+level = "same"
+against = "MiSTer's ZN-1 core, simulated"
+basis = "fpga"
+result = "4,000 samples of its play, the same sample for sample"
+gaps = []
+tool = "tools/reference/zn-spu"

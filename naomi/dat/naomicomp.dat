@@ -1,0 +1,473 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE datafile PUBLIC "-//Logiqx//DTD ROM Management Datafile//EN" "http://www.logiqx.com/Dats/datafile.dtd">
+<!-- Made by tools/romdat.py from games/*/game.cfg and runtime/romset.cpp: change those, not this. -->
+<datafile>
+	<header>
+		<name>Naomicomp</name>
+		<description>Naomicomp: the ROM sets its games play, and the files it reads of each</description>
+		<version>0.1.0-beta.1</version>
+		<author>tmcleroy</author>
+		<homepage>https://github.com/tmcleroy/mare</homepage>
+		<url>https://github.com/tmcleroy/mare</url>
+	</header>
+	<game name="ausfache" romof="naomi">
+		<description>Akatsuki Blitzkampf Ausf. Achse (Japan)</description>
+		<year>2008</year>
+		<manufacturer>Subtle Style</manufacturer>
+		<rom name="ic8.bin" size="67108864" crc="f6a16173" sha1="7167885ce27a99bce286ba71128b4a2c8363015a"/>
+		<rom name="ic9.bin" size="67108864" crc="18c994d7" sha1="159e1425b2fc645133814b0d26d93a90e9849b1a"/>
+		<rom name="317-05130-jpn.ic3" size="2048" crc="eccdcd59" sha1="9f374e0b37f18591c92c38c83c9310f2db0abf9c"/>
+	</game>
+	<game name="awbios" isbios="yes">
+		<description>Atomiswave BIOS</description>
+		<year>2001</year>
+		<manufacturer>Sammy</manufacturer>
+		<rom name="bios1.ic23" size="131072" crc="d3e80a9f" sha1="33024f9d51c04884c2b44ce146f340e7a857b959"/>
+		<rom name="bios0.ic23" size="131072" crc="719b2b0b" sha1="b4c1a26bc8906d5275eb28c701dff2b9365bcdfa"/>
+	</game>
+	<game name="bdrdown">
+		<description>Border Down (Rev A) (GDL-0023A)</description>
+		<year>2003</year>
+		<manufacturer>G.Rev</manufacturer>
+		<rom name="317-5097-jpn.pic" size="16384" crc="16d2a748" sha1="5358f89c26427428840fd9af7d584a55db5a76de"/>
+		<disk name="gdl-0023a" sha1="1bd2594ca5be9423aad1a848f14d8891c0b2806a"/>
+	</game>
+	<game name="crzytaxi" romof="naomi">
+		<description>Crazy Taxi</description>
+		<year>1999</year>
+		<manufacturer>Sega</manufacturer>
+		<rom name="epr-21684.ic22" size="4194304" crc="f1de77b7" sha1="4490b828534db6676b2d0129498fd7694eb9e5ff"/>
+		<rom name="mpr-21671.ic1" size="8388608" crc="2d362137" sha1="ed6eb45eadb784910eee44d0273534ab68ad6937"/>
+		<rom name="mpr-21672.ic2" size="8388608" crc="72c7da8e" sha1="0ed3d71c052a2cccbbf0f7b20e2ec688316c7247"/>
+		<rom name="mpr-21673.ic3" size="8388608" crc="27481c0d" sha1="08779e33eda1a45cb06319327cb4254dc3e4460f"/>
+		<rom name="mpr-21674.ic4" size="8388608" crc="c2e2a98c" sha1="9a40456ca025c2a6314cef705f7d147bbf95c0f0"/>
+		<rom name="mpr-21675.ic5" size="8388608" crc="6b755510" sha1="3fa967587e05c5bd45db3fe8a2cbc56f44166ef6"/>
+		<rom name="mpr-21676.ic6" size="8388608" crc="f33d1f39" sha1="b1d589a9ab7ec4988e63bfb458ef006308e1de70"/>
+		<rom name="mpr-21677.ic7" size="8388608" crc="ab4dc61b" sha1="d92ff434e7a2b9d3598f9d7004aa717b9bd21980"/>
+		<rom name="mpr-21678.ic10" size="8388608" crc="297c778a" sha1="67e5685cd03a3aaaac1c47f15c7b3f3e341d34b1"/>
+		<rom name="mpr-21679.ic11" size="8388608" crc="6b540c4a" sha1="9877c31b41110230182c0ee8d40753907981c7f9"/>
+		<rom name="mpr-21680.ic12s" size="8388608" crc="e76f03f9" sha1="ea20aa86d02a77315cca8cb6be75ca4ca9cc7484"/>
+		<rom name="mpr-21681.ic13s" size="8388608" crc="e5dcde7d" sha1="8a90d9fb4ce0d2ceb609fcf4c54cf5b55c266c50"/>
+		<rom name="mpr-21682.ic14s" size="8388608" crc="54c0290e" sha1="6e07ab6e95c29a2aabed0ba1a7af0d7d605e0309"/>
+		<rom name="mpr-21683.ic15s" size="8388608" crc="ac8a27e0" sha1="8e71d853a102dd6c164d5326e6d157ccfb8c7b36"/>
+	</game>
+	<game name="cspike" romof="naomi">
+		<description>Cannon Spike / Gun Spike</description>
+		<year>2000</year>
+		<manufacturer>Psikyo / Capcom</manufacturer>
+		<rom name="epr-23210.ic22" size="4194304" crc="a15c54b5" sha1="5c7872244d3d648e4c04751f120d0e9d47239921"/>
+		<rom name="mpr-23198.ic1" size="8388608" crc="ce8d3edf" sha1="1df5bb4eb440c221b8f1e5f019b02accc235fc28"/>
+		<rom name="mpr-23199.ic2" size="8388608" crc="0979392a" sha1="7dc433da6f3e47a721a2e86720a65d9752248e92"/>
+		<rom name="mpr-23200.ic3" size="8388608" crc="e4b2db33" sha1="063bc3789f68be5fcefeeec9e1c8268feb84b7eb"/>
+		<rom name="mpr-23201.ic4" size="8388608" crc="c55ca0fa" sha1="e6fde606b9ed4fd195da304a7b57e8b7797e368f"/>
+		<rom name="mpr-23202.ic5" size="8388608" crc="983bb21c" sha1="a30f9b09370cceadf11defc85b5acd3e578477e0"/>
+		<rom name="mpr-23203.ic6" size="8388608" crc="f61b8d96" sha1="a3522963b1e13b809818ffe5a209dd4ce087ec38"/>
+		<rom name="mpr-23204.ic7" size="8388608" crc="03593ecd" sha1="5ef3ccbfb7b1cc85ad352b13d70eefcad2b209f6"/>
+		<rom name="mpr-23205.ic8" size="8388608" crc="e8c9349b" sha1="310f02c5dad84e84362f0f674afa405f7d72f8ce"/>
+		<rom name="mpr-23206.ic9" size="8388608" crc="8089d80f" sha1="821f5f24616920bf0ed4c86597c27f6a3c39b8e6"/>
+		<rom name="mpr-23207.ic10" size="8388608" crc="39f692a1" sha1="14bc86b48a995378b4dd3609d38b90cddf2d7483"/>
+		<rom name="mpr-23208.ic11" size="8388608" crc="b9494f4b" sha1="2f35b25edf5210a82d4b67e639eeae11440d065a"/>
+		<rom name="mpr-23209.ic12s" size="8388608" crc="560188c0" sha1="77f14c9a031c6e5414ffa854d20c40115361d715"/>
+	</game>
+	<game name="cvs2">
+		<description>Capcom Vs. SNK 2: Mark Of The Millennium 2001 (USA) (GDL-0008)</description>
+		<year>2001</year>
+		<manufacturer>Capcom / SNK</manufacturer>
+		<rom name="317-5078-com.pic" size="16384" crc="e7bb621d" sha1="0882d0e12ca4fb81dda2268cd12724a10278c220"/>
+		<disk name="gdl-0008" sha1="a45c7df4ca6692ff0d1a34f8269e17760fbd3a04"/>
+	</game>
+	<game name="cvs2mf" cloneof="cvs2" romof="cvs2">
+		<description>Capcom Vs. SNK 2: Millionaire Fighting 2001 (Japan, Rev A) (GDL-0007A)</description>
+		<year>2001</year>
+		<manufacturer>Capcom / SNK</manufacturer>
+		<rom name="317-5078-com.pic" merge="317-5078-com.pic" size="16384" crc="e7bb621d" sha1="0882d0e12ca4fb81dda2268cd12724a10278c220"/>
+		<disk name="gdl-0007a" sha1="2c7969edc7ce9af1101d4803b47b321dc05503e8"/>
+	</game>
+	<game name="doa2m" romof="naomi">
+		<description>Dead or Alive 2 Millennium</description>
+		<year>2000</year>
+		<manufacturer>Tecmo</manufacturer>
+		<rom name="doa2verm.ic22" size="4194304" crc="94b16f08" sha1="225cd3e5dd5f21facf0a1d5e66fa17db8497573d"/>
+		<rom name="mpr-22100.ic1" size="8388608" crc="92a53e5e" sha1="87fcdeee9c4e65a3eb6eb345eed85d4f2df26c3c"/>
+		<rom name="mpr-22101.ic2" size="8388608" crc="14cd7dce" sha1="5df14a5dad14bc922b4f88881dc2e9c8e74d6170"/>
+		<rom name="mpr-22102.ic3" size="8388608" crc="34e778b1" sha1="750ddf5cda9622dd2b0f7069d247ffd55911c38f"/>
+		<rom name="mpr-22103.ic4" size="8388608" crc="6f3db8df" sha1="e9bbcf7897594ae47a9e3c8641ccb2c09b0809fe"/>
+		<rom name="mpr-22104.ic5" size="8388608" crc="fcc2787f" sha1="c28eaf91fa64e49e2276702678a4f8f17e09c3b9"/>
+		<rom name="mpr-22105.ic6" size="8388608" crc="3e2da942" sha1="d8f28c40ab59fa96a1fb19ad3adbee687088a5ab"/>
+		<rom name="mpr-22106.ic7" size="8388608" crc="03aceaaf" sha1="977e5b660254e7c5fdbd9d52c1f00c8a174a5d7b"/>
+		<rom name="mpr-22107.ic8" size="8388608" crc="6f1705e4" sha1="b8215dd4ef7214e75c2ec79ad974a32422c17647"/>
+		<rom name="mpr-22108.ic9" size="8388608" crc="d34d3d8a" sha1="910f1e4d8a54a621d9212e1425152c3029c96234"/>
+		<rom name="mpr-22109.ic10" size="8388608" crc="00ef44dd" sha1="3fd100007daf59693de2329df1b4981dcdf435cd"/>
+		<rom name="mpr-22110.ic11" size="8388608" crc="a193b577" sha1="3513853f88c491905481dadc5ce00cc5819b2663"/>
+		<rom name="mpr-22111.ic12s" size="8388608" crc="55dddebf" sha1="a7b8702cf578f5be4dcf8e2eaf11bf8b71d1b4ad"/>
+		<rom name="mpr-22112.ic13s" size="8388608" crc="c5ffe564" sha1="efe4d0cb5a536b26489c6dd31b1e446a9be643c9"/>
+		<rom name="mpr-22113.ic14s" size="8388608" crc="12e7adf0" sha1="2755c3efc6ca6d5680ead1489f42798c0187c5a4"/>
+		<rom name="mpr-22114.ic15s" size="8388608" crc="d181d0a0" sha1="2a0e46dbb31f5c11b6ae2fc8c786192bf3701ec5"/>
+		<rom name="mpr-22115.ic16s" size="8388608" crc="ee2c842d" sha1="8e33f241300481bb8875bda37e3917be71ed2594"/>
+		<rom name="mpr-22116.ic17s" size="8388608" crc="224ab770" sha1="85d849ee077e36da1df759caa4a32525395f741c"/>
+		<rom name="mpr-22117.ic18s" size="8388608" crc="884a45a9" sha1="d947cb3a045c5463523355fa631d55148e12c31e"/>
+		<rom name="mpr-22118.ic19s" size="8388608" crc="8d631cbf" sha1="fe8a65d35b1cdaed650ddde931e59f0768ffff53"/>
+		<rom name="mpr-22119.ic20s" size="8388608" crc="d608fa86" sha1="54c8107cccec8cbb536f13cda5b220b7972190b7"/>
+		<rom name="mpr-22120.ic21s" size="8388608" crc="a30facb4" sha1="70415ca34095c795297486bce1f956f6a8d4817f"/>
+		<rom name="841-0003.sf" size="132" crc="3a119a17" sha1="d37a092cca7c9cfc5f2637b355af90a65d04013e"/>
+	</game>
+	<game name="dolphin" romof="awbios">
+		<description>Dolphin Blue</description>
+		<year>2003</year>
+		<manufacturer>Sammy</manufacturer>
+		<rom name="ax0401p01.ic18" size="8388608" crc="195d6328" sha1="cf3b5699f81235919dd3b1974d2ecb0376cb4552"/>
+		<rom name="ax0401m01.ic11" size="16777216" crc="5e5dca57" sha1="e0623c84f66cada37d4c9399a7a8fc6866933144"/>
+		<rom name="ax0402m01.ic12" size="16777216" crc="77dd4771" sha1="dcd23b8ddc82eab2f325266ffd7ed3fbc1bcdf71"/>
+		<rom name="ax0403m01.ic13" size="16777216" crc="911d0674" sha1="eec35badcfbfe412b7104a86c2111f5a1b5fb5cd"/>
+		<rom name="ax0404m01.ic14" size="16777216" crc="f82a4ca3" sha1="da686d86e176a9f24874d2916b1932f03a99a52d"/>
+		<rom name="ax0405m01.ic15" size="16777216" crc="b88298d7" sha1="490c3ec471018895b7268ee33498dddaccbbfd5a"/>
+	</game>
+	<game name="fotns" romof="awbios">
+		<description>Fist Of The North Star / Hokuto no Ken</description>
+		<year>2005</year>
+		<manufacturer>Arc System Works / Sega</manufacturer>
+		<rom name="ax1901p01.ic18" size="8388608" crc="a06998b0" sha1="d617691db5170f6db176e40fc732966d523fd8cf"/>
+		<rom name="ax1901m01.ic11" size="16777216" crc="ff5a1642" sha1="49cefcce173f9a811fe9c0c07bee53aeba2bc3a8"/>
+		<rom name="ax1902m01.ic12" size="16777216" crc="d9aae8a9" sha1="bf87034088be0847b6e297b7665e0ea4d8cba631"/>
+		<rom name="ax1903m01.ic13" size="16777216" crc="1711b23d" sha1="ab628b2ec678839c75245e245297818ef1592d3b"/>
+		<rom name="ax1904m01.ic14" size="16777216" crc="443bfb26" sha1="6f7751afa0ca55dd0679758b27bed92b31c1b050"/>
+		<rom name="ax1905m01.ic15" size="16777216" crc="eb1cada0" sha1="459d21d622c72606f1d3095e8a25b6c4adccf8ab"/>
+		<rom name="ax1906m01.ic16" size="16777216" crc="fe6da168" sha1="d4ab6443383469bb5a4337005de917627a2e21cc"/>
+		<rom name="ax1907m01.ic17" size="16777216" crc="9d3a0520" sha1="78583fd171b34439f77a04a97ebe3c9d1bab61cc"/>
+	</game>
+	<game name="ggisuka" romof="awbios">
+		<description>Guilty Gear Isuka</description>
+		<year>2004</year>
+		<manufacturer>Arc System Works / Sammy</manufacturer>
+		<rom name="ax1201p01.ic18" size="8388608" crc="0a78d52c" sha1="e9006dc43cd11d5ba49a092a1dff31dc10700c28"/>
+		<rom name="ax1201m01.ic10" size="16777216" crc="df96ce30" sha1="25a9f743b1c2b11896d0c7a2dc1c198fc977aaca"/>
+		<rom name="ax1202m01.ic11" size="16777216" crc="dfc6fd67" sha1="f9d35b18a03d22f70feda42d314b0f9dd54eea55"/>
+		<rom name="ax1203m01.ic12" size="16777216" crc="bf623df9" sha1="8b9a8e8100ff6d2ce9a982ab8eb1d542f1c7af03"/>
+		<rom name="ax1204m01.ic13" size="16777216" crc="c80c3930" sha1="5c39fde36e2ebbfe72967d7d0202eb454a8d3bbe"/>
+		<rom name="ax1205m01.ic14" size="16777216" crc="e99a269d" sha1="a52148b82b0338b8bad8b52985302eaf81a4cfde"/>
+		<rom name="ax1206m01.ic15" size="16777216" crc="807ab795" sha1="17c86b1a56333c05b68ff84f83e964d013c1819c"/>
+		<rom name="ax1207m01.ic16" size="16777216" crc="6636d1b8" sha1="9bd8fc114557f6fbe772f85eeb246f7336d4255e"/>
+		<rom name="ax1208m01.ic17" size="16777216" crc="38bda476" sha1="0234a6f5fbaf5e958b3ba0db311dff157f80addc"/>
+	</game>
+	<game name="ggxx">
+		<description>Guilty Gear XX (GDL-0011)</description>
+		<year>2002</year>
+		<manufacturer>Arc System Works</manufacturer>
+		<rom name="317-5082-com.pic" size="16384" crc="1b41189b" sha1="efa0bf233ea4f64a8ed1c7a72b37de40ed069f33"/>
+		<disk name="gdl-0011" sha1="642177a24a14a1b9afd0aab59a3e0074dfa6e5b8"/>
+	</game>
+	<game name="ggxxac">
+		<description>Guilty Gear XX Accent Core (Japan) (GDL-0041)</description>
+		<year>2006</year>
+		<manufacturer>Arc System Works</manufacturer>
+		<rom name="317-5126-jpn.pic" size="16384" crc="87c44284" sha1="a53bcead58844fb877bc657dd5b09c1a380872ee"/>
+		<disk name="gdl-0041" sha1="a18b75415ef316023665fa9f5d4c95ef2ff27d7b"/>
+	</game>
+	<game name="hotd2">
+		<description>The House of the Dead 2 (USA)</description>
+		<year>1998</year>
+		<manufacturer>Sega</manufacturer>
+		<rom name="epr-21585.ic22" size="2097152" crc="b23d1a0c" sha1="9e77980d1aa980c879886e53cc76a16d7a9d43a1"/>
+		<rom name="mpr-21386.ic1" size="8388608" crc="88fb0562" sha1="185a0eab68d86617cb6325d64c48a2dd4854622b"/>
+		<rom name="mpr-21387.ic2" size="8388608" crc="5f4dd576" sha1="5483c3949e587bbcca7e8fc7db9aff4cd2a33f02"/>
+		<rom name="mpr-21388.ic3" size="8388608" crc="3e62fca4" sha1="8cdebdebabc88160f458e1e779d9ebb4e6a14523"/>
+		<rom name="mpr-21389.ic4" size="8388608" crc="6f73a852" sha1="d5fd4c0800b3a1ea04231018fcaba79184fa1d87"/>
+		<rom name="mpr-21390.ic5" size="8388608" crc="c7950445" sha1="4f56768f07703452ef92d183e4ee654ab9711283"/>
+		<rom name="mpr-21391.ic6" size="8388608" crc="5a812247" sha1="7636661da0cc9bd5a1a2062f9f3ef65889c86fd5"/>
+		<rom name="mpr-21392.ic7" size="8388608" crc="17e9414a" sha1="9f291c4dd9a049eeed88d80867f7fca1d15c6095"/>
+		<rom name="mpr-21393.ic8" size="8388608" crc="5d2d8134" sha1="a2941b6afd0302822133d932064d1aad873b1c04"/>
+		<rom name="mpr-21394.ic9" size="8388608" crc="eacaf26d" sha1="21e35def0ed998a70cc982f373feb50b7974612a"/>
+		<rom name="mpr-21395.ic10" size="8388608" crc="1e3686be" sha1="7ec1b3c9c94882c5fe7b6ba6ffe9220e90824870"/>
+		<rom name="mpr-21396.ic11" size="8388608" crc="5ada00a2" sha1="981c65310c89e7a26e2b2c3e57623e78f6ad33d0"/>
+		<rom name="mpr-21397.ic12s" size="8388608" crc="9eff6247" sha1="9257492fc3e48516897002dd3ff247093af27d87"/>
+		<rom name="mpr-21398.ic13s" size="8388608" crc="8a80b16a" sha1="ffeb061b31027ac322c14b9050c686b2b844d2e1"/>
+		<rom name="mpr-21399.ic14s" size="8388608" crc="7ae20daf" sha1="b36d8e490ac477db178b8df08f7997448308d3fd"/>
+		<rom name="mpr-21400.ic15s" size="8388608" crc="fbb8641b" sha1="6cb44f0a3f80eb68a218bba97b2395961c596b9c"/>
+		<rom name="mpr-21401.ic16s" size="8388608" crc="3881ec23" sha1="e4b87a6c6fd6a2eeda8e0e5ae7bed01b18386e54"/>
+		<rom name="mpr-21402.ic17s" size="8388608" crc="66bff6e4" sha1="f87d618231b71b65952fc7ea7ccabdd208622a00"/>
+		<rom name="mpr-21403.ic18s" size="8388608" crc="8cd2f654" sha1="77eb7061caaf0288aad04ed88c4247d27617f338"/>
+		<rom name="mpr-21404.ic19s" size="8388608" crc="6cf6e705" sha1="68d7e9becefe27b556e0c5d7ba00efd2d1fb71ca"/>
+		<rom name="mpr-21405.ic20s" size="8388608" crc="495e6265" sha1="57936367fec0000691641525682fb8aefc4e4f56"/>
+	</game>
+	<game name="ikaruga">
+		<description>Ikaruga (GDL-0010)</description>
+		<year>2001</year>
+		<manufacturer>Treasure</manufacturer>
+		<rom name="317-5081-jpn.pic" size="16384" crc="72ca4579" sha1="8a46e92fc4a32016438ea877807928b51b3f3861"/>
+		<disk name="gdl-0010" sha1="58a592ba217847808940608548a1bfdf0ae9e713"/>
+	</game>
+	<game name="initdexp">
+		<description>Initial D Arcade Stage (Export, Rev A) (GDS-0025A)</description>
+		<year>2002</year>
+		<manufacturer>Sega</manufacturer>
+		<rom name="317-0343-com.pic" size="16384" crc="80eea4eb" sha1="5aedc0d52a2a8a2d186ca591094835d972574092"/>
+		<disk name="gds-0025a" sha1="d6ec4295122e3d69b9e109778ab1cb0cb0dfc839"/>
+	</game>
+	<game name="kofnw" romof="awbios">
+		<description>The King of Fighters Neowave</description>
+		<year>2004</year>
+		<manufacturer>Sammy / SNK Playmore</manufacturer>
+		<rom name="ax2201en_p01.ic18" size="8388608" crc="27aab918" sha1="41c5ddd8bd4c91481750606ab44aa115b5fe01d0"/>
+		<rom name="ax2201m01.ic11" size="16777216" crc="22ea665b" sha1="292c92c9ae43eea2d1c27cedfb89c3956b8dea32"/>
+		<rom name="ax2202m01.ic12" size="16777216" crc="7fad1bea" sha1="89f3f88af48973a4685955d86ef97a1487b8e7a8"/>
+		<rom name="ax2203m01.ic13" size="16777216" crc="78986ca4" sha1="5a6c8c12955573f33361d2c6f20f85de35ac7bae"/>
+		<rom name="ax2204m01.ic14" size="16777216" crc="6ffbeb04" sha1="975062cf364589dbdd5c5cb5ca945f76d87fc120"/>
+		<rom name="ax2205m01.ic15" size="16777216" crc="2851b791" sha1="566ef95ea066b7bf548986085670242be217befc"/>
+		<rom name="ax2206m01.ic16" size="16777216" crc="e53eb965" sha1="f50cd53a5859f081d8a278d24a519c9d9b49ab96"/>
+	</game>
+	<game name="kofxi" romof="awbios">
+		<description>The King of Fighters XI</description>
+		<year>2005</year>
+		<manufacturer>Sammy / SNK Playmore</manufacturer>
+		<rom name="ax3201p01.fmem1" size="8388608" crc="6dbdd71b" sha1="cce3897b104f5d923d8136485fc80eb9717ff4b5"/>
+		<rom name="ax3201m01.mrom1" size="33554432" crc="7f9d6af9" sha1="001064ad1b8c3408efe799dc766c2728dc6512a9"/>
+		<rom name="ax3202m01.mrom2" size="33554432" crc="1ae40afa" sha1="9ee7957c86cc3a71e6971ddcd906a82c5b1e16f1"/>
+		<rom name="ax3203m01.mrom3" size="33554432" crc="8c5e3bfd" sha1="b5443e2a1b88642cc57c5287a3122376c2d48de9"/>
+		<rom name="ax3204m01.mrom4" size="33554432" crc="ba97f80c" sha1="36f672fe833e13f0bab036b02c39123066327e20"/>
+		<rom name="ax3205m01.mrom5" size="33554432" crc="3c747067" sha1="54b7ff73d618e2e4e40c125c6cfe99016e69ad1a"/>
+		<rom name="ax3206m01.mrom6" size="33554432" crc="cb81e5f5" sha1="07faee02a58ac9c600ab3cdd525d22c16b35222d"/>
+		<rom name="ax3207m01.mrom7" size="33554432" crc="164f6329" sha1="a72c8cbe4ac7b98edda3d4434f6c81a370b8c39b"/>
+	</game>
+	<game name="mbaa" romof="naomi">
+		<description>Melty Blood Actress Again Version A (Japan, Rev A)</description>
+		<year>2008</year>
+		<manufacturer>Type-Moon / Ecole</manufacturer>
+		<rom name="ic8.bin" size="67108864" crc="0fbc0512" sha1="a84969ae0abc571afc297afd0c628c6551b52819"/>
+		<rom name="epr-24455.ic7" size="4194304" crc="8660c63b" sha1="24d8d467b5298311fe00d431aba762a8899c5fa5"/>
+		<rom name="ic9.bin" size="67108864" crc="06d8f022" sha1="e20a5f66a5aa36c9fa61fd39cbdc2946bb905568"/>
+		<rom name="ic10.bin" size="67108864" crc="b6bb7ce4" sha1="51185c8fa95a67d3a4dfa422ed0eee4bf62c759d"/>
+		<rom name="ic11.bin" size="67108864" crc="211ac347" sha1="9d8348db90971204e5d60f2d561fcca33ee7c264"/>
+		<rom name="ic12.bin" size="67108864" crc="b8a6bff2" sha1="befbc2e917b3107f1c4bfb9169623282ff97bfb2"/>
+		<rom name="ic13.bin" size="67108864" crc="4886329f" sha1="6ccf6fb83cfdbef3f85f6c06e641c38ff434d605"/>
+		<rom name="317-5133-jpn.ic3" size="2048" crc="0f16d180" sha1="9d4ae15aa54752cdbd8e279388b7f3ae20777172"/>
+	</game>
+	<game name="mslug6" romof="awbios">
+		<description>Metal Slug 6</description>
+		<year>2006</year>
+		<manufacturer>Sega / SNK Playmore</manufacturer>
+		<rom name="ax3001p01.fmem1" size="8388608" crc="af67dbce" sha1="5aba108caf3e4ced6994bc26e752d4e225c231e8"/>
+		<rom name="ax3001m01.mrom1" size="33554432" crc="e56417ee" sha1="27692ad5c1093aff0973d2aafd01a5e30c7bfbbe"/>
+		<rom name="ax3002m01.mrom2" size="33554432" crc="1be3bbc1" sha1="d75ce5c855c9c4eeacdbf84d440c73a94de060fe"/>
+		<rom name="ax3003m01.mrom3" size="33554432" crc="4fe37370" sha1="85d51db94c3e34265e37b636d6545ed2801ba5a6"/>
+		<rom name="ax3004m01.mrom4" size="33554432" crc="2f4c4c6f" sha1="5815c28fdaf0429003986e725c0015fe4c08721f"/>
+	</game>
+	<game name="mvsc2" romof="naomi">
+		<description>Marvel Vs. Capcom 2: New Age of Heroes (Export, Korea, Rev A)</description>
+		<year>2000</year>
+		<manufacturer>Capcom / Marvel</manufacturer>
+		<rom name="epr-23085a.ic11" size="4194304" crc="5d5b7ad1" sha1="f58c31b245fc33fa541f9f074548402a63f7c3d3"/>
+		<rom name="mpr-23048.ic17s" size="8388608" crc="93d7a63a" sha1="c50d10b4a3f9db51eae5749f5b665d7c8ab6c898"/>
+		<rom name="mpr-23049.ic18" size="8388608" crc="003dcce0" sha1="fb71c8ca9271d2155878c72d8fe2df3031e6c014"/>
+		<rom name="mpr-23050.ic19s" size="8388608" crc="1d6b88a7" sha1="ba42e9d1d912d88a7ad839b878975ba590634320"/>
+		<rom name="mpr-23051.ic20" size="8388608" crc="01226aaa" sha1="a4c6a0eda05e53d0e51b92a4317a86a708a7efdb"/>
+		<rom name="mpr-23052.ic21s" size="8388608" crc="74bee120" sha1="5a0fb48fa758a2be2e08e3b1298103c5aa748835"/>
+		<rom name="mpr-23053.ic22" size="8388608" crc="d92d4401" sha1="a868780f8d2e176ff10781e1c08bf932f34ac504"/>
+		<rom name="mpr-23054.ic23s" size="8388608" crc="78ba02e8" sha1="0f696a33e1e6671001efc309ed62f084a246ad24"/>
+		<rom name="mpr-23055.ic24" size="8388608" crc="84319604" sha1="c3dde162e043a54e1325202b46191b32e8784a1c"/>
+		<rom name="mpr-23056.ic25s" size="8388608" crc="d7386034" sha1="be1f3ca5f283e428dc59dc072de3e7d36e122d53"/>
+		<rom name="mpr-23057.ic26" size="8388608" crc="a3f087db" sha1="b52d7c072cb5c2fdd10d0ac0b62cebe48b229ae3"/>
+		<rom name="mpr-23058.ic27s" size="8388608" crc="61a6cc5d" sha1="34e52cb076888313a80f2b87876b8d37b91d85a0"/>
+		<rom name="mpr-23059.ic28" size="8388608" crc="64808024" sha1="1a6c60c330642b273978d3dd02d95d17d36ee3f2"/>
+		<rom name="mpr-23060.ic29" size="8388608" crc="67519942" sha1="fc758d9075625f8140d5d828c8f6b7a91bcc9119"/>
+		<rom name="mpr-23061.ic30s" size="8388608" crc="fb1844c4" sha1="1d1571516a6dbed0c4ded3b80efde9cc9281f66f"/>
+		<rom name="mpr-23083.ic31" size="4194304" crc="c61d2dfe" sha1="a05fb979ed7c8040de91716fc8814e6bd995efa2"/>
+		<rom name="mpr-23084.ic32s" size="4194304" crc="4ebbbdd9" sha1="9ad8c1a644850de6e35705318cd1991e1d6e60a8"/>
+	</game>
+	<game name="naomi" isbios="yes">
+		<description>NAOMI BIOS</description>
+		<year>1998</year>
+		<manufacturer>Sega</manufacturer>
+		<rom name="epr-21577h.ic27" size="2097152" crc="fdf17452" sha1="5f3e4b677f0046ce690a4f096b0481e5dd8bb6e6"/>
+		<rom name="epr-21578h.ic27" size="2097152" crc="7b452946" sha1="8e9f153bbada24b37066dc45b64a7bf0d4f26a9b"/>
+		<rom name="epr-21576h.ic27" size="2097152" crc="d4895685" sha1="91424d481ff99a8d3f4c45cea6d3f0eada049a6d"/>
+		<rom name="epr-21577g.ic27" size="2097152" crc="25f64af7" sha1="99f9e6cc0642319bd2da492611220540add573e8"/>
+		<rom name="epr-21578g.ic27" size="2097152" crc="55413214" sha1="bd2748365a9fc1821c9369aa7155d7c41c4df43e"/>
+		<rom name="epr-21576g.ic27" size="2097152" crc="d2a1c6bf" sha1="6d27d71aec4dfba98f66316ae74a1426d567698a"/>
+		<rom name="epr-21577e.ic27" size="2097152" crc="cf36e97b" sha1="b085305982e7572e58b03a9d35f17ae319c3bbc6"/>
+		<rom name="epr-21578e.ic27" size="2097152" crc="087f09a3" sha1="0418eb2cf9766f0b1b874a4e92528779e22c0a4a"/>
+		<rom name="epr-21576e.ic27" size="2097152" crc="08c0add7" sha1="e7c1a7673cb2ccb21748ef44105e46d1bad7266d"/>
+		<rom name="315-6146.bin" size="2048" crc="9b197e35" sha1="864d14d58732dd4e2ee538ccc71fa8df7013ba06"/>
+		<rom name="main_eeprom.bin" size="128" crc="fea29cbb" sha1="4099f1747aafa07db34f6e072cd9bfaa83bae10e"/>
+		<rom name="x76f100_eeprom.bin" size="132" crc="3ea24b6a" sha1="3a730ebcf56e0060fef6b1b02eb2eb7cfb7e61dc"/>
+	</game>
+	<game name="ngbc" romof="awbios">
+		<description>NeoGeo Battle Coliseum</description>
+		<year>2005</year>
+		<manufacturer>Sammy / SNK Playmore</manufacturer>
+		<rom name="ax3301en_p01.fmem1" size="8388608" crc="f7e24e67" sha1="8eef26d44b294faa509304b1b04f4d801337bc99"/>
+		<rom name="ax3301m01.mrom1" size="33554432" crc="e6013de9" sha1="ccbc7c2e76153348646d75938d5c008dc80df17d"/>
+		<rom name="ax3302m01.mrom2" size="33554432" crc="f7cfef6c" sha1="c9e6231499a9c9c8650d9e61f34ff1fcce8d442c"/>
+		<rom name="ax3303m01.mrom3" size="33554432" crc="0cdf8647" sha1="0423f96842bef2c2ff454318dc6960b5052c0551"/>
+		<rom name="ax3304m01.mrom4" size="33554432" crc="2f031db0" sha1="3214735f04fadf160137f0585bfc1a27eeecfac6"/>
+		<rom name="ax3305m01.mrom5" size="33554432" crc="f6668aaa" sha1="6a78f8f0c7d7a71854ff87329290d38970cfb476"/>
+		<rom name="ax3306m01.mrom6" size="33554432" crc="5cf32fbd" sha1="b6ae0abe5791b3d6f8db07b8c8ca22219a153801"/>
+		<rom name="ax3307m01.mrom7" size="33554432" crc="26d9da53" sha1="0015b4be670005a451274de68279b4302fc42a97"/>
+	</game>
+	<game name="pjustic" romof="naomi">
+		<description>Project Justice / Moero! Justice Gakuen (Rev B)</description>
+		<year>2000</year>
+		<manufacturer>Capcom</manufacturer>
+		<rom name="epr-23548b.ic22" size="4194304" crc="d0dbdf40" sha1="d72ef8332d7760956d281794e6d04fb67a490b23"/>
+		<rom name="mpr-23537.ic1" size="16777216" crc="a2462770" sha1="2d06f2efb686b2c45e5cc0b0776ba5fb1d392951"/>
+		<rom name="mpr-23538.ic2" size="16777216" crc="e4480832" sha1="281700b10bd6b29e4d33b5230d085f9cc102fa01"/>
+		<rom name="mpr-23539.ic3" size="16777216" crc="97e3f7f5" sha1="89ad30782ba148777ce3aad2d41e9dfda2dd0c5c"/>
+		<rom name="mpr-23540.ic4" size="16777216" crc="b9e92d21" sha1="a9b465e83ecfbf47168f83ad4ae8ed4b802345ac"/>
+		<rom name="mpr-23541.ic5" size="16777216" crc="95b8a9c6" sha1="2c9df93d9f599cf01d895a37d03ba0d86b9b3033"/>
+		<rom name="mpr-23542.ic6" size="16777216" crc="dfd490f5" sha1="13fe0a11a75f1a7ebfe40433833241e656bb1511"/>
+		<rom name="mpr-23543.ic7" size="16777216" crc="66847ebd" sha1="853d4fc7e53ac7b19b9ba616f756eb8a8fcd242d"/>
+		<rom name="mpr-23544.ic8" size="16777216" crc="d1f5b460" sha1="f0789630871d728113abacceff21c6328a9fa9fc"/>
+		<rom name="mpr-23545.ic9" size="16777216" crc="60bd692f" sha1="37b508f4a821d832eafff81574e7df3fe1c729f8"/>
+		<rom name="mpr-23546.ic10" size="16777216" crc="85db2248" sha1="37845c269a2e65ee6181a8e7500c2e7dd9b2e343"/>
+		<rom name="mpr-23547.ic11" size="16777216" crc="18b369c7" sha1="b61cb3fda8cc685865684f7afc7dad0b29d93ca5"/>
+	</game>
+	<game name="pstone2" romof="naomi">
+		<description>Power Stone 2</description>
+		<year>2000</year>
+		<manufacturer>Capcom</manufacturer>
+		<rom name="epr-23127.ic22" size="4194304" crc="185761d6" sha1="8c91b594dd59313d249c9da7b39dee21d3c9082e"/>
+		<rom name="mpr-23118.ic1" size="8388608" crc="c69f3c3c" sha1="e96ad24473197f8581f5e4398244b9b76957bfdd"/>
+		<rom name="mpr-23119.ic2" size="8388608" crc="a80d444d" sha1="a7d2a5831412134a26ba37bf83e5ce38eb9f3928"/>
+		<rom name="mpr-23120.ic3" size="8388608" crc="c285dd64" sha1="e64507caedb9f312ab291b41b8d7fe8922eb434e"/>
+		<rom name="mpr-23121.ic4" size="8388608" crc="1f3f6505" sha1="da5eb3b9b5c85f5f0b4afe0c0ee8d034108300a2"/>
+		<rom name="mpr-23122.ic5" size="8388608" crc="5e403a12" sha1="e71c15e63c30e60b6db1fcd2841f66490f31579a"/>
+		<rom name="mpr-23123.ic6" size="8388608" crc="4b71078b" sha1="f3ed39402f585ae5cf6f8987bf6be6c6d46eafa1"/>
+		<rom name="mpr-23124.ic7" size="8388608" crc="508c0207" sha1="e50d97a17cdd6771fbc63a254a4d638e7daa8f57"/>
+		<rom name="mpr-23125.ic8" size="8388608" crc="b9938bbc" sha1="d55d7adecb5a5a4a276a5a17c12808085d980fd9"/>
+		<rom name="mpr-23126.ic9" size="8388608" crc="fbb0325b" sha1="21b965519d7508d84344641d43e8af2c3ca29ba4"/>
+	</game>
+	<game name="psyvar2">
+		<description>Psyvariar 2 - The Will To Fabricate (Japan) (GDL-0024)</description>
+		<year>2003</year>
+		<manufacturer>Success</manufacturer>
+		<rom name="317-5100-jpn.pic" size="16384" crc="f37a1dbe" sha1="a0b43069c9ecd5633418404344b7750db5371ac4"/>
+		<disk name="gdl-0024" sha1="4898b21fb1f44f34fcf1730f64cb0491e9195327"/>
+	</game>
+	<game name="rumblef" romof="awbios">
+		<description>The Rumble Fish</description>
+		<year>2004</year>
+		<manufacturer>Sammy / Dimps</manufacturer>
+		<rom name="ax1801p01.ic18" size="8388608" crc="2f7fb163" sha1="bf819d798d9a3a7bc754e111a3f53b9db6d6042a"/>
+		<rom name="ax1801m01.ic11" size="16777216" crc="c38aa61c" sha1="e2f688a0aa8b0119f5fd3d53c8904e035d43a4b1"/>
+		<rom name="ax1802m01.ic12" size="16777216" crc="72e0ebc8" sha1="e85300a405ea14c4c9d857eb9685c93faaca1d56"/>
+		<rom name="ax1803m01.ic13" size="16777216" crc="d0f59d98" sha1="b854796087e9f76a13a21da8249f7224e451e129"/>
+		<rom name="ax1804m01.ic14" size="16777216" crc="15595cba" sha1="8dd06d1f986cd21a58d20b662b11ed7ba8a6ff7a"/>
+		<rom name="ax1805m01.ic15" size="16777216" crc="3d3f8e0d" sha1="364a0bda890722b9fb72171f96c742b8f3fef23e"/>
+		<rom name="ax1806m01.ic16" size="16777216" crc="ac2751bb" sha1="5070fa12bf109ab87e8f7ea46ac4ae78a73105da"/>
+		<rom name="ax1807m01.ic17" size="16777216" crc="3b2fbdb0" sha1="f9f7e06785d3a07282247aaedd9999aa7c2670b9"/>
+	</game>
+	<game name="rumblef2" romof="awbios">
+		<description>The Rumble Fish 2</description>
+		<year>2005</year>
+		<manufacturer>Sammy / Dimps</manufacturer>
+		<rom name="ax3401p01.fmem1" size="8388608" crc="a33601cf" sha1="2dd60a9c3a2517f2257ab69288fa95645de133fa"/>
+		<rom name="ax3401m01.mrom1" size="33554432" crc="60894d4c" sha1="5b21af3c7c82d4d64bfd8498c26283111ada1298"/>
+		<rom name="ax3402m01.mrom2" size="33554432" crc="e4224cc9" sha1="dcab06fcf48cda286f93d2b37f03a83abf3230cb"/>
+		<rom name="ax3403m01.mrom3" size="33554432" crc="081c0edb" sha1="63a3f1b5f9d7ca4367868c492236406f23996cc3"/>
+		<rom name="ax3404m01.mrom4" size="33554432" crc="a426b443" sha1="617aab42e432a80b0663281fb7faa6c14ef4f149"/>
+		<rom name="ax3405m01.mrom5" size="33554432" crc="4766ce56" sha1="349b82013a75905ae5520b14a87702c9038a5def"/>
+	</game>
+	<game name="samsptk" romof="awbios">
+		<description>Samurai Spirits Tenkaichi Kenkakuden</description>
+		<year>2005</year>
+		<manufacturer>Sammy / SNK Playmore</manufacturer>
+		<rom name="ax2901p01.fmem1" size="8388608" crc="58e0030b" sha1="ed8a66833beeb56d83770123eff28df0f25221d1"/>
+		<rom name="ax2901m01.mrom1" size="33554432" crc="dbbbd90d" sha1="102ee0b249a3e0ca2f659b6c515816c522ad78d0"/>
+		<rom name="ax2902m01.mrom2" size="33554432" crc="a3bd7890" sha1="9b8d934d6ebc3ef688cd8a6de47657a0663fea10"/>
+		<rom name="ax2903m01.mrom3" size="33554432" crc="56f50fdd" sha1="8a5a4a99108c0279056998046c7b332e80121dee"/>
+		<rom name="ax2904m01.mrom4" size="33554432" crc="8a3ae175" sha1="966f527a92e24c8eb770344697f2edf6140cf971"/>
+		<rom name="ax2905m01.mrom5" size="33554432" crc="429877ba" sha1="88e1f3bc682b18d331e328ef8754065109cf9bda"/>
+		<rom name="ax2906m01.mrom6" size="33554432" crc="cb95298d" sha1="5fb5d5a0d6801df61101a1b23de0c14ff29ef654"/>
+		<rom name="ax2907m01.mrom7" size="33554432" crc="48015081" sha1="3c0a0a6dc9ab7bf889579477699e612c3092f9bf"/>
+	</game>
+	<game name="senko">
+		<description>Senko no Ronde (Japan, Rev A) (GDL-0030A)</description>
+		<year>2005</year>
+		<manufacturer>G.Rev</manufacturer>
+		<rom name="317-5107-jpn.pic" size="16384" crc="6bc3fad0" sha1="6d5196265232f4c0715a97acc84d6f7376056894"/>
+		<disk name="gdl-0030a" sha1="50813f6bde947c5b045a67827ba86b6ab0c29f5c"/>
+	</game>
+	<game name="sfz3ugd">
+		<description>Street Fighter Zero 3 Upper (Japan) (GDL-0002)</description>
+		<year>2001</year>
+		<manufacturer>Capcom</manufacturer>
+		<rom name="317-5072-com.pic" size="16384" crc="3238ba01" sha1="07c28f17c19eaa652295bbf2d3a96aa27c3748ae"/>
+		<disk name="gdl-0002" sha1="fceb1014a1c673c91a4529fff75aebfd734d5f4e"/>
+	</game>
+	<game name="totd" romof="naomi">
+		<description>The Typing of the Dead (Rev A)</description>
+		<year>2000</year>
+		<manufacturer>Sega</manufacturer>
+		<rom name="epr-23021a.ic22" size="4194304" crc="07d21033" sha1="d1e619d13c1c01648eb1a6964aad1554dd16c6d5"/>
+		<rom name="mpr-23001.ic1" size="8388608" crc="2eaab8ed" sha1="e078bd8781e2a04e23fd18b11d118b2548fa59a8"/>
+		<rom name="mpr-23002.ic2" size="8388608" crc="617edcc7" sha1="10f92cd9be94739c7c2f94cf9a5fa54accbe6227"/>
+		<rom name="mpr-23003.ic3" size="8388608" crc="37d6d9f8" sha1="3ad3fa65f33d250eb8a620e7dc7c6b1209794a80"/>
+		<rom name="mpr-23004.ic4" size="8388608" crc="e41186f2" sha1="2f4b26d8dba1629db539736cf88ec85c21820aeb"/>
+		<rom name="mpr-23005.ic5" size="8388608" crc="2b8e1fc6" sha1="a5cd8c5840dd316dd1ad9500804b459476ca8ba0"/>
+		<rom name="mpr-23007.ic7" size="8388608" crc="ca16cfdf" sha1="6279bc9bd661bde2d3e36ca52625f9b91867c4b4"/>
+		<rom name="mpr-23008.ic8" size="8388608" crc="8c33191c" sha1="6227fbb3d51c4301dd1fc60ec43df7c18eef06fa"/>
+		<rom name="mpr-23009.ic9" size="8388608" crc="c982d24d" sha1="d5a15d04f19f5569709b0b1cde64814230f4f0bb"/>
+		<rom name="mpr-23010.ic10" size="8388608" crc="c6e129b4" sha1="642a9e1052efcb43d2b809f13d10617b43bd38f3"/>
+		<rom name="mpr-23011.ic11" size="8388608" crc="9e6942ff" sha1="8c657d7d74c4c9106756a9934bc3c850f5069e29"/>
+		<rom name="mpr-23012.ic12s" size="8388608" crc="20e1ebe8" sha1="e24cb5f48101e665c90af9be333e54ec274004fb"/>
+		<rom name="mpr-23014.ic14s" size="8388608" crc="c4f95fdb" sha1="8c0e806e27d7bed274dcb20b932897ea8b8bbf86"/>
+		<rom name="mpr-23015.ic15s" size="8388608" crc="5360c49d" sha1="dbdf955d9bb9a387ded8ada18d26d222d73514d7"/>
+		<rom name="mpr-23016.ic16s" size="8388608" crc="fae2958b" sha1="2bfe164723b7b2f57ae0c6e2fe348459f00dc460"/>
+		<rom name="mpr-23017.ic17s" size="8388608" crc="22337e15" sha1="6a9f5569177c2936d8ff04da74e1fd036a093422"/>
+		<rom name="mpr-23018.ic18s" size="8388608" crc="5a608e74" sha1="4f2ec47dad71d77ad1b8c640db236332c06d7ab7"/>
+		<rom name="mpr-23019.ic19s" size="8388608" crc="5cc91cc4" sha1="66a68991f716ec23555784163aa5140b4e44c7ab"/>
+		<rom name="mpr-23020.ic20s" size="8388608" crc="b5943007" sha1="d0e95084aec5e05027c21a6b4a3331408853781b"/>
+	</game>
+	<game name="trizeal">
+		<description>Trizeal (Japan) (GDL-0026)</description>
+		<year>2004</year>
+		<manufacturer>Triangle Service</manufacturer>
+		<rom name="317-5103-jpn.pic" size="16384" crc="93feaff4" sha1="0b362e9794c83b43e23a3d7299ff0b69f4740481"/>
+		<disk name="gdl-0026" sha1="9288904f376a07177975b7c453e2ad2bf491c3e2"/>
+	</game>
+	<game name="undefeat">
+		<description>Under Defeat (Japan) (GDL-0035)</description>
+		<year>2005</year>
+		<manufacturer>G.Rev</manufacturer>
+		<rom name="317-5117-jpn.pic" size="16384" crc="61e65ca8" sha1="f1a242d3dd1af0df084dd1568320f6b4c51d9e20"/>
+		<disk name="gdl-0035" sha1="cee38c3953fad9f05dbbc669eebb465fc4c9db8b"/>
+	</game>
+	<game name="vf4tuned">
+		<description>Virtua Fighter 4: Final Tuned (Ver. B) (GDS-0036F)</description>
+		<year>2004</year>
+		<manufacturer>Sega</manufacturer>
+		<rom name="317-0387-com.pic" size="16384" crc="8728aeaa" sha1="07983ab41d143f845c3150dfc9b7301968708e18"/>
+		<disk name="gds-0036f" sha1="68edece4239e5adfef9df143defb711ff2b4db72"/>
+	</game>
+	<game name="vtennis2">
+		<description>Virtua Tennis 2 / Power Smash 2 (Rev A) (GDS-0015A)</description>
+		<year>2001</year>
+		<manufacturer>Sega</manufacturer>
+		<rom name="317-0318-com.pic" size="16384" crc="83de4047" sha1="1808ac0d8353b92296de37f98b490a42a0e141cf"/>
+		<disk name="gds-0015a" sha1="5db1ef70b6db63f8a15e1d64cdf0170e80209eb4"/>
+	</game>
+	<game name="zombrvn" romof="naomi">
+		<description>Zombie Revenge (Rev A)</description>
+		<year>1999</year>
+		<manufacturer>Sega</manufacturer>
+		<rom name="epr-21707a.ic22" size="2097152" crc="c067af92" sha1="8ec94078e452a0e6e3c0e6f6f8343b555eb57ceb"/>
+		<rom name="mpr-21708.ic1" size="8388608" crc="b1ca1ca0" sha1="7f6823c8f8b58d3102e73c153a3f4ce5ad70694d"/>
+		<rom name="mpr-21709.ic2" size="8388608" crc="1ccc22bb" sha1="0d0b4b13a997e33d89c0b67e579ff5cb63f49355"/>
+		<rom name="mpr-21710.ic3" size="8388608" crc="954f49ba" sha1="67d532048eeb0e7ddd77784138708b256a9386cd"/>
+		<rom name="mpr-21711.ic4" size="8388608" crc="bda785e2" sha1="85fe90fce718f278fc90d3b64411be2b420fef17"/>
+		<rom name="mpr-21712.ic5" size="8388608" crc="38309255" sha1="f693e76b520f25bc510ab1025303cd7e544d9386"/>
+		<rom name="mpr-21713.ic6" size="8388608" crc="7c66c88e" sha1="3bac6db0a5ea65b100911a9674312d4b94f6f57a"/>
+		<rom name="mpr-21714.ic7" size="8388608" crc="dd8db07e" sha1="087299d342e86f629e4878d592540faaba78d5c1"/>
+		<rom name="mpr-21715.ic8" size="8388608" crc="7243da2e" sha1="a797ff85527224d128268cf62e028ee8b308b406"/>
+		<rom name="mpr-21716.ic9" size="8388608" crc="01dd88c2" sha1="77b8bf78d760ad769964209e881e5eddc74d45d4"/>
+		<rom name="mpr-21717.ic10" size="8388608" crc="95139ec0" sha1="90db6f18e18e842f731ef34892ac520fd9f4a8d6"/>
+		<rom name="mpr-21718.ic11" size="8388608" crc="4d36a24a" sha1="0bc2d80e6149b2d97582a58fdf43d0bdbcfcedfc"/>
+		<rom name="mpr-21719.ic12s" size="8388608" crc="2b86df0a" sha1="1d6bf4d2568df3ce3a2e60dc51167b5344b00ebd"/>
+		<rom name="mpr-21720.ic13s" size="8388608" crc="ff681ece" sha1="896e2c484e640d8c426f0159a1be419e476ad14f"/>
+		<rom name="mpr-21721.ic14s" size="8388608" crc="216abba6" sha1="0819d727a235fe6a3ccfe6474fce9b13718e235c"/>
+		<rom name="mpr-21722.ic15s" size="8388608" crc="b2de7e5f" sha1="626bf13c40df936a34176821d38418214a5407cb"/>
+		<rom name="mpr-21723.ic16s" size="8388608" crc="515932ae" sha1="978495c9f9f24d0cdae5a44c3376f7a43f0ce9f5"/>
+		<rom name="mpr-21724.ic17s" size="8388608" crc="f048aeb7" sha1="39b7bf0ce65f6e13aa0ae5fd6a142959b9ce5acf"/>
+		<rom name="mpr-21725.ic18s" size="8388608" crc="2202077b" sha1="0893a85379f994277083c0bc5b178dd34508f816"/>
+		<rom name="mpr-21726.ic19s" size="8388608" crc="429bf290" sha1="6733e1bcf100e73ab43273f6feedc187fcaa55d4"/>
+	</game>
+</datafile>

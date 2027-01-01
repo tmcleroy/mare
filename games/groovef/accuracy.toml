@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# How near Groove on Fight is to its board: what was compared, with what, and what is known to be missing. The parts it shares with other
+# games are in boards/stv/accuracy.toml. After a change here: tools/accuracy.py (makes docs/ACCURACY.md).
+
+parts = ["stv-time", "stv-start", "stv-sound"]
+gaps = [
+  "No capture of a real board has been held against it",
+]
+
+[[compared]]
+title = "Picture"
+level = "measured"
+against = "MiSTer's ST-V core, simulated"
+basis = "fpga"
+result = "5 frames of the choice of characters and a match: 4 the same pixel for pixel, the other but for 425 pixels of 71,680"
+gaps = []
+tool = "tools/reference/stv (--watch, --shot)"
+
+[[compared]]
+title = "Speed"
+level = "measured"
+against = "MiSTer's ST-V core, simulated"
+basis = "fpga"
+result = "From the choice of characters into a match of two players, 1,932 steps: every one as long as the core's"
+gaps = [
+  "One pause in the menus takes 2 frames here and 9 on the core",
+  "Matches past the first 10 seconds, and other stages, have not been compared",
+]
+tool = "tools/reference/stv (--watch, --shot)"

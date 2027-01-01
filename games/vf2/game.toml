@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Its catalog entry: recomp-common/launcher/catalog/README.md
+schema = 1
+id = "vf2"
+title = "Virtua Fighter 2"
+released = "1994"
+developer = ["Sega"]
+publisher = ["Sega"]
+board = "model2"
+genre = "fighting"
+subgenre = ["3d-versus"]
+players = { max = 2, simultaneous = true, coop = false, versus = true }
+orientation = "horizontal"
+controls = { stick = "8-way", buttons = 3 }
+status = "experimental"
+features = ["online", "rollback", "training", "crt", "save-states", "hit-boxes", "side-art", "replays"]

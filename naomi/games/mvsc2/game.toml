@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Its catalog entry: recomp-common/launcher/catalog/README.md
+schema = 1
+id = "mvsc2"
+title = "Marvel vs. Capcom 2"
+series = ["Marvel vs. Capcom"]
+released = "2000-03"
+developer = ["Capcom"]
+board = "naomi"
+genre = "fighting"
+subgenre = ["2d-versus", "tag-team"]
+players = { max = 2, simultaneous = true, coop = false, versus = true }
+orientation = "horizontal"
+controls = { stick = "8-way", buttons = 6 }
+status = "beta"
+features = ["online", "rollback", "training", "widescreen", "side-art", "replays", "hit-boxes", "stages", "crt", "save-states"]

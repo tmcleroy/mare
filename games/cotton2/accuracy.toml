@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# How near Cotton 2 is to its board: what was compared, with what, and what is known to be missing. The parts it shares with other
+# games are in boards/stv/accuracy.toml. After a change here: tools/accuracy.py (makes docs/ACCURACY.md).
+
+parts = ["stv-time", "stv-start", "stv-sound"]
+gaps = [
+  "No capture of a real board has been held against it",
+]
+
+[[compared]]
+title = "Picture"
+level = "unproven"
+against = "Nothing yet"
+basis = "none"
+result = "Looked at only"
+gaps = [
+  "No picture of it has been held against the core's",
+]
+tool = ""
+
+[[compared]]
+title = "Speed"
+level = "unproven"
+against = "Nothing yet"
+basis = "none"
+result = "Played by itself only"
+gaps = [
+  "It has not been run beside the FPGA core",
+]
+tool = ""
+
+[[compared]]
+title = "Music's tempo and pitch"
+level = "partly"
+against = "A capture of the Saturn version made in 2006 (Retro Core), which does not say what it was played on"
+basis = "other"
+result = "The capture's tempo is 0.07 % faster than ours over 46 seconds of the first stage; its pitch is 0.19 % higher"
+gaps = [
+  "Not a capture of the arcade board, and that it is of a real Saturn is likely, not known",
+  "The first stage's music only; its samples and the balance of its voices were not compared",
+]
+tool = "tools/reference/stv/music.py"

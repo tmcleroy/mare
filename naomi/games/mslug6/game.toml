@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Its catalog entry: recomp-common/launcher/catalog/README.md
+schema = 1
+id = "mslug6"
+title = "Metal Slug 6"
+series = ["Metal Slug"]
+released = "2006"
+developer = ["SNK Playmore"]
+publisher = ["Sega"]
+board = "atomiswave"
+genre = "run-and-gun"
+subgenre = ["horizontal"]
+players = { max = 2, simultaneous = true, coop = true, versus = false }
+orientation = "horizontal"
+controls = { stick = "8-way", buttons = 4 }
+status = "beta"
+features = ["online", "rollback", "training", "side-art", "crt", "save-states", "stages"]

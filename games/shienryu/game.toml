@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Its catalog entry: recomp-common/launcher/catalog/README.md
+schema = 1
+id = "shienryu"
+title = "Shienryu"
+released = "1997"
+developer = ["Warashi"]
+publisher = ["Sega"]
+board = "stv"
+genre = "shmup"
+subgenre = ["vertical"]
+players = { max = 2, simultaneous = true, coop = true, versus = false }
+orientation = "vertical"
+controls = { stick = "8-way", buttons = 2 }
+status = "experimental"
+features = ["online", "rollback", "crt", "save-states", "hit-boxes", "side-art", "replays", "stages", "training"]

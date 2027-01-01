@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# How near Shikigami no Shiro is to its board: what was compared, with what, and what is known to be missing. The parts it shares with
+# other games are in boards/zn/accuracy.toml. After a change here: tools/accuracy.py (makes docs/ACCURACY.md).
+
+parts = ["cpu-50", "gte", "draw-time-50", "spu", "zoom", "mix-gnet", "gnet-card", "start-gnet"]
+gaps = []
+
+[[compared]]
+title = "Picture"
+level = "same"
+against = "MiSTer's PlayStation core, simulated, with 2 MB"
+basis = "fpga"
+result = "One frame of play or more, the same pixel for pixel"
+gaps = []
+tool = "tools/reference/zn-gpu (KIND=board)"
+
+[[compared]]
+title = "Speed"
+level = "partly"
+against = "A direct recording of a real board from power on (youtube.com/watch?v=V2F-Mld4ONc)"
+basis = "board"
+result = "The start-up's stages within 2 frames but one (the black screen before the notice, 52 frames short)"
+gaps = [
+  "Its show and play were not compared",
+]
+tool = "by hand: docs/ZN.md"

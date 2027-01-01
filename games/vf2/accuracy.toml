@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# How near Virtua Fighter 2 is to its board: what was compared, with what, and what is known to be missing. The parts it shares with
+# other games are in boards/model2/accuracy.toml. After a change here: tools/accuracy.py (makes docs/ACCURACY.md).
+
+parts = ["model2-time", "model2-picture", "model2-lag", "model2-sound"]
+gaps = [
+  "Held against captures of real boards only, not against a core or an emulator",
+  "The brightness: three captures give three answers, and how their boards were set is not known; ours is as the second, by choice",
+  "The training mode's frame data is measured in the port; no published table of this game was found to hold it against",
+]
+
+[[compared]]
+title = "Picture"
+level = "partly"
+against = "A capture of a real board's whole one-player game"
+basis = "board"
+result = "The start of a round on each of its eleven stages side by side: the same but for the brightness"
+gaps = [
+  "The credits, name entry and the test menu were looked at, not compared closely",
+]
+tool = "tools/reference/model2"
+
+[[compared]]
+title = "Speed"
+level = "fitted"
+against = "Captures of two real boards' attract shows, and of play on a third"
+basis = "board"
+result = "Within 5 frames through each loop of the show, but for the title screens (up to 12); next to no slowdown in fights, there (one capture) or here"
+gaps = [
+  "A fourth capture repeats pictures more often than its rates explain; why is not known",
+  "The time from power on, and the loads between a player's fights, have not been timed",
+]
+tool = "tools/reference/model2"

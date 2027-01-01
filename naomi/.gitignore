@@ -1,0 +1,18 @@
+# Builds and generated files (from the player's game files: never committed)
+build/
+build-*/
+work/
+rom/
+*.zip
+*.chd
+*.pic
+*.bin
+*.ic*
+*.png
+!docs/screenshots/*.png
+!recomp-common/launcher/flags.png
+!assets/icon/png/*.png
+.DS_Store
+.claude/
+!assets/icon/icon.icns
+__pycache__/

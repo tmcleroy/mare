@@ -1,0 +1,297 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# What each part shared by several games was held against, and how it came out. docs/ACCURACY.md is made from this and each
+# game's own accuracy.toml (tools/accuracy.py; the words a level can have are explained there). docs/ZN.md has the details.
+
+[part.cpu-33]
+about = "speed"
+title = "Processor, bus, DMA and timers"
+level = "measured"
+against = "A real console's clocks (RobertPeip's timing programs, a 7502)"
+basis = "console"
+result = "757 of 873 times the same to the clock"
+gaps = [
+  "Runs of three or more stores to the ROM's space or the sound unit are 1 or 2 clocks short; a list of drawing commands 2 to 4; many stores to RAM up to 2",
+  "How long the RAM's refresh takes is half a guess (4 clocks)",
+  "The figures are a console's: no ZN-1 or System 11 board's processor was timed",
+]
+tool = "tools/reference/zn-cpu"
+
+[part.cpu-50]
+about = "speed"
+title = "Processor, bus, DMA and timers"
+level = "fitted"
+against = "The console's clocks, then films of two real boards for what differs at 50 MHz"
+basis = "console"
+result = "The rules are the console's (757 of 873 times the same to the clock); how the ROM is read and what a load behind a store costs were chosen by films of Street Fighter EX 2 and Rival Schools"
+gaps = [
+  "Nobody has published this processor's own times, and no board was timed directly",
+  "What a load behind a store costs is one clock here, fitted to one film; the console's is three, and why is not known",
+]
+tool = "tools/reference/zn-cpu, tools/reference/zn-video"
+
+[part.gte]
+about = "picture"
+title = "3D maths"
+level = "same"
+against = "A real console's log (ps1-tests)"
+basis = "console"
+result = "1,150 random commands, all 64 registers the same bit for bit"
+gaps = []
+tool = "tools/reference/zn-cpu/gte_log.cpp"
+
+[part.draw-time-33]
+about = "speed"
+title = "How long drawing takes"
+level = "measured"
+against = "A real console's log (ps1-tests, gpu/bandwidth)"
+basis = "console"
+result = "Ten kinds of full screen, all within 2 %"
+gaps = ["Setting up a polygon, shaded pixels, lines and the texture cache's cost are estimates: the log has none of them"]
+tool = "tools/reference/zn-gpu/times.cpp"
+
+[part.draw-time-11]
+about = "speed"
+title = "How long drawing takes"
+level = "fitted"
+against = "psx-spx's measurements of the console's older graphics chip, and a film of a real Tekken board"
+basis = "console"
+result = "The published times, with two choices made by the film: on it no picture of eight stages lacks its end (17,300 frames with life bars looked at); here one in about 400 still does"
+gaps = [
+  "The board's own chip (CXD8538Q) was measured nowhere: the console's older one is the nearest",
+  "A piece of a texture is fetched in the 8 clocks of theory, not the 10 or 11 measured on the console",
+  "Where the texture cache holds a woven texture is inferred: MiSTer's core has it otherwise, but its times were not made for this",
+]
+tool = "boards/zn/checks/playthrough.cpp"
+
+[part.draw-time-50]
+about = "speed"
+title = "How long drawing takes"
+level = "fitted"
+against = "A film of a real ZN-2 (Street Fighter EX 2)"
+basis = "console"
+result = "The console's times at the chip's own 50 MHz, with one figure (setting up a polygon) chosen by that film"
+gaps = ["Setting up a polygon, shaded pixels, lines and the texture cache's cost rest on estimates"]
+tool = "tools/reference/zn-video"
+
+[part.spu]
+about = "sound"
+title = "PlayStation sound unit"
+level = "same"
+against = "MiSTer's ZN-1 core, simulated"
+basis = "fpga"
+result = "The same sample for sample: random voices, pitches, envelopes, sweeps, noise, echo and interrupts"
+gaps = [
+  "In six places the measurements published in psx-spx are followed instead of the core",
+  "Which steps the noise's rate takes is not settled (no game logged plays noise)",
+]
+tool = "tools/reference/zn-spu"
+
+[part.qsound]
+about = "sound"
+title = "QSound chip"
+level = "same"
+against = "The chip's own program, on Jotego's DSP16"
+basis = "chip"
+result = "The same sample for sample where it was run"
+gaps = [
+  "Its three ADPCM voices were left out (no game of the seven played them)",
+  "Half a sample's wait, once, when a game loads new filters",
+  "Needs the chip's ROM (dl-1425.bin); without it plain panning takes the filters' place",
+]
+tool = "tools/reference/zn-qsound"
+
+[part.qsound-z80]
+about = "sound"
+title = "Sound processor (Z80, 8 MHz)"
+level = "documented"
+against = "Its maker's published timing"
+basis = "documents"
+result = "Not held against a board or a core"
+gaps = ["When the sound program answers a command was not compared"]
+tool = ""
+
+[part.fx1a]
+about = "sound"
+title = "Sound board (Z80, YM2610B)"
+level = "unproven"
+against = "Nothing yet"
+basis = "none"
+result = "The chip is Aaron Giles' ymfm"
+gaps = ["Never held against a chip or a core here, nor heard beside a real board"]
+tool = ""
+
+[part.zoom]
+about = "sound"
+title = "Sound board (MN10200, ZSG-2, TMS57002)"
+level = "unproven"
+against = "Nothing independent exists: the MiSTer core's were written from MAME, as ours were"
+basis = "none"
+result = "Made from MAME's knowledge of the chips"
+gaps = [
+  "The ZSG-2's filters are MAME's guesses",
+  "The effects chip runs its whole program at each sample's start, so where in a sample a new coefficient lands is lost",
+]
+tool = ""
+
+[part.raizing]
+about = "sound"
+title = "Sound board (68000, YMF271)"
+level = "unproven"
+against = "Nothing independent exists: there is no core of the YMF271"
+basis = "none"
+result = "Made from the published documents and MAME's knowledge"
+gaps = ["Never held against a chip, nor heard beside a real board"]
+tool = ""
+
+[part.c76]
+about = "sound"
+title = "Sound processor (C76) and sound chip (C352)"
+level = "documented"
+against = "Mitsubishi's manuals (MELPS 7700, 1989; M37702, 1991)"
+basis = "documents"
+result = "The processor has its published timing; what rings it was read out of the programs"
+gaps = [
+  "The sound was not held against the System 11 core's, which has it, nor heard beside a real board",
+  "The C352 is made from MAME's knowledge of it",
+  "Its serial ports are not there",
+]
+tool = ""
+
+[part.h8]
+about = "sound"
+title = "Sound processor (H8/3002) and sound chip (C352)"
+level = "documented"
+against = "The processor's published timing"
+basis = "documents"
+result = "Not held against a board or a core"
+gaps = [
+  "The C352 is made from MAME's knowledge of it, and was not compared",
+  "The H8's watchdog, refresh and DMA are not there",
+  "The serial port for tests is not there, and what an empty socket reads as is not known",
+]
+tool = ""
+
+[part.mix-fx1b]
+about = "sound"
+title = "Loudness of the two sound halves"
+level = "partly"
+against = "Direct recordings of two boards' demos: Fighters' Impact (youtube.com/watch?v=lJDG7zF0mHE) and RayStorm (youtube.com/watch?v=ZchahRZ1WOo)"
+basis = "board"
+result = "The PlayStation's half against the Zoom's: 1.13 (0.95 to 1.2) and about 0.77, the second by loudness alone; ours is 1, as in MiSTer's FX-1B core. MAME's figure is 0.3"
+gaps = [
+  "Two recordings, which do not agree: whether by the boards' volume knobs, their age or the measuring is not known",
+  "G-Darius has the board's figure: no recording of its demo was found",
+]
+tool = ""
+
+[part.mix-gnet]
+about = "sound"
+title = "Loudness of the two sound halves"
+level = "partly"
+against = "A direct recording of Ray Crisis's demo (youtube.com/watch?v=LmYZCiku6rU)"
+basis = "board"
+result = "The PlayStation's half is 1.35 to 1.6 times the Zoom's, both fitted together to the recording (0.95 alike); ours is 1.5. MAME's figure is 0.3"
+gaps = [
+  "One recording of one game: the other G-Net games have its figure",
+]
+tool = ""
+
+[part.mix-half]
+about = "sound"
+title = "Loudness of the two sound halves"
+level = "unproven"
+against = "Nothing yet"
+basis = "none"
+result = "How loud the PlayStation's half is beside the maker's is MAME's number"
+gaps = ["Not measured on a board"]
+tool = ""
+
+[part.start-33]
+about = "start"
+title = "Time from power-on"
+level = "partly"
+against = "MiSTer's whole ZN-1 core, simulated (Sonic Wings Limited, the first 0.4 seconds)"
+basis = "fpga"
+result = "The same 3,331 register accesses in the same order"
+gaps = ["No real board's start-up was timed. The ROMs' waits follow a console's rule at the speeds the BIOS and the game set"]
+tool = "tools/reference/zn-board"
+
+[part.start-11]
+about = "start"
+title = "Time from power-on"
+level = "unproven"
+against = "Nothing yet"
+basis = "none"
+result = "The ROMs' waits follow a console's rule"
+gaps = ["No real board's start-up was timed: the videos begin later"]
+tool = ""
+
+[part.start-50]
+about = "start"
+title = "Time from power-on"
+level = "unproven"
+against = "Nothing for these boards"
+basis = "none"
+result = "The ROMs' waits are those the films of Street Fighter EX 2's loads gave"
+gaps = ["No real board's start-up was timed"]
+tool = ""
+
+[part.start-12]
+about = "start"
+title = "Time from power-on"
+level = "unproven"
+against = "Nothing: 27 searches found no film of a System 12's start"
+basis = "none"
+result = "The ROMs' waits are those the films of Street Fighter EX 2's loads gave"
+gaps = ["No real board's start-up was timed"]
+tool = ""
+
+[part.start-gnet]
+about = "start"
+title = "Time from power-on"
+level = "different"
+against = "A direct recording of a real board from power on (Shikigami no Shiro) and a film of one (RayCrisis)"
+basis = "board"
+result = "The logo, \"Prepares the start\" and the notice within 2 frames of Shikigami's"
+gaps = ["The black screen before the notice is too short: 193 frames, 245 on Shikigami's board. Not explained"]
+tool = "by hand: docs/ZN.md"
+
+[part.gnet-card]
+about = "start"
+title = "The card's speed"
+level = "fitted"
+against = "Films of two real boards (RayCrisis, Psyvariar: Revision)"
+basis = "board"
+result = "0.25 ms a command and 0.235 ms a sector: the one answer that fits both"
+gaps = ["How long a flash block takes to erase is fitted to one film", "How long the card takes over a sector written is not known: here as long as over one read.", "The watchdog's 5 seconds are MAME's number"]
+tool = "by hand: docs/ZN.md"
+
+[part.mdec]
+about = "speed"
+title = "Movie decoder's speed"
+level = "measured"
+against = "Five consoles' times (psx-spx), and a film of a real Tekken Tag Tournament board"
+basis = "console"
+result = "The film keeps the board's pace"
+gaps = ["That it counts at 50 MHz on the later boards is worked out from one film", "It takes all it is given at once and answers in the time that much takes"]
+tool = "tools/reference/zn-video/beside.py"
+
+[part.interlace]
+about = "picture"
+title = "Interlaced picture"
+level = "partly"
+against = "A real console's status register (TimingGPUSTAT_Vsync480i)"
+basis = "console"
+result = "The fields and lines come in the same order, fields of 262 and 263 lines"
+gaps = ["The chip draws only the lines not on screen; the time is counted so, but the picture is drawn whole"]
+tool = "tools/reference/zn-cpu"
+
+[part.picture-size]
+about = "picture"
+title = "Size of the picture"
+level = "different"
+against = "What the program sets"
+basis = "none"
+result = "One size a game, the one it is played in"
+gaps = ["Screens in a finer mode than play lose columns or lines"]
+tool = ""

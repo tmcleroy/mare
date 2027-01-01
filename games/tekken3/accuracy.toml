@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# How near Tekken 3 is to its board: what was compared, with what, and what is known to be missing. The parts it shares with
+# other games are in boards/zn/accuracy.toml. After a change here: tools/accuracy.py (makes docs/ACCURACY.md).
+
+parts = ["cpu-50", "gte", "draw-time-50", "h8", "start-12"]
+gaps = []
+
+[[compared]]
+title = "Picture"
+level = "same"
+against = "MiSTer's PlayStation core, simulated, with 2 MB"
+basis = "fpga"
+result = "A frame of play, the same pixel for pixel, all textures in place"
+gaps = []
+tool = "tools/reference/zn-gpu (KIND=board)"
+
+[[compared]]
+title = "Speed"
+level = "measured"
+against = "A capture of a real board (youtube.com/watch?v=gS2ozrukDP8)"
+basis = "board"
+result = "The opening slips 3 frames in 59 seconds"
+gaps = [
+  "Demo fights (chosen by chance) and loads in play were not compared",
+]
+tool = "tools/reference/zn-video/beside.py"

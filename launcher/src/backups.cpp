@@ -1,0 +1,258 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 Tommy McLeroy. Part of MARE.
+//
+// The launcher's part of the backups of the player's settings and saves (frontend/player_backup.h): made before it reads
+// anything and before an update, said when one can't be, and put back from the Tools page. A restore is only asked for here:
+// the launcher starts again, and does it before it has read what is put back.
+#include "backups.h"
+
+#include "../../frontend/backup_start.h"
+#include "../../recomp-common/folders.h"
+#include "app.h"
+#include "front.h"
+#include "game_mode.h"
+#include "layout.h"
+#include "ui.h"
+
+#include <cstdlib>
+#include <set>
+
+using recomp::Tr;
+using recomp::i18n::TrFormat;
+using ui::Kind;
+using ui::px;
+namespace backup = mare::backup;
+
+namespace {
+
+struct State {
+    backup::Where where;
+    backup::Result made;
+    backup::Restored restored;
+    std::string waiting; // (a game whose earlier folder is left for later)
+    bool dismissed = false;
+    // The Tools page's
+    std::vector<backup::Kept> list;
+    bool known = false, open = false, armed = false;
+    std::string chosen, problem;
+    uint64_t looked = 0; // (when for a game run by another program)
+    bool played = false;
+    int what = 0;
+};
+State &the() {
+    static State state;
+    return state;
+}
+
+std::string url_of(const std::filesystem::path &folder) {
+    std::string url = "file://", path = folder.generic_u8string();
+    url += path.empty() || path[0] != '/' ? "/" : "";
+    for (const unsigned char c : path) {
+        char escaped[4];
+        std::snprintf(escaped, sizeof escaped, "%%%02X", c);
+        url += std::isalnum(c) || std::strchr("/-_.~:", c) ? std::string(1, static_cast<char>(c)) : escaped;
+    }
+    return url;
+}
+
+std::string when_of(const backup::Kept &one) { // ("2026-12-27 18:20")
+    std::string text = one.when.substr(0, 16);
+    std::replace(text.begin(), text.end(), '.', ':');
+    return text;
+}
+
+// (MARE_TRY_RESTORE: tools/release/try_backup.sh presses Restore in the mode for pictures, where buttons that leave it do nothing)
+// The launcher anew, and this one gone at once: nothing it holds is written over what the new one puts back
+void start_again(const std::filesystem::path &program_folder) {
+#ifdef _WIN32
+    const char *name = LAUNCHER_GAME_EXE "-launcher.exe";
+#else
+    const char *name = LAUNCHER_GAME_EXE "-launcher";
+#endif
+    const std::string program = (program_folder / name).u8string();
+    const char *args[] = {program.c_str(), nullptr};
+    if (SDL_CreateProcess(args, false)) {
+        std::_Exit(0);
+    }
+}
+
+} // namespace
+
+namespace mare {
+
+float backup_strip(App &, float width, const std::function<float(const std::string &, const std::string &, const std::function<void()> &)> &strip) {
+    State &s = the();
+    (void)width;
+    if (s.dismissed) {
+        return 0;
+    }
+    backup::AddWords();
+    std::string title, detail;
+    if (s.restored.asked) {
+        const std::string why = backup::Said(s.restored.problem, s.restored.about);
+        title = Tr(s.restored.ok ? "Your settings and saves were put back" : "Your settings and saves could not all be put back");
+        detail = s.restored.ok            ? TrFormat("As they were on {}. What was there before is a backup too: Settings, Backups.", {s.restored.from.substr(0, 10)})
+                 : s.restored.undo.empty() ? TrFormat("The reason: {}. Nothing was changed.", {why})
+                                           : TrFormat("The reason: {}. What was there before is a backup too: Settings, Backups.", {why});
+    } else if (s.made.Failed()) {
+        title = Tr("Your settings and saves could not be backed up");
+        detail = TrFormat("The reason: {}. You can play as always; it is tried again at the next start.", {backup::Said(s.made.problem, s.made.about)});
+        if (!s.waiting.empty()) {
+            detail += " " + TrFormat("Your earlier settings of {} are still in their old folder, and will be brought in once a backup can be made.", {s.waiting});
+        }
+    } else if (s.made.missed) {
+        title = Tr("Not everything could be backed up");
+        detail = TrFormat("The rest was backed up, but {}.", {backup::Said(s.made.problem, s.made.about)});
+    } else {
+        return 0;
+    }
+    return strip(title, detail, [&s] { s.dismissed = true; });
+}
+
+} // namespace mare
+
+namespace launcher {
+
+void Front::before_folders(const std::filesystem::path &home, const std::vector<std::filesystem::path> &beside, const std::filesystem::path &program, bool shown) {
+    State &s = the();
+    s.where.home = home;
+    s.where.beside = beside;
+    s.where.launcher = true;
+    if (const char *test = std::getenv(LAUNCHER_HOME_ENV); !test || !*test) {
+        s.where.shared["CRT"] = backup::CrtFile();
+    }
+    backup::Stamp(s.where, program);
+    {
+        backup::Window window(home, shown);
+        s.made = backup::BeforeStart(s.where, [&](uint64_t done, uint64_t all) { window(done, all); });
+    }
+    s.restored = backup::TakeRestored(home);
+    if (s.made.Failed()) {
+        recomp::FoldersStay() = true;
+        std::fprintf(stderr, "backup: none could be made: %s\n", recomp::i18n::Format(s.made.problem, {s.made.about}).c_str());
+        std::error_code error;
+        for (const std::filesystem::path &one : beside) {
+            if (std::filesystem::is_directory(one, error) && std::filesystem::is_directory(home / "Games" / one.filename(), error)) {
+                s.waiting += (s.waiting.empty() ? "" : ", ") + one.filename().u8string();
+            }
+        }
+    }
+}
+
+std::string Front::before_update() {
+    const backup::Result result = backup::BeforeUpdate(the().where);
+    return result.Failed() ? TrFormat("your settings and saves could not be backed up first: {}.", {backup::Said(result.problem, result.about)}) : "";
+}
+
+void Front::tools_cards(App &app, float width) {
+    State &s = the();
+    backup::AddWords();
+    if (!s.known) {
+        s.list = backup::List(s.where.home);
+        s.known = true;
+    }
+    const std::filesystem::path folder = s.where.home / backup::kFolder;
+    layout::section("BACKUPS");
+    ui::gap(10);
+    layout::Card card(width);
+    const std::string about = s.list.empty() ? Tr("No backups yet.") : TrFormat("Settings and saves. Last backup: {}.", {when_of(s.list.front())});
+    layout::row(width, "Restore a backup", about.c_str(), 120.0f, 36.0f, [&] {
+        if (ui::button(s.open ? "Close###backups" : "Choose…###backups", Kind::Secondary, 120.0f, !s.list.empty())) {
+            s.open = !s.open;
+            s.known = s.armed = false; // (looked for again)
+            s.chosen.clear();
+        }
+    });
+    if (s.open) {
+        if (const uint64_t now = SDL_GetTicks(); !s.looked || now - s.looked > 1000) {
+            s.looked = now;
+            s.played = !backup::Playing().Alone(s.where.home);
+        }
+        const bool playing = s.played || std::any_of(app.slots_.begin(), app.slots_.end(), [](const auto &one) { return one->game.running(); });
+        bool updating = false; // (its files are being replaced, by a thread that must not be ended halfway)
+#ifdef LAUNCHER_UPDATE_REPO
+        const auto update = app.updater_->status().state;
+        updating = update == Updater::State::Installing || update == Updater::State::Installed;
+#endif
+        for (const backup::Kept &one : s.list) {
+            layout::inset_separator(width);
+            ImGui::PushID(one.name.c_str());
+            std::set<std::string> groups;
+            for (const auto &[path, entry] : one.files) {
+                groups.insert(backup::GroupOf(path));
+            }
+            const size_t games = static_cast<size_t>(std::count_if(groups.begin(), groups.end(), [](const std::string &g) { return !g.empty() && g.rfind("shared/", 0) != 0; }));
+            const std::string version = one.version.empty() ? "" : one.version + (one.build.empty() || one.build == one.version ? "" : " (" + one.build + ")");
+            const std::string detail = version.empty() ? TrFormat("Games: {}. Size: {}.", {std::to_string(games), backup::Size(one.bytes)})
+                                                       : TrFormat("Version {}. Games: {}. Size: {}.", {version, std::to_string(games), backup::Size(one.bytes)});
+            const bool chosen = s.chosen == one.name;
+            layout::row(width, when_of(one).c_str(), detail.c_str(), 120.0f, 36.0f, [&] {
+                if (ui::button(chosen ? "Close###one" : "Choose…###one", Kind::Secondary, 120.0f)) {
+                    s.chosen = chosen ? "" : one.name;
+                    s.what = 0;
+                    s.problem.clear();
+                    s.armed = false;
+                }
+            });
+            if (chosen) {
+                std::vector<std::string> names = {Tr("Everything")}, ids = {backup::kEverything};
+                for (const std::string &group : groups) {
+                    // (a game's folder is named by the game, or by its id in a test's home)
+                    std::string name = group.empty() ? Tr("MARE's settings") : group == "shared/CRT" ? Tr("CRT picture") : group;
+                    for (const auto &slot : app.slots_) {
+                        if (slot->id == group) {
+                            name = slot->name;
+                        }
+                    }
+                    names.push_back(name);
+                    ids.push_back(group);
+                }
+                s.what = std::min(s.what, static_cast<int>(names.size()) - 1);
+                const float list_width = std::clamp((width / ui::scale() - 36.0f) * 0.55f, 200.0f, 340.0f);
+                layout::row(width, "What to restore", "", list_width, 36.0f, [&] {
+                    if (ui::dropdown("##what", names, s.what, list_width)) {
+                        s.armed = false;
+                    }
+                });
+                const char *words = playing    ? "Quit the game that is running first."
+                                    : updating ? "Wait until the update is done."
+                                            : "Your current settings and saves are backed up first. MARE restarts.";
+                layout::row(width, "Restore", playing || updating || s.problem.empty() ? Tr(words) : s.problem.c_str(), 140.0f, 36.0f, [&] {
+                    if (ui::button(s.armed ? "Press again###restore" : "Restore###restore", s.armed ? Kind::Primary : Kind::Secondary, 140.0f, !playing && !updating)) {
+                        if (!s.armed) {
+                            s.armed = true;
+                        } else if (app.interactive_ || std::getenv("MARE_TRY_RESTORE")) {
+                            s.armed = false;
+                            if (backup::AskRestore(s.where.home, one.name, ids[static_cast<size_t>(s.what)])) {
+                                start_again(app.program_folder_);
+                                s.problem = Tr("The launcher could not be started again. Nothing was changed.");
+                            } else {
+                                s.problem = TrFormat("The restore could not be started: MARE can't write to {}. Nothing was changed.", {folder.u8string()});
+                            }
+                            std::error_code error; // (nothing is asked for)
+                            std::filesystem::remove(folder / "restore.txt", error);
+                        }
+                    }
+                });
+            }
+            ImGui::PopID();
+        }
+    }
+    layout::inset_separator(width);
+    layout::row(width, "Backup folder", "", 130.0f, 36.0f, [&] {
+        if (ui::button("Open folder##backups", Kind::Secondary, 130.0f) && (app.interactive_ || launcher::game_mode())) { // (pictures for a test open nothing)
+            std::error_code error;
+            std::filesystem::create_directories(folder, error);
+            launcher::open_outside(url_of(folder));
+        }
+    });
+    card.end();
+}
+
+} // namespace launcher
+
+std::string mare::sum_of_file(const std::filesystem::path &file) {
+    std::string sum, why;
+    uint64_t size = 0;
+    return backup::Pass(file, {}, sum, size, why, nullptr) ? sum : "";
+}

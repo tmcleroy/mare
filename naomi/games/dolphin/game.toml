@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Its catalog entry: recomp-common/launcher/catalog/README.md
+schema = 1
+id = "dolphin"
+title = "Dolphin Blue"
+released = "2003"
+developer = ["Sammy"]
+board = "atomiswave"
+genre = "run-and-gun"
+subgenre = ["horizontal"]
+players = { max = 2, simultaneous = true, coop = true, versus = false }
+orientation = "horizontal"
+controls = { stick = "8-way", buttons = 3 }
+status = "beta"
+features = ["online", "rollback", "widescreen", "side-art", "crt", "save-states"]

@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# How near Fighting Layer is to its board: what was compared, with what, and what is known to be missing. The parts it shares with
+# other games are in boards/zn/accuracy.toml. After a change here: tools/accuracy.py (makes docs/ACCURACY.md).
+
+parts = ["cpu-50", "gte", "draw-time-50", "h8", "start-12"]
+gaps = [
+  "Its start-up lets the board's watchdog reset it once; the 4 seconds that takes are a guess",
+]
+
+[[compared]]
+title = "Picture"
+level = "measured"
+against = "MiSTer's PlayStation core, simulated, with 2 MB"
+basis = "fpga"
+result = "Two frames from their last upload on: one the same pixel for pixel; in the other 578 of 72,737 pixels, black on both sides, differ in their mask bit"
+gaps = [
+  "Its fights draw two black bars with the chip's sideways flip, which the core hasn't got",
+]
+tool = "tools/reference/zn-gpu (KIND=board)"
+
+[[compared]]
+title = "Speed"
+level = "measured"
+against = "A capture of a real board (youtube.com/watch?v=DArPMXcRRTA)"
+basis = "board"
+result = "The opening within 5 frames for 16 seconds; the title 680 frames to the board's 684 and 686, the loads beside it 64 and 54 to 62 to 64 and 50 to 52"
+gaps = [
+  "Fights (chosen by chance) were not compared",
+]
+tool = "tools/reference/zn-video/beside.py"

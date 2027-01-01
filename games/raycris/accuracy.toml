@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# How near RayCrisis is to its board: what was compared, with what, and what is known to be missing. The parts it shares with
+# other games are in boards/zn/accuracy.toml. After a change here: tools/accuracy.py (makes docs/ACCURACY.md).
+
+parts = ["cpu-50", "gte", "draw-time-50", "spu", "zoom", "mix-gnet", "gnet-card", "start-gnet"]
+gaps = []
+
+[[compared]]
+title = "Picture"
+level = "same"
+against = "MiSTer's PlayStation core, simulated, with 2 MB"
+basis = "fpga"
+result = "One frame of play or more, the same pixel for pixel"
+gaps = []
+tool = "tools/reference/zn-gpu (KIND=board)"
+
+[[compared]]
+title = "Speed"
+level = "measured"
+against = "A camera on a real board's monitor (youtube.com/watch?v=mYIJSpaTh_s)"
+basis = "board"
+result = "The opening's scenes each within a frame or two for 18 seconds"
+gaps = [
+  "\"Prepares the start\" takes 13.9 seconds here and 15.95 there, the black after it 3.1 and 4.74. That film was taken just after the card was copied in, so it may show more than an ordinary start",
+  "Play was not compared",
+]
+tool = "by hand: docs/ZN.md"

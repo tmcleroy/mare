@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Its catalog entry: recomp-common/launcher/catalog/README.md
+schema = 1
+id = "doa2m"
+title = "Dead or Alive 2 Millennium"
+series = ["Dead or Alive"]
+released = "2000"
+developer = ["Tecmo"]
+board = "naomi"
+genre = "fighting"
+subgenre = ["3d-versus", "tag-team"]
+players = { max = 2, simultaneous = true, coop = false, versus = true }
+orientation = "horizontal"
+controls = { stick = "8-way", buttons = 3 }
+status = "beta"
+features = ["online", "rollback", "training", "hit-boxes", "side-art", "crt", "save-states", "replays"]

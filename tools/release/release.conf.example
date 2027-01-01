@@ -1,0 +1,35 @@
+# The machines a release is made on, for tools/release/release.sh: copy it to ~/.config/mare/release.conf and fill it in (never into the
+# repository: it names your machines). A shell file. A system without its _DIR is left out of a release.
+
+# Where every game's translations are: a tree with work/ and naomi/work/. The other machines get what differs from here.
+TRANSLATIONS=$HOME/mare
+
+# The Mac: here, or MAC_SSH=name for another. MAC_DIR: a folder of the release's own (made if it isn't there), or a clean worktree at the
+# commit to be released, whose earlier builds are then used again.
+MAC_SSH=
+MAC_DIR=$HOME/mare-release-build
+MAC_JOBS=6
+MAC_KEEP_FREE=8                       # GB: under this much free disk its build is stopped
+MAC_LIBRASHADER=$HOME/librashader.dylib
+MAC_SHADERS=$HOME/shaders-pack
+MAC_ROMS="$HOME/roms/zn $HOME/roms/naomi" # every folder of sets the rehearsal is to find
+
+# Linux x86_64, in a podman container; it stands still while anything is open from Steam there (tools/release/polite.sh)
+LINUX_SSH=user@linux-box
+LINUX_DIR=/srv/mare/mare-release-build
+LINUX_JOBS=10
+LINUX_KEEP_FREE=20
+LINUX_IMAGE=localhost/mare-build      # clang, cmake, ninja, ccache, liblzma (another port's tools/release/Dockerfile)
+LINUX_DEPS=/srv/mare/deps            # with sdl-linux-x86_64/ and librashader-linux-x86_64/ in it
+LINUX_SHADERS=/srv/mare/shaders-pack
+LINUX_COUNTS=/srv/mare/stv-counts-linux-x86_64.profdata
+LINUX_ROMS=/srv/mare/roms
+
+# Windows, built in WSL on a PC with ssh
+WINDOWS_SSH=user@windows-box
+WINDOWS_WSL=Ubuntu-24.04
+WINDOWS_DIR=/root/mare-release-build
+WINDOWS_JOBS=8
+WINDOWS_KEEP_FREE=30
+WINDOWS_WORK=/mnt/c/mare-rehearsal    # on one of Windows' own drives: the rehearsal's folder
+WINDOWS_ROMS=/mnt/c/roms

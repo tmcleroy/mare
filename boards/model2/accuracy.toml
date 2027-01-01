@@ -1,0 +1,63 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# How near the parts the Model 2 games share are to the board (tools/accuracy.py makes docs/ACCURACY.md of this and the games' own).
+# docs/MODEL2.md has the comparisons.
+
+[part.model2-time]
+about = "speed"
+title = "The processors' time"
+level = "fitted"
+against = "Captures of two real Model 2A boards showing Virtua Fighter 2, two loops of each"
+basis = "board"
+result = "Within 5 frames in every loop, for 58 to 74 seconds, but for the title screens (up to 12). One figure, the data ROM's waits, is fitted to one of the four loops"
+gaps = [
+  "About 3 frames fast over the first 25 seconds of the show, at its cuts",
+  "What the board's table of waits means is inferred; the data ROM's 5 is fitted, against what its word would say",
+  "How far ahead the i960 fetches, and how long it takes to enter an interrupt, are guesses",
+  "The TGP takes three ticks for every instruction, from MAME; not measured",
+  "The geometry processor and the rasteriser take no time. The captures show no slowdown from them in fights, and can't show polygons left out",
+  "The MiSTer core was not run beside it: its i960 has another clock and no waits, so it can't speak for the speed",
+]
+tool = "tools/reference/model2"
+
+[part.model2-picture]
+about = "picture"
+title = "Polygons and tile maps"
+level = "partly"
+against = "A capture of a real board's whole one-player game, eleven stages of Virtua Fighter 2"
+basis = "board"
+result = "Written from MAME's description of the board. Side by side, the same scenery, fighters, shadows and view on every stage; the capture is lighter"
+gaps = [
+  "Matched to captures of real boards by eye and by likeness at 62 x 48: not a pixel has been compared",
+  "The brightness is MAME's curve made as bright as one capture, by choice; the captures disagree about it",
+]
+tool = "tools/reference/model2"
+
+[part.model2-lag]
+about = "picture"
+title = "When a picture is shown"
+level = "measured"
+against = "Captures of two real Model 2A boards showing Virtua Fighter 2, the camera moving"
+basis = "board"
+result = "The polygons come two frames after the frame that ends with their list, over the maps of their own blank: in step with the boards in 1,302 of 1,385 pictures (94 %). Before 2026-12-28 they came at once, and the backdrop was three frames behind"
+gaps = [
+  "No button was timed on a board: the lag of 3 frames (stick, Guard) and 4 (Punch, Kick) is worked out from the pictures",
+  "A delay of the whole picture, polygons and maps alike, would not be seen in the captures",
+  "The captures are of real boards by their owners' word",
+  "At a cut the board shows one frame of a map half copied; that isn't made here",
+  "With Draw at once (off as shipped) the picture is sooner than the board's, and its backdrop out of step",
+]
+tool = "tools/reference/model2"
+
+[part.model2-sound]
+about = "sound"
+title = "The sound board: a 68000 and the Saturn's sound chip"
+level = "fitted"
+against = "Captures of two real Model 2A boards showing Virtua Fighter 2, and one of a whole game on a third"
+basis = "board"
+result = "The music keeps the boards' tempo to 0.25 ms a second, and each band's level is within 3 dB of the better capture's in the show"
+gaps = [
+  "Nobody has listened to it",
+  "In fights there is more above 9 kHz than in the capture (1 to 5 dB, 12 on one stage): the video's compression or ours, not known",
+  "That the sound RAM holds the 68000 up by nothing is fitted to the tempo",
+]
+tool = "tools/reference/model2"

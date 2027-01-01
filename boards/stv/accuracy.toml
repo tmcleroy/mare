@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# How near the parts the ST-V games share are to the board (tools/accuracy.py makes docs/ACCURACY.md of this and the games' own).
+# The judge is MiSTer's Saturn core (its ST-V build), simulated: tools/reference/stv, docs/ST-V-TIMING.md.
+
+[part.stv-time]
+about = "speed"
+title = "The CPUs' time: caches, waits for the bus, DMA, the divider"
+level = "measured"
+against = "MiSTer's ST-V core, simulated, with a timing program of our own in place of the BIOS"
+basis = "fpga"
+result = "270 of the program's 344 rows are within 3 %"
+gaps = [
+  "With both CPUs busy some mixes are more than 3 % off, writes most of all",
+  "Writes to VDP2 RAM with the picture on that follow each other at once are up to 18 % off in some pictures",
+  "A CPU's reads of the work RAM during its own DMA take longer than on the core in two cases (60 % and a third)",
+  "The core's memories answer at once in the simulator: the VDP1's time is without the waits for its own RAM",
+]
+tool = "tools/reference/stv (timing_rom.py)"
+
+[part.stv-start]
+about = "start"
+title = "The start-up, and the SMPC's commands"
+level = "measured"
+against = "MiSTer's ST-V core, simulated"
+basis = "fpga"
+result = "The BIOS's steps with Groove on Fight's cartridge come within 4 frames in 1,250"
+gaps = []
+tool = "tools/reference/stv (smpc_rom.py, --watch)"
+
+[part.stv-sound]
+about = "sound"
+title = "The sound chip and its 68000"
+level = "unproven"
+against = "Nothing yet"
+basis = "none"
+result = "Its samples have not been compared; the 68000 starts when the core's does"
+gaps = [
+  "Not a sample of it has been held against the core or a board",
+]
+tool = ""

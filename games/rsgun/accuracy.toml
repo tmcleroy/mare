@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# How near Radiant Silvergun is to its board: what was compared, with what, and what is known to be missing. The parts it shares with other
+# games are in boards/stv/accuracy.toml. After a change here: tools/accuracy.py (makes docs/ACCURACY.md).
+
+parts = ["stv-time", "stv-start", "stv-sound"]
+gaps = [
+  "No capture of a real board has been held against it",
+]
+
+[[compared]]
+title = "Picture"
+level = "measured"
+against = "MiSTer's ST-V core, simulated"
+basis = "fpga"
+result = "29 frames at the same step, from the tutorial to stage 3A's boss and in the rankings, title and story: 18 the same pixel for pixel, 10 but for 1 to 331 pixels of 78,848 on turned and scaled sprites, one a step of its fade apart"
+gaps = []
+tool = "tools/reference/stv (--watch, --shot)"
+
+[[compared]]
+title = "Speed"
+level = "measured"
+against = "MiSTer's ST-V core, simulated"
+basis = "fpga"
+result = "From power on to the counter's 9740: about 1,000 steps of stage 3A alike without exception, until the ship is lost, and the rankings, title and story after it; menus and loading within a frame. With continues, through the boss into the next area: 5,900 frames, the same random numbers in the same order; the boss's explosion, where the board slows down, 292 steps for the core's 294"
+gaps = [
+  "The slowdown in the boss's explosion begins a frame later than the core's",
+  "Every stage but the first has not been compared",
+]
+tool = "tools/reference/stv (--watch, --shot)"
+
+[[compared]]
+title = "Music's tempo and pitch"
+level = "partly"
+against = "The game's official soundtrack CD of 1998 (Return, original version)"
+basis = "other"
+result = "The CD's tempo is 0.06 to 0.32 % slower than ours over four stretches of 12 to 32 seconds; the pitch is the same to 0.01 %"
+gaps = [
+  "What the CD was recorded from is not known",
+  "The 0.06 to 0.32 % in the tempo is not explained",
+  "One piece of music only; its samples and the balance of its voices were not compared",
+]
+tool = "tools/reference/stv/music.py"

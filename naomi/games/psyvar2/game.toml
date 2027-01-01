@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Its catalog entry: recomp-common/launcher/catalog/README.md
+schema = 1
+id = "psyvar2"
+title = "Psyvariar 2"
+series = ["Psyvariar"]
+released = "2003"
+developer = ["Success", "Skonec"]
+publisher = ["Success"]
+board = "naomi-gd"
+genre = "shmup"
+subgenre = ["vertical", "bullet-hell"]
+players = { max = 1 }
+orientation = "vertical"
+controls = { stick = "8-way", buttons = 2 }
+status = "beta"
+features = ["training", "soundtrack", "side-art", "hit-boxes", "crt", "save-states", "stages"]

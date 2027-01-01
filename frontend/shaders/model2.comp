@@ -1,0 +1,118 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 Tommy McLeroy. Part of MARE.
+// Model 2's texture coordinates and luma follow boards/model2/raster.cpp.
+#version 450
+layout(local_size_x=64) in;
+layout(set=0,binding=0,std430) readonly buffer Spans { uint d[]; };
+layout(set=1,binding=0,rgba8) uniform writeonly image2D screen;
+layout(set=2,binding=0,std140) uniform Params { int scale, width, height, across; } s;
+
+uint read8(uint base,uint n) { return (d[base+n/4]>>((n&3u)*8))&255u; }
+uint read16(uint base,uint n) { return (d[base+n/2]>>((n&1u)*16))&65535u; }
+uint channel(uint offset) {return read8(d[6],read16(d[5],offset)&255u);}
+uint colour(uint p,uint light) {
+    return channel((p&31u)*256+light) |
+        (channel(8192+((p>>5)&31u)*256+light)<<8) |
+        (channel(16384+((p>>10)&31u)*256+light)<<16);
+}
+uint mixLight(uint x,uint y,uint a) {return (x+(((y-x)*a)>>8))&0x00ff00ffu;}
+uint tex(uint sheet,uvec2 base,uvec2 uv,bool over) {
+    uvec2 p=base+uv;
+    if(p.x>=1024u) {p.x-=1024u;p.y^=1024u;}
+    uint index=((p.y>>1)*512+(p.x>>1))&0x7ffffu;
+    uvec2 bits=over?uv:p;
+    return ((read16(d[2+sheet],index)>>((1-(bits.y&1u))*8+(1-(bits.x&1u))*4))&15u)<<4;
+}
+void pairHoles(inout uint a,inout uint b) {
+    if(a==240u) a=b&255u;
+    if(b==240u) b=a&255u;
+}
+uint sampleAt(uint h,uint pos,int level,ivec2 st,bool holes) {
+    uvec2 size,base,uv;
+    uint sheet=(pos>>12)&1u;
+    if(level<0) {
+        size=uvec2(128);
+        base=uvec2((pos>>13)&1u,(pos>>14)&3u)*128u;
+        sheet^=1u;
+        uv=uvec2(st)<<(1u<<((h>>10)&3u));
+    } else {
+        size=uvec2(32u<<(h&7u),32u<<((h>>3)&7u))>>level;
+        base=uvec2(((ivec2(int(pos&63u),int((pos>>6)&31u))*32-ivec2(2048,1024))>>level)&ivec2(2047,1023));
+        sheet^=uint(level&1);
+        uv=uvec2(st>>level);
+    }
+    for(int i=0;i<2;++i) if((h&(256u<<i))!=0u && (uv[i]&(size[i]<<8))!=0u) uv[i]=~uv[i];
+    uv-=128u;
+    uvec2 f=uv&255u, lo=(uv>>8)&(size-1u),hi=(lo+1u)&(size-1u);
+    for(int i=0;i<2;++i) {
+        bool wrap=(h&(64u<<i))!=0u && (h&(256u<<i))==0u;
+        if(!wrap && hi[i]==0u) {
+            if(f[i]>=128u) {lo[i]=0u;hi[i]=1u;f[i]=0u;}
+            else {hi[i]=lo[i];lo[i]--;f[i]=256u;}
+        }
+    }
+    bool over=any(greaterThan(base+size,uvec2(2048,1024)));
+    uint a=tex(sheet,base,lo,over),b=tex(sheet,base,uvec2(hi.x,lo.y),over);
+    uint c=tex(sheet,base,uvec2(lo.x,hi.y),over),e=tex(sheet,base,hi,over);
+    if(holes) {
+        if(a!=240u) a|=0x800000u;
+        if(b!=240u) b|=0x800000u;
+        if(c!=240u) c|=0x800000u;
+        if(e!=240u) e|=0x800000u;
+        pairHoles(a,b);
+        pairHoles(c,e);
+    }
+    uint top=mixLight(a,b,f.x),bottom=mixLight(c,e,f.x);
+    if(holes) pairHoles(top,bottom);
+    return mixLight(top,bottom,f.y);
+}
+uint shade(uint span,uint x,uint y) {
+    if(x<d[span+1] || x>=d[span+2]) return 0u;
+    uint m=d[span],h=d[m],pos=d[m+1],level=d[m+3];
+    if((h&32768u)!=0u && ((x^y)&1u)==0u) return 0u;
+    if((h&16384u)==0u) return 0xff000000u|colour(d[m+2],level>>2);
+    vec3 from=uintBitsToFloat(uvec3(d[span+3],d[span+4],d[span+5]));
+    vec3 stepBy=uintBitsToFloat(uvec3(d[span+6],d[span+7],d[span+8]));
+    // Match the reference's single precision increments, including the
+    // first skipped pixel of a checker pattern.
+    precise vec3 v=from;
+    uint distance=x-d[span+1];
+    if((h&32768u)!=0u) {
+        if((distance&1u)!=0u) v+=stepBy;
+        stepBy*=2.0;
+        distance>>=1;
+    }
+    for(uint i=0u;i<distance;++i) v+=stepBy;
+    // Metal may approximate division. Correct the reciprocal before truncating UVs.
+    precise float r=1.0/v.x;
+    precise float w=fma(r,fma(-v.x,r,1.0),r);
+    uint bits=floatBitsToUint(w)>>16;
+    int lg=w<0.0?0:((int(bits>>7)-127)*256)|int(read8(d[7],bits&127u));
+    int farBy=lg-int(d[m+5]);
+    if(farBy>0) farBy=max(0,farBy-int(d[8]));
+    int last=4+int(min(h&7u,(h>>3)&7u));
+    int lod=clamp(farBy>>7,0,last);
+    ivec2 uv=ivec2(v.yz*w*256.0);
+    bool holes=(h&8192u)!=0u;
+    uint t=sampleAt(h,pos,lod,uv,holes);
+    if(farBy>0 && lod<last) t=mixLight(t,sampleAt(h,pos,lod+1,uv,holes),uint(farBy&127)<<1);
+    else if((h&4096u)!=0u && farBy<0)
+        t=mixLight(t,sampleAt(h,pos,-1,uv,holes),min(uint(-farBy)>>((h>>10)&3u),127u));
+    if(holes && t<0x400000u) return 0u;
+    uint light=min(read8(d[4],(d[m+4]+((t&255u)>>1))&32767u)*level/256u,63u);
+    return 0xff000000u|colour(d[m+2],light);
+}
+void main() {
+    ivec2 p=ivec2(gl_GlobalInvocationID.xy);
+    if(p.x>=s.width*s.scale) return;
+    int at=(p.y/s.scale)*s.width+p.x/s.scale;
+    uint c=d[d[1]+uint(at+s.width*s.height)];
+    if(c==0x01000000u) {
+        uint bin=d[0]+2u*(uint(p.y*s.across)+gl_WorkGroupID.x);
+        uint start=d[bin],count=d[bin+1];
+        c=0u;
+        for(uint i=0u;i<count && c==0u;i++) c=shade(d[start+i],uint(p.x),uint(p.y));
+        if(c==0u) c=d[d[1]+uint(at)];
+    }
+    imageStore(screen,p,vec4(vec3(uvec3(c,c>>8,c>>16)&255u)/255.0,1.0));
+}

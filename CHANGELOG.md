@@ -1,0 +1,26 @@
+# Changelog
+
+What a player notices, newest first.
+
+## 0.1.0-alpha.1: the first alpha
+
+- **75 games in one launcher**: 35 for Sega NAOMI, NAOMI 2 and Atomiswave, 34 for Sony ZN-1 and ZN-2, Taito G-Net and Namco System 11 and 12, 5 for
+  Sega ST-V, and Virtua Fighter 2 for Sega Model 2. All are translated to native code.
+- **Mac, Linux and Windows**: Apple silicon with macOS 13 or later, 64-bit Linux (Steam Deck and Steam Machine too), and Windows 10 or later.
+- **Online play with rollback** in the 70 games for two players, all but The Typing of the Dead. There is a lobby, a waiting room, codes to share, and watching. The fighting games
+  except Power Stone 2 have first to 3, 5 or 10.
+- **Training mode** in the fighting games: hit boxes, frame data, a frame meter, health and gauges that refill, and a dummy that records and plays back.
+- **Practice tools** in the shooters: hit boxes, a stage to start at, and ships that never run out. What there is differs by game.
+- **Rewind, save states and a practice point** in every game.
+- **Recordings**: your latest 30 plays of each game are saved, up to 300 MB. Watch them, step through them, or take over either side.
+- **Pictures**: 2, 3 or 4 times the arcade's resolution in all but the ST-V games, widescreen in 25 NAOMI and Atomiswave games, CRT shaders, side
+  art, and output for a 15 kHz arcade monitor.
+- **Less input lag**: Run-ahead and Early frame in every game, and One frame less, Draw at once and Newest controls where they work. All are off
+  until you turn them on.
+- **Slowdown: Off** in 28 games, for full speed in busy scenes. The arcade's slowdown is the default.
+- **Free play** in every game, and most of them go straight to the title.
+- **Custom soundtrack**: your own music in 11 games.
+- **The launcher**: search and filters, favorites, collections, covers, and Big Picture for a gamepad.
+- **Four languages**: English, Spanish, Korean and Brazilian Portuguese.
+- **Updates in the launcher**: only what changed is downloaded. Your settings and saves are backed up first.
+- **Save a problem report**: one file to attach when something goes wrong.

@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# How near Final Fight Revenge is to its board: what was compared, with what, and what is known to be missing. The parts it shares with other
+# games are in boards/stv/accuracy.toml. After a change here: tools/accuracy.py (makes docs/ACCURACY.md).
+
+parts = ["stv-time", "stv-start", "stv-sound"]
+gaps = [
+  "No capture of a real board has been held against it",
+  "Which texel a surface shows at its edges is not as in the core; which of the two is the board's is not known",
+]
+
+[[compared]]
+title = "Picture"
+level = "measured"
+against = "MiSTer's ST-V core, simulated"
+basis = "fpga"
+result = "22 frames of its attract mode, its choice of characters and a match: 9 the same pixel for pixel; up to 308 pixels of 78,848 differ on the fighters, up to 4,977 while the game replaces its title picture in sight"
+gaps = []
+tool = "tools/reference/stv (--watch, --shot)"
+
+[[compared]]
+title = "Speed"
+level = "measured"
+against = "MiSTer's ST-V core, simulated"
+basis = "fpga"
+result = "Its attract mode (1,973 steps) and a match of two players with controls (1,672): the clock the same at every step, pauses a frame apart at most. Its own slowdown: in a minute of busy fighting on two stages the core loses 168 steps and this game 168, 154 of them the same ones"
+gaps = [
+  "The slowdown was compared in two fights on two stages, not on the others",
+]
+tool = "tools/reference/stv (--watch, --shot)"

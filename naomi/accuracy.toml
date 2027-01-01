@@ -1,0 +1,76 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# How near the parts the NAOMI and Atomiswave games share are to the board (tools/accuracy.py makes docs/ACCURACY.md of this and the
+# games' own). The judge is a Dreamcast, which has the same CPU, graphics chip and sound chip: naomi/docs/ACCURACY.md, TIMING.md, PICTURE.md.
+
+[part.naomi-picture]
+about = "picture"
+title = "The graphics chip's picture, at 1x on the CPU"
+level = "same"
+against = "A real Dreamcast's frame buffer (skmp's polly2-rtl-data)"
+basis = "console"
+result = "594 of 600 scenes never seen before the same in every pixel; all 786 after the other six were put right"
+gaps = [
+  "Bump maps, and what they leave behind, are not done: no scene has them",
+  "Drawn by the graphics card (2x and up, or its own 1x) the picture is near, not the same",
+]
+tool = "naomi/tests (board_pixels)"
+
+[part.naomi2-picture]
+about = "picture"
+title = "The NAOMI 2's picture, drawn by the graphics card"
+level = "different"
+against = "Nothing: its geometry chip was read from Flycast's description of the commands"
+basis = "none"
+result = "Not compared"
+gaps = [
+  "Always the graphics card's drawing, which is not the chip's to the pixel",
+  "The geometry chip (the Elan) has not been held against anything",
+]
+tool = ""
+
+[part.naomi-cpu]
+about = "speed"
+title = "Processor, caches and bus"
+level = "measured"
+against = "A real Dreamcast's times (skmp), and shrike4-rtl's timing unit, simulated"
+basis = "console"
+result = "16 timed loops 0.9 % apart on average; 436,102 of 436,212 of a game's block times the same as the unit's"
+gaps = [
+  "Nothing was timed on a NAOMI or an Atomiswave: the figures are a Dreamcast's, with the NAOMI's own settings where they are known",
+  "A DMA slowing the processor down beside it, and the RAM's refresh, are not modelled",
+  "The times of the cartridge's registers and its DMA are guesses",
+]
+tool = "naomi/tests (cpu_time)"
+
+[part.naomi-draw-time]
+about = "speed"
+title = "How long drawing takes"
+level = "measured"
+against = "A real Dreamcast's times over 63 scenes (skmp)"
+basis = "console"
+result = "13 % apart on average"
+gaps = ["The user tile clip, texture cache misses by address and lists written during a drawing are not modelled"]
+tool = "naomi/tests (render_time_scenes)"
+
+[part.naomi-draw-time-fixed]
+about = "speed"
+title = "How long drawing takes"
+level = "different"
+against = "Nothing"
+basis = "none"
+result = "Taken as 4 ms whatever the scene holds"
+gaps = ["Worked out from the scene, its busiest would take 54 ms, which cannot be: so its slowdown, if it has any, is not here"]
+tool = ""
+
+[part.naomi-sound]
+about = "sound"
+title = "Sound chip (AICA)"
+level = "measured"
+against = "A real Dreamcast's captures of 85 programs (skmp's caique)"
+basis = "console"
+result = "Its envelopes, filters and effects unit the same in every sample where a program can be lined up with the console's"
+gaps = [
+  "What follows the digital mix (the converter, the outputs' levels) cannot be read back from a console",
+  "A NAOMI's 8 MB of sound RAM where the console has 2 was not tried on one",
+]
+tool = "naomi/tests/aica"

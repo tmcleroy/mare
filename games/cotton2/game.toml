@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Its catalog entry: recomp-common/launcher/catalog/README.md
+schema = 1
+id = "cotton2"
+title = "Cotton 2"
+released = "1997"
+developer = ["Success"]
+publisher = ["Success"]
+board = "stv"
+genre = "shmup"
+subgenre = ["horizontal"]
+players = { max = 2, simultaneous = true, coop = true, versus = false }
+orientation = "horizontal"
+controls = { stick = "8-way", buttons = 3 }
+status = "experimental"
+features = ["online", "rollback", "crt", "save-states", "hit-boxes", "side-art", "replays", "stages", "training"]

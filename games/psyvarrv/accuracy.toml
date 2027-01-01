@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# How near Psyvariar: Revision is to its board: what was compared, with what, and what is known to be missing. The parts it shares with
+# other games are in boards/zn/accuracy.toml. After a change here: tools/accuracy.py (makes docs/ACCURACY.md).
+
+parts = ["cpu-50", "gte", "draw-time-50", "spu", "zoom", "mix-gnet", "gnet-card", "start-gnet"]
+gaps = []
+
+[[compared]]
+title = "Picture"
+level = "measured"
+against = "MiSTer's PlayStation core, simulated, with 2 MB"
+basis = "fpga"
+result = "One frame of play or more; 2 to 7 pixels of some thousands differ"
+gaps = [
+  "The pixels are at the picture's left edge: not explained",
+]
+tool = "tools/reference/zn-gpu (KIND=board)"
+
+[[compared]]
+title = "Speed"
+level = "measured"
+against = "A direct recording of a real board (youtube.com/watch?v=2tj5OfSwtEQ)"
+basis = "board"
+result = "The whole show takes 5,806 to 5,816 frames, 5,791 on the board: 0.3 to 0.4 % slow"
+gaps = [
+  "The 15 to 25 frames are not explained",
+]
+tool = "by hand: docs/ZN.md"

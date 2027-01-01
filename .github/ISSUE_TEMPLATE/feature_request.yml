@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Tommy McLeroy. Part of MARE.
+name: Suggest something
+description: Something a game or the launcher should do
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: Requests for ROM sets, or for where to find them, are closed without an answer.
+  - type: input
+    id: game
+    attributes:
+      label: Game
+      description: Or "launcher", or "every game".
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What should it do?
+    validations:
+      required: true

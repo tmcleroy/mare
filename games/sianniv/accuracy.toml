@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# How near Space Invaders Anniversary is to its board: what was compared, with what, and what is known to be missing. The parts it shares with
+# other games are in boards/zn/accuracy.toml. After a change here: tools/accuracy.py (makes docs/ACCURACY.md).
+
+parts = ["cpu-50", "gte", "draw-time-50", "spu", "zoom", "mix-gnet", "gnet-card", "start-gnet"]
+gaps = [
+  "Fire or Start pressed in the very frame of Left or Right, where the cabinet is chosen, makes the board start again: by its own program, read, which starts two films at once and runs out of memory. Left as it is, but not tried on a real board",
+]
+
+[[compared]]
+title = "Picture"
+level = "same"
+against = "MiSTer's PlayStation core, simulated, with 2 MB"
+basis = "fpga"
+result = "One frame of play or more, the same pixel for pixel"
+gaps = []
+tool = "tools/reference/zn-gpu (KIND=board)"
+
+[[compared]]
+title = "Speed"
+level = "unproven"
+against = "Nothing yet"
+basis = "none"
+result = "The board's speed rests on the shared parts"
+gaps = [
+  "No capture of a real board has been held against it",
+]
+tool = ""

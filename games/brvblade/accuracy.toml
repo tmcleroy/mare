@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# How near Brave Blade is to its board: what was compared, with what, and what is known to be missing. The parts it shares with
+# other games are in boards/zn/accuracy.toml. After a change here: tools/accuracy.py (makes docs/ACCURACY.md).
+
+parts = ["cpu-33", "gte", "draw-time-33", "spu", "start-33", "raizing", "mix-half"]
+gaps = [
+  "Its PlayStation sound was not itself compared (it started no voice in the part logged)",
+]
+
+[[compared]]
+title = "Picture"
+level = "same"
+against = "MiSTer's PlayStation core, simulated, with 2 MB"
+basis = "fpga"
+result = "Two frames of play picked at random, and two or three before that with the 1 MB core: the same pixel for pixel"
+gaps = []
+tool = "tools/reference/zn-gpu (KIND=board)"
+
+[[compared]]
+title = "Speed"
+level = "unproven"
+against = "Nothing yet"
+basis = "none"
+result = "The board's speed rests on the shared parts"
+gaps = [
+  "No capture of a real board has been held against it",
+]
+tool = ""
