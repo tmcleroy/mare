@@ -4,6 +4,8 @@ What a player notices, newest first.
 
 ## Unreleased
 
+- **Side art in every game**: Settings > Pictures > Make side art now makes a title picture for all 75 games, up from 30.
+- **Side art** no longer depends on what you have saved: a game already played could get a picture of another scene.
 - **The Typing of the Dead: choose your words** on its page in MARE: Japanese, English from your US Dreamcast disc, or lists of your own. It says whether
   the disc was found, how many of your words the game can use, and which lines it skips.
 - **The Typing of the Dead**: the first stage's opening words are in English too, or from your own list.
