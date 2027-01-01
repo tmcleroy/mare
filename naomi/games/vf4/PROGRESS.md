@@ -38,6 +38,13 @@ played version and the NAOMI 2 DIMM GD-ROM path Initial D uses loads it.
   billion to 23,775 (3,600 frames), and the shadows are drawn. Initial D sends its car's shadow the same way (a
   3-vertex list into its volume lists).
 
+- **Posts and walls in the ring** (MARE issue 2; stages 19, 20 and 21, the harbor, the cave and the temple at sunset): a
+  frame sends the stage, then TA_LIST_CONT and the floor's mirror (512 x 256, its own projection) into the same
+  parameter buffer, and renders each by itself: the region array of each render points at its own pass's tile lists
+  (0x26A000 on for the mirror). Both passes were drawn in both renders. Each later pass now begins with a mark
+  (machine/ta_passes.h), and a render leaves out the passes its region array does not point at. The render-time model still
+  counts both, which may be part of why it gave these scenes 54 ms: not measured again.
+
 ## RAM (games/vf4/src/vf4.h, each with how it was found)
 
 The credits (the game's credit state for the BIOS's coin library, 0x0C3E11D4), the mode and its step, who is at the

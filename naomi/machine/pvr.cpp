@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 Tommy McLeroy. Part of naomicomp.
 #include "pvr.h"
+#include "ta_passes.h"
 
 #include <algorithm>
 
@@ -76,6 +77,7 @@ Pvr::Action Pvr::WriteRegister(uint32_t offset, uint32_t value) {
         if (value & 0x80000000u) {
             m_listType = -1;
             m_wordsLeft = 0;
+            ta::MarkPass(taLists[taBase], regs);
             return Action::ListCont;
         }
         return Action::None;

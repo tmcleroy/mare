@@ -4,6 +4,8 @@ What a player notices, newest first.
 
 ## Unreleased
 
+- **Virtua Fighter 4 Final Tuned**: no more walls and posts standing in the ring or floating behind it on the stages with a mirroring floor or water
+  (Shun Di's, Aoi's and the harbor).
 - **Join Discord can be hidden**: a switch in Settings > General.
 
 ## 0.1.0-alpha.1: the first alpha
