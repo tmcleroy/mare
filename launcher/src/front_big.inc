@@ -3,22 +3,22 @@
 //
 // Big Picture, for a TV and a gamepad: a part of FrontView (front.cpp includes this inside it).
 //
-//   the top      Recent, Favorites, My Games, Catalog, Collections; Search, Filter, Sort, Settings (MARE's own), and what closes it;
+//   the top      Recent, Favorites, Games, Groups; Search, Filter, Sort, Settings (MARE's own), and what closes it;
 //                under these a new version, when there is one
 //   the covers   the chosen one in front (front_flow.h)
 //   the foot     its name, and Play, Version, Favorite, Settings, Recordings, Online
 //
 // Up and Down go between the three. At the top, moving only moves the ring: a press opens the place it is on. Filter, Sort, Version and Recordings are lists at the right, Search a keyboard at the bottom; a
 // game's settings, online play and the choice of a ROM set are App's own pages, larger. The filters and the order are the
-// ones My Games, Catalog and Favorites have in the window. Its controls come from App (launcher::Front::big_picture_do), not
+// ones Games and Favorites have in the window. Its controls come from App (launcher::Front::big_picture_do), not
 // from Dear ImGui's ring, but on App's pages.
 //
 // Sizes are those of a screen 1080 lines high (`u`), whatever the interface's scale. Kept in launcher.ini [mare]: big_tab.
 
 using Do = launcher::Front::Do;
 enum class Zone { Covers, Top, Foot, Filter, Sort, Version, Recordings, Search, Cover, Page, Browser, Lists, ListEdit, ListDelete, Collect, Name }; // (Cover: cover_chooser.inc; Lists to Name: lists_big.inc)
-static constexpr Place kTabs[] = {Place::Recent, Place::Favorites, Place::Mine, Place::Catalog, Place::List};
-static constexpr const char *kTabNames[] = {"Recent", "Favorites", "My Games", "Catalog", "Collections"};
+static constexpr Place kTabs[] = {Place::Recent, Place::Favorites, Place::Mine, Place::List};
+static constexpr const char *kTabNames[] = {"Recent", "Favorites", "Games", "Groups"};
 static constexpr int kTabCount = IM_ARRAYSIZE(kTabs), kTopCount = kTabCount + 5, kTopSettings = kTabCount + 3, kTopClose = kTopCount - 1; // (after the tabs: Search, Filter, Sort, Settings, and what closes MARE)
 static constexpr int kTopUpdate = kTopCount;                    // (under the last two: a new version, while there is one)
 
@@ -120,8 +120,8 @@ void flow_enter() {
     if (flow_place == Place::List) {
         flow_lists_tab();
     }
-    for (const Place next : {Place::Mine, Place::Catalog}) {
-        flow_place = flow_none(flow_place) ? next : flow_place;
+    if (pref("big_tab") == "catalog" || flow_none(flow_place)) { // (catalog: an earlier version's)
+        flow_place = Place::Mine;
     }
     flow_again();
     flow_at = static_cast<float>(flow_index() < listed.size() ? flow_index() : 0);
@@ -199,7 +199,7 @@ void flow_open(Zone what) {
         return;
     }
     if (what == Zone::Search && (flow_place == Place::Recent || flow_place == Place::Favorites)) { // (every game)
-        flow_tab(Place::Catalog);
+        flow_tab(Place::Mine);
     }
     zone_before = zone == Zone::Top || zone == Zone::Foot ? zone : Zone::Covers;
     if (what == Zone::Search) {
@@ -712,7 +712,7 @@ void make_rows() {
     if (const List *one = flow_place == Place::List ? open_list() : nullptr; one && one->view) {
         lines.push_back({Row::Action, Tr("Save changes"), "", false, view_changed(), 0, [this] { save_view(); }});
     } else if (!one && flow_place != Place::Recent) {
-        lines.push_back({Row::Action, Tr("Save as a view"), "", false, narrowed(by) > 0 || search[0], 0, [this] {
+        lines.push_back({Row::Action, Tr("Save as a group"), "", false, narrowed(by) > 0 || search[0], 0, [this] {
                              ask_new_view(flow_place);
                              flow_name(Zone::Filter);
                          }});
@@ -738,14 +738,14 @@ void make_rows() {
         add("fav", "Favorites");
     }
     add("x", "Online play");
-    for (const auto &[key, name] : {std::pair("cat", "Category"), std::pair("fam", "System"), std::pair("g", "Genre"), std::pair("pl", "Players")}) {
+    for (const auto &[key, name] : {std::pair("have", "Status"), std::pair("cat", "Category"), std::pair("fam", "System"), std::pair("g", "Genre"), std::pair("pl", "Players")}) {
         std::set<std::string> all;
         for (const size_t one : base) {
             for (const std::string &value : values(e(one), key)) {
                 all.insert(value);
             }
         }
-        if (all.empty() || (std::string(key) == "cat" && !any_homebrew())) {
+        if (all.empty() || (std::string(key) == "have" && all.size() < 2) || (std::string(key) == "cat" && !any_homebrew())) {
             continue;
         }
         lines.push_back({Row::Heading, Tr(name), "", false, false, 0, {}});
@@ -1241,7 +1241,7 @@ void flow_foot(ImVec2 at, ImVec2 whole, float u) {
             part.picture = &mare::kStar;
             break;
         case Foot::Collections:
-            part.words = Tr("Collections");
+            part.words = Tr("Groups");
             part.picture = &mare::kStack;
             break;
         case Foot::Cover:
@@ -1653,7 +1653,7 @@ void big_picture(App &app) {
         const float top = 128 * u;
         if (listed.empty()) {
             app.stop_live_picture();
-            const char *none = search[0] || narrowed(shown[flow_place]) ? Tr("No matching games") : flow_place == Place::Catalog ? Tr("All games are installed.") : flow_place == Place::Favorites ? Tr("No favorites") : flow_place == Place::Recent ? Tr("Nothing played yet") : flow_place == Place::List && kept.all.empty() ? Tr("No collections yet") : Tr("No games");
+            const char *none = search[0] || narrowed(shown[flow_place]) ? Tr("No matching games") : flow_place == Place::Favorites ? Tr("No favorites") : flow_place == Place::Recent ? Tr("Nothing played yet") : flow_place == Place::List && kept.all.empty() ? Tr("No groups yet") : Tr("No games");
             big(Face::Bold, 48, at + ImVec2((whole.x - big_wide(Face::Bold, 48, none, u)) / 2, top + (whole.y - top - below * u) * .45f), c.ink, none, u);
         } else {
             const size_t index = flow_index();
