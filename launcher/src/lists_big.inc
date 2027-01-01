@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 Tommy McLeroy. Part of MARE.
 //
-// Collections and saved views (lists.inc) in Big Picture: a part of FrontView (front.cpp includes this inside it).
+// Groups (lists.inc) in Big Picture: a part of FrontView (front.cpp includes this inside it).
 //
-//   the top       a place of its own after Catalog; pressed, the list of them all, to open one
-//   the foot      Collections: the game into its collections
-//   Filter        Save as a view
+//   the top       a place of its own after Games; pressed, the list of them all, to open one
+//   the foot      Groups: the game into its groups
+//   Filter        Save as a group
 //
 // The lists at the right are front_big.inc's (make_rows): Lists, ListEdit, ListDelete and Collect. A name is typed on its keyboard.
 
@@ -114,7 +114,7 @@ void flow_name_drawn(ImVec2 at, ImVec2 whole, float u) {
     const ImVec2 from = at + ImVec2(0, whole.y - (kFieldHigh + 70) * u);
     d->AddRectFilled(from, at + whole, c.ground);
     d->AddRectFilled(from, at + whole, c.tile);
-    big(Face::Bold, 34, ImVec2(left, from.y + 26 * u), c.ink, naming == Naming::Rename ? Tr("Rename") : naming == Naming::View ? Tr("Save as a view") : Tr("New collection"), u);
+    big(Face::Bold, 34, ImVec2(left, from.y + 26 * u), c.ink, naming == Naming::Rename ? Tr("Rename") : naming == Naming::View ? Tr("Save as a group") : Tr("New group"), u);
     const float y = from.y + 92 * u;
     d->AddRectFilled(ImVec2(left, y), ImVec2(left + wide, y + high), c.tile, high / 2);
     std::string typed = name_box;
@@ -134,20 +134,10 @@ void flow_name_drawn(ImVec2 at, ImVec2 whole, float u) {
 void list_rows() {
     const auto plain = [&](const std::string &words, bool enabled, std::function<void()> press) { lines.push_back({Row::Action, words, "", false, enabled, 0, std::move(press)}); };
     if (zone == Zone::Lists) {
-        for (const bool views : {false, true}) {
-            bool first = true;
-            for (const List &one : kept.all) {
-                if (one.view != views) {
-                    continue;
-                }
-                if (std::exchange(first, false)) {
-                    lines.push_back({Row::Heading, views ? Tr("Saved views") : Tr("Collections"), "", false, false, 0, {}});
-                }
-                // (which one a row is: list_of)
-                lines.push_back({Row::Pick, one.name, std::to_string(games_of(one.id).size()), flow_place == Place::List && one.id == list_id, true, 0, [this, id = one.id] { flow_show_list(id); }, false, one.id});
-            }
+        for (const List &one : kept.all) {
+            lines.push_back({Row::Pick, one.name, std::to_string(games_of(one.id).size()), flow_place == Place::List && one.id == list_id, true, 0, [this, id = one.id] { flow_show_list(id); }, false, one.id});
         }
-        plain(Tr("New collection…"), true, [this] {
+        plain(Tr("New group…"), true, [this] {
             ask_new_collection({});
             flow_name(Zone::Lists);
         });
@@ -161,7 +151,7 @@ void list_rows() {
                 lines.push_back({Row::Tick, one.name, "", on, true, 0, [this, id = one.id, game, on] { put_games(id, {game}, !on); }});
             }
         }
-        plain(Tr("New collection…"), true, [this, game] {
+        plain(Tr("New group…"), true, [this, game] {
             ask_new_collection({game});
             flow_name(Zone::Collect);
         });
@@ -192,7 +182,6 @@ void list_rows() {
                          }});
     };
     pin(Tr("Show in the left menu"), &List::rail);
-    pin(Tr("Show on Home"), &List::home);
     plain(Tr("Rename…"), true, [this, id] {
         ask_rename(id);
         flow_name(Zone::ListEdit);
@@ -201,7 +190,7 @@ void list_rows() {
 }
 std::string list_title() const {
     const List *one = const_cast<FrontView *>(this)->kept.find(big_edit);
-    return zone == Zone::ListEdit && one ? one->name : zone == Zone::ListDelete && one ? std::string(Tr("Delete")) : std::string(Tr("Collections"));
+    return zone == Zone::ListEdit && one ? one->name : zone == Zone::ListDelete && one ? std::string(Tr("Delete")) : std::string(Tr("Groups"));
 }
 // X on one of them: its own list
 void list_edit() {

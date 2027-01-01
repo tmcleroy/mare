@@ -198,9 +198,9 @@ void general_part(float width) {
     });
     look.end();
     a->startup_card(width, [this, width] {
-        static constexpr const char *kFirst[] = {"home", "games", "favorites", "collections", "catalog", "online"};
+        static constexpr const char *kFirst[] = {"games", "recent", "favorites", "collections", "online"};
         const auto is = std::find(std::begin(kFirst), std::end(kFirst), pref("open"));
-        if (const int now = settings_choice(width, "##open", Tr("Start page"), "", {Tr("Home"), Tr("My Games"), Tr("Favorites"), Tr("Collections"), Tr("Catalog"), Tr("Online")},
+        if (const int now = settings_choice(width, "##open", Tr("Start page"), "", {Tr("Games"), Tr("Recently played"), Tr("Favorites"), Tr("Groups"), Tr("Online")},
                                             is == std::end(kFirst) ? 0 : static_cast<int>(is - std::begin(kFirst)));
             now >= 0) {
             keep("open", kFirst[now]);

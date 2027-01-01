@@ -16,7 +16,7 @@ import tempfile
 from concurrent.futures import ThreadPoolExecutor
 
 PINNED = [f"pin{n}" for n in range(6)]  # (collections in the left menu: more than fit, so they scroll)
-TABS = ["home", "mine", "catalog", "favorites", "collections", *PINNED, "replays", "online", "settings"]
+TABS = ["mine", "collections", "recent", "favorites", *PINNED, "replays", "online", "settings"]
 SIZES = ["1280x800", "1920x1080"]
 
 
@@ -45,13 +45,10 @@ def main():
         # Each tab, from the first: in, and out past the list beside the page; on to the next with the d-pad and A, or the shoulder
         # button. Then the whole rail up and down
         on = "D...A...." if size == SIZES[0] else "]..."
-        went = walk(folder, launcher, size, "......D..U..A...." + on.join(["R....L....L....L...."] * len(TABS)) + "U..." * (len(TABS) - 1) + "D..." * (len(TABS) - 1))
+        went = walk(folder, launcher, size, "......L....L....A...." + on.join(["R....L....L....L...."] * len(TABS)) + "U..." * (len(TABS) - 1) + "D..." * (len(TABS) - 1))
         want = [one for tab in TABS for one in (f"rail {tab}", "in", f"rail {tab}")] + [f"rail {tab}" for tab in TABS[-2::-1] + TABS[1:]]
-        # (before it is on the first tab the ring is wherever the launcher opened)
+        # (before it is on the first tab the ring is where the launcher opened: in the page)
         went = went[went.index(want[0]):] if want[0] in went else went
-        # (D-pad: Down and Up at the start, to the second tab and back)
-        while went[1:3] == [f"rail {TABS[1]}", want[0]]:
-            went = went[2:]
         for n in range(max(len(want), len(went))):
             if went[n:n + 1] != want[n:n + 1]:
                 faults.append(f"{size}: after {' > '.join(want[max(0, n - 3):n])} it went to {' > '.join(went[n:n + 4]) or 'nothing'}, not {' > '.join(want[n:n + 1]) or 'nothing'}")
@@ -69,6 +66,11 @@ def main():
         with open(os.path.join(kept, "20260102-030405.bin"), "wb") as f:
             f.write(b"\x2b" + bytes(7) + b"spelunkomp replay 4 mare zn state 1 tekken3" + bytes(4096))
         os.makedirs(os.path.join(folder, "home", "collections"))
+        # (the two built-in groups pinned too; a play and a favorite, so that each has something to go to)
+        with open(os.path.join(folder, "home", "launcher.ini"), "w") as f:
+            f.write("[mare]\npin_recent=1\npin_favorites=1\n\n[games]\nfavorites=tekken3\n")
+        os.makedirs(os.path.join(folder, "home", "tekken3", "logs"))
+        open(os.path.join(folder, "home", "tekken3", "logs", "game.log"), "w").close()
         for n, pin in enumerate(PINNED):
             with open(os.path.join(folder, "home", "collections", pin + ".json"), "w") as f:
                 f.write('{"kind": "collection", "name": "%s", "order": %d, "games": ["tekken3"], "rail": true}' % (pin, n))

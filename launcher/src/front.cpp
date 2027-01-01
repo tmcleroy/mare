@@ -6,8 +6,8 @@
 // still does everything behind it: the games' files and their checks, starting games, settings, covers, online play. Its
 // own pages (Online, Tools, a game's page, Settings, Controllers) are shown here in the main pane.
 //
-//   Home       what was played last, new games, favourites, the systems
-//   My Games   the games whose ROM set is set up; Catalog: every game in this build; Favorites
+//   Games      the installed ones, what was played last over them; a search or the Status filter has every game
+//   Groups     Favorites, Recently played and the player's own (lists.inc), each of which can be pinned to the left menu
 //   the pane   the game chosen: its picture, version, controls, extras, ROM set; Play and Stop
 //
 // Kept in launcher.ini [mare]: look (dark, light, system), shapes (rising, falling, bouncing, still, off), open (games), size, view (list), pick, details,
@@ -140,12 +140,12 @@ void image_filling(ImDrawList *list, SDL_Texture *texture, float w, float h, ImV
 } // namespace
 
 struct FrontView {
-    enum class Place { Home, Mine, Catalog, Favorites, Replays, Recent, Collections, List }; // (Recent: Big Picture's; List: the collection or view open)
-    static bool games_place(Place one) { return one != Place::Home && one != Place::Replays && one != Place::Collections; }
+    enum class Place { Mine, Favorites, Replays, Recent, Collections, List }; // (Mine: Games; Collections: Groups; List: the group of the player's open)
+    static bool games_place(Place one) { return one != Place::Replays && one != Place::Collections; }
     struct Facet {
         const char *key, *name;
     };
-    static constexpr Facet kFacets[] = {{"cat", "Category"}, {"fam", "System"}, {"g", "Genre"}, {"d", "Developer"}, {"s", "Series"}, {"b", "Board"}, {"pl", "Players"}, {"x", "Extras"}, {"y", "Decade"}, {"o", "Screen"}};
+    static constexpr Facet kFacets[] = {{"have", "Status"}, {"cat", "Category"}, {"fam", "System"}, {"g", "Genre"}, {"d", "Developer"}, {"s", "Series"}, {"b", "Board"}, {"pl", "Players"}, {"x", "Extras"}, {"y", "Decade"}, {"o", "Screen"}};
     using Chosen = std::map<std::string, std::set<std::string>>;
     struct Shown { // (what each place's list is narrowed and ordered by)
         Chosen in, out;
@@ -166,7 +166,9 @@ struct FrontView {
     SDL_Texture *floating = nullptr;   // (the logo's picture, made when it is first wanted)
     bool ready = false, dark = true, still = false, no_shapes = false, list_look = false, pane = true, filters = true, first_visit = false;
     int size = 2;
-    Place place = Place::Home;
+    Place place = Place::Mine;
+    bool none_here = false;  // (no game installed: Games has them all)
+    bool find_asked = false; // (a folder was looked in from Games: what came of it stays there)
     std::map<Place, Shown> shown;
     std::set<std::string> open{"fam", "g"}, fresh;
     std::vector<const Entry *> entry; // (each slot's, or its game's)
@@ -200,7 +202,7 @@ struct FrontView {
         a->prefs_.save();
     }
     static const char *list_key(Place where) {
-        return where == Place::Mine ? "my_games" : where == Place::Favorites ? "favorites" : where == Place::Recent ? "recent" : where == Place::List ? "collections" : "catalog";
+        return where == Place::Mine ? "my_games" : where == Place::Favorites ? "favorites" : where == Place::Recent ? "recent" : "collections";
     }
     void save_list() {
         const Shown &by = shown[place];
@@ -269,6 +271,16 @@ struct FrontView {
         }
         return most;
     }
+    std::vector<size_t> recent_games() const {
+        std::vector<size_t> games;
+        for (size_t which = 0; which < a->slots_.size(); which++) {
+            if (top(which) && last_played(which)) {
+                games.push_back(which);
+            }
+        }
+        std::stable_sort(games.begin(), games.end(), [&](size_t x, size_t y) { return last_played(x) > last_played(y); });
+        return games;
+    }
     static std::string ago(long long when) {
         const long long now = std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count();
         const long long days = (now - when) / 86400;
@@ -315,6 +327,10 @@ struct FrontView {
         if (key == "b") {
             return {one.board};
         }
+        if (key == "have") {
+            const auto slot = std::find_if(a->slots_.begin(), a->slots_.end(), [&](const auto &game) { return game->id == one.id; });
+            return {slot != a->slots_.end() && (*slot)->has_program() ? "Installed" : "Not installed"};
+        }
         if (key == "cat") {
             const auto slot = std::find_if(a->slots_.begin(), a->slots_.end(), [&](const auto &game) { return game->id == one.id; });
             return {slot != a->slots_.end() && (*slot)->homebrew ? "Homebrew" : "Official releases"};
@@ -331,8 +347,19 @@ struct FrontView {
         }
         return players;
     }
+    // Games has only the installed ones until something is searched for or its Status filter says otherwise
+    bool only_installed(const Shown &by) const {
+        const auto chosen = [](const Chosen &side) {
+            const auto it = side.find("have");
+            return it != side.end() && !it->second.empty();
+        };
+        return place == Place::Mine && !search[0] && !none_here && !chosen(by.in) && !chosen(by.out);
+    }
     bool passes(size_t base, const Shown &by, const std::string &skip = "") const {
         const Entry &one = e(base);
+        if (skip != "have" && only_installed(by) && !installed(base)) {
+            return false;
+        }
         const auto any = [&](const std::set<std::string> &wanted, const std::vector<std::string> &has) {
             return std::any_of(has.begin(), has.end(), [&](const std::string &v) { return wanted.count(v); });
         };
@@ -384,10 +411,7 @@ struct FrontView {
             return games;
         }
         for (size_t which = 0; which < a->slots_.size(); which++) {
-            // (Catalog: the ones not installed, and every game while something is searched for)
-            const bool here = place == Place::Catalog     ? search[0] || !installed(which)
-                              : place == Place::Favorites ? a->favorite(which)
-                                                          : installed(which) && (place != Place::Recent || last_played(which));
+            const bool here = place == Place::Mine || (place == Place::Favorites ? a->favorite(which) : installed(which) && last_played(which));
             if (own_card(which) && here && rank(which)) {
                 games.push_back(which);
             }
@@ -478,7 +502,7 @@ struct FrontView {
             }
         }
     }
-    void only(const char *key, const std::string &value) { // (My Games, narrowed to one thing)
+    void only(const char *key, const std::string &value) { // (Games, narrowed to one thing)
         go(Place::Mine);
         search[0] = 0;
         shown[Place::Mine].in = {{key, {value}}};
@@ -682,7 +706,7 @@ struct FrontView {
     struct Bar {
         ImVec2 box;
         size_t pick = SIZE_MAX, many = 0;
-        Place place = Place::Home;
+        Place place = Place::Mine;
         bool on = false;
     };
     std::map<std::string, Bar> bars;
@@ -743,7 +767,7 @@ struct FrontView {
             choose(base);
             ask_game_menu({base}, at + ImVec2(wide * .5f, wide * .5f));
         }
-        if (ring_start && place != Place::Home && base == ring_game()) {
+        if (ring_start && !ring_strip && base == ring_game()) {
             start_here();
         }
         if (h.pressed) {
@@ -767,9 +791,18 @@ struct FrontView {
         if (ImGui::IsRectVisible(at, at + ImVec2(wide, high))) {
             const float lift = ui::animate(ImGui::GetID("##lift"), h.hovered ? 1.0f : 0.0f);
             const ImVec2 p = at - ImVec2(0, std::round(px(3) * lift));
-            d->AddRectFilled(p + ImVec2(0, px(3)), p + ImVec2(wide, high + px(4)), IM_COL32(0, 0, 0, c.dark ? 60 : 24), px(14));
-            d->AddRectFilled(p, p + ImVec2(wide, high), c.card, px(13));
-            art(base, p, ImVec2(wide, picture), px(13), ImDrawFlags_RoundCornersTop, have ? 1 : .42f);
+            if (installed) {
+                d->AddRectFilled(p + ImVec2(0, px(3)), p + ImVec2(wide, high + px(4)), IM_COL32(0, 0, 0, c.dark ? 60 : 24), px(14));
+            }
+            // (not installed: an outline and a faint picture; without its ROM set: a dimmed one)
+            d->AddRectFilled(p, p + ImVec2(wide, high), installed ? c.card : ui::fade(c.card, .35f), px(13));
+            art(base, p, ImVec2(wide, picture), px(13), ImDrawFlags_RoundCornersTop);
+            if (!have) { // (over it, as some pictures take no transparency)
+                d->AddRectFilled(p, p + ImVec2(wide, picture), ui::fade(c.ground, installed ? .45f : .74f), px(13), ImDrawFlags_RoundCornersTop);
+            }
+            if (!installed) {
+                d->AddRect(p, p + ImVec2(wide, high), c.dim, px(13), px(1.5f));
+            }
             if (on) {
                 const ImVec2 out(px(2), px(2));
                 d->AddRect(p - out, p + ImVec2(wide, high) + out, c.hot, px(15), px(4));
@@ -816,6 +849,25 @@ struct FrontView {
                 }
                 hint(m, Tr("More"));
             }
+            // What it lacks, said in words: the program (always there to press), or the ROM set (with the mouse over it)
+            if (const bool loading = catalog_downloading(one.id); !installed || (over && !have && !checking(version(base)))) {
+                const char *words = installed ? Tr("Find ROM") : loading ? Tr("Installing…") : Tr("Install program");
+                const mare::Icon &sign = installed ? mare::kFolder : mare::kDown;
+                const float whole = measure(Face::Bold, 13, words).x + px(42);
+                const bool worded = whole <= wide - px(12); // (small cards: only the sign)
+                const ImVec2 pill(worded ? whole : px(38), px(36)), where = p + ImVec2((wide - pill.x) / 2, picture - pill.y - px(10));
+                const bool off = !installed && catalog_any_downloading();
+                const Hit g = hit("##get", where, pill, 18, false);
+                d->AddRectFilled(where, where + pill, IM_COL32(255, 255, 255, off && !loading ? 130 : g.hovered ? 255 : 232), px(18));
+                icon(d, sign, where + ImVec2(worded ? px(20) : pill.x / 2, px(18)), px(19), mare::rgb(0x10141f));
+                if (worded) {
+                    text(d, Face::Bold, 13, where + ImVec2(px(33), px(10.5f)), mare::rgb(0x10141f), words);
+                }
+                hint(g, installed ? Tr("Find ROM") : Tr("Installs MARE's program for this game. ROM not included."));
+                if (g.pressed && !off) {
+                    start(base);
+                }
+            }
             if (over && have && !running) {
                 const ImVec2 middle = p + ImVec2(wide / 2, picture / 2);
                 const Hit g = hit("##go", middle - ImVec2(px(27), px(27)), ImVec2(px(54), px(54)), 27, false);
@@ -829,18 +881,14 @@ struct FrontView {
         ImGui::PopID();
     }
     // A heading and a row of games that slides sideways; the place under it returned
-    // (`all`: pressed, where there is a page of it)
-    float shelf(const char *title, const std::vector<size_t> &games, ImVec2 at, float wide, float card, bool *all_pressed = nullptr) {
+    float shelf(const char *title, const std::vector<size_t> &games, ImVec2 at, float wide, float card) {
         if (games.empty()) {
             return at.y;
         }
         ImGui::PushID(title);
         at.y += px(24);
         const float after = text(d, Face::Bold, 18, at + ImVec2(0, px(7)), c.ink, title);
-        const float counted = text(d, Face::Regular, 14, at + ImVec2(after + px(9), px(10)), c.dim, std::to_string(games.size()));
-        if (all_pressed) {
-            *all_pressed = link("##all", Tr("Show all"), at + ImVec2(after + counted + px(24), px(10)));
-        }
+        text(d, Face::Regular, 14, at + ImVec2(after + px(9), px(10)), c.dim, std::to_string(games.size()));
         const float step = card + px(14), all = step * static_cast<float>(games.size()) - px(14);
         float &to = slide[ImGui::GetID("##to")];
         const float most = std::max(0.0f, all - wide);
@@ -890,189 +938,88 @@ struct FrontView {
 
     // ---- the pages
 
-    void home(ImVec2 at, ImVec2 box) {
-        inside("##home", at, box, ImVec2(px(20), px(18)));
-        at = ImGui::GetCursorScreenPos();
-        const float wide = ImGui::GetContentRegionAvail().x;
-        std::vector<size_t> all, mine, recent, news, faves;
-        for (size_t which = 0; which < a->slots_.size(); which++) {
-            if (top(which)) {
-                all.push_back(which);
-            }
-            if (own_card(which) && a->favorite(which)) { // (one not installed too)
-                faves.push_back(which);
-            }
+    // What was played last, one line over the games: a press on one chooses it, its button (or a second press) plays it.
+    // The place under it returned
+    float recent_strip(ImVec2 at, float wide) {
+        std::vector<size_t> games = recent_games();
+        games.erase(std::remove_if(games.begin(), games.end(), [&](size_t which) { return !owned(which); }), games.end());
+        ring_strip = ring_strip && !games.empty();
+        if (games.empty()) {
+            return at.y;
         }
-        by_name(all);
-        by_name(faves);
-        for (size_t which : all) {
-            if (owned(which)) {
-                mine.push_back(which);
-                if (last_played(which)) {
-                    recent.push_back(which);
-                }
-            }
-            if (fresh.count(e(which).id)) {
-                news.push_back(which);
-            }
-        }
-        std::stable_sort(recent.begin(), recent.end(), [&](size_t x, size_t y) { return last_played(x) > last_played(y); });
-        // What was played last (or somewhere to start), and what is here
-        const bool two = wide > px(640);
-        const float left = two ? std::round((wide - px(14)) * .545f) : wide, high = px(282);
-        d->AddRectFilled(at, at + ImVec2(left, high), c.tile, px(18));
-        const size_t hero = !recent.empty() ? recent.front() : !mine.empty() ? mine[mine.size() / 2] : all.empty() ? SIZE_MAX : all.front();
-        if (hero != SIZE_MAX) {
-            const ImVec2 pic(px(148), px(197)), pic_at = at + ImVec2(px(18), (high - pic.y) / 2);
-            d->AddRectFilled(pic_at + ImVec2(0, px(5)), pic_at + pic + ImVec2(0, px(7)), IM_COL32(0, 0, 0, 70), px(13));
-            art(hero, pic_at, pic, px(12));
-            const float x = pic_at.x + pic.x + px(20), room = at.x + left - x - px(16);
-            const std::string words = e(hero).title;
-            const float size_now = measure(Face::Bold, 27, words).x <= room * 1.900f ? 27.0f : 21.0f;
-            const float tall = measure(Face::Bold, size_now, words, room).y;
-            float y = at.y + (high - (px(24) + tall + px(6) + px(20) + px(18) + px(46))) / 2;
-            text(d, Face::Regular, 15, ImVec2(x, y), c.soft, recent.empty() ? Tr("Start here") : Tr("Continue"));
-            y += px(24);
-            text(d, Face::Bold, size_now, ImVec2(x, y), c.ink, words, room);
-            y += tall + px(6);
-            const std::string under = std::string(e(hero).board) + (recent.empty() ? ", " + std::string(e(hero).year) : ", " + ago(last_played(hero)));
-            text(d, Face::Regular, 15, ImVec2(x, y), c.soft, fitted(Face::Regular, 15, under, room));
-            y += px(38);
-            const size_t which = version(hero);
-            const bool ready = usable(which), busy = checking(which), running = a->slots_[which]->game.running();
-            const char *action = running ? Tr("Playing") : busy ? Tr("Checking") : ready ? Tr("Play") : Tr("Find ROM");
-            const float play_w = std::max(px(116), button_width(action, true));
-            const Hit go_now = button("##hero-play", action, ImVec2(x, y), true, 46, ready ? &mare::kPlay : &mare::kFolder, play_w, !busy && !running);
-            if (to_play) {
+        text(d, Face::Bold, 15, at, c.ink, Tr("Recently played"));
+        at.y += px(27);
+        const float gap = px(10), high = px(76);
+        const int across = std::max(1, static_cast<int>((wide + gap) / px(250)));
+        const float card = std::floor((wide - gap * static_cast<float>(across - 1)) / static_cast<float>(across));
+        ImGui::PushID("##recent");
+        for (size_t n = 0; n < games.size() && n < static_cast<size_t>(across); n++) {
+            const size_t which = games[n];
+            const ImVec2 p = at + ImVec2((card + gap) * static_cast<float>(n), 0), middle = p + ImVec2(card - px(30), high / 2);
+            const bool running = a->slots_[version(which)]->game.running();
+            ImGui::PushID(static_cast<int>(which));
+            Hit h = hit("##one", p, ImVec2(card, high), 14, true, true);
+            if (n == 0 && ring_strip) {
                 start_here();
-                to_play = ring_start != 0;
+                ring_strip = ring_start != 0;
             }
-            if (go_now.pressed) {
-                start(hero);
+            const bool wanted_menu = menu_pressed(h);
+            const bool twice = h.hovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left);
+            d->AddRectFilled(p, p + ImVec2(card, high), h.hovered ? c.btn : c.tile, px(14));
+            art(which, p + ImVec2(px(8), px(8)), ImVec2(px(45), px(60)), px(7));
+            const float room = card - px(64 + 56);
+            text(d, Face::Medium, 15, p + ImVec2(px(64), px(18)), c.ink, fitted(Face::Medium, 15, e(which).title, room));
+            text(d, Face::Regular, 13, p + ImVec2(px(64), px(41)), c.soft, fitted(Face::Regular, 13, running ? std::string(Tr("Playing")) : ago(last_played(which)), room));
+            bool play = false;
+            if (!running) {
+                const Hit g = hit("##play", middle - ImVec2(px(19), px(19)), ImVec2(px(38), px(38)), 19, false);
+                d->AddCircleFilled(middle, px(g.hovered ? 20 : 18), n ? c.btn : mare::accent());
+                icon(d, mare::kPlay, middle + ImVec2(px(1), 0), px(20), n ? c.ink : mare::accent_ink());
+                hint(g, Tr("Play"));
+                play = g.pressed;
             }
-            if (button("##hero-details", Tr("Details"), ImVec2(x + play_w + px(10), y), false, 46).pressed) {
-                choose(hero);
-                show_details(true);
-            }
-        }
-        std::map<std::string, std::vector<size_t>> systems;
-        for (size_t which : all) {
-            systems[e(which).system].push_back(which);
-        }
-        std::vector<std::pair<std::string, std::vector<size_t>>> ranked(systems.begin(), systems.end());
-        std::stable_sort(ranked.begin(), ranked.end(), [](const auto &x, const auto &y) { return x.second.size() > y.second.size(); });
-        float y = at.y + high + px(14);
-        {
-            const ImVec2 b = two ? at + ImVec2(left + px(14), 0) : ImVec2(at.x, y);
-            const float w = two ? wide - left - px(14) : wide;
-            d->AddRectFilled(b, b + ImVec2(w, high), c.tile, px(18));
-            const std::string words = !news.empty() ? (news.size() == 1 ? std::string(Tr("1 new game since your last visit")) : TrFormat("{} new games since your last visit", {std::to_string(news.size())}))
-                                                    : TrFormat("{} games in this build", {std::to_string(all.size())});
-            text(d, Face::Bold, 20, b + ImVec2(px(18), px(18)), c.ink, words, w - px(36));
-            const float from = b.y + px(24) + measure(Face::Bold, 20, words, w - px(36)).y;
-            const auto count = [&](const std::vector<size_t> &games) {
-                return news.empty() ? games.size() : static_cast<size_t>(std::count_if(games.begin(), games.end(), [&](size_t which) { return fresh.count(e(which).id); }));
-            };
-            size_t most = 1;
-            for (const auto &one : ranked) {
-                most = std::max(most, count(one.second));
-            }
-            for (size_t n = 0, row = 0; n < ranked.size() && row < 5; n++) {
-                const size_t many = count(ranked[n].second);
-                if (!many) {
-                    continue;
-                }
-                const Entry &one = e(ranked[n].second.front());
-                const ImVec2 r(b.x + px(10), from + px(10) + px(31) * static_cast<float>(row++));
-                ImGui::PushID(static_cast<int>(n));
-                const Hit h = hit("##bar", r, ImVec2(w - px(20), px(30)), 9);
-                if (h.hovered) {
-                    d->AddRectFilled(r, r + ImVec2(w - px(20), px(30)), c.tile, px(9));
-                }
-                mare::board(d, one.board_key, r + ImVec2(px(8), px(5)), px(21), mare::system_colour(one.family));
-                text(d, Face::Regular, 14, r + ImVec2(px(38), px(7)), c.ink, one.system);
-                const float line = r.x + px(150), room = std::max(px(20), w - px(20) - px(200));
-                d->AddRectFilled(ImVec2(line, r.y + px(10)), ImVec2(line + std::max(px(10), room * static_cast<float>(many) / static_cast<float>(most)), r.y + px(20)), mare::system_colour(one.family), px(5));
-                const std::string number = std::to_string(many);
-                text(d, Face::Medium, 14, ImVec2(r.x + w - px(28) - measure(Face::Medium, 14, number).x, r.y + px(7)), c.ink, number);
-                if (h.pressed) {
-                    only("fam", one.system);
-                }
-                ImGui::PopID();
-            }
-            if (link("##see", Tr("See them all"), ImVec2(b.x + px(18), b.y + high - px(34)))) {
-                go(Place::Mine);
-            }
-            if (!two) {
-                y += high + px(14);
-            }
-        }
-        // (somewhere to get the ROM sets from, while some games have none)
-        const size_t without = all.size() - mine.size();
-        if (without && !a->features_loading_) {
-            const std::string bold = without == all.size() ? std::string(Tr("Show MARE your ROM sets."))
-                                     : without == 1        ? std::string(Tr("1 game has no ROM set yet."))
-                                                           : TrFormat("{} games have no ROM set yet.", {std::to_string(without)});
-            // (what the last look in a folder found is under it, on as many lines as it takes: which sets can't be used is there)
-            const std::string said = a->finding_ ? std::string(Tr("Looking through the folder and checking each set. This can take a minute.")) : a->find_message_;
-            const char *find_label = Tr("Look in a folder");
-            const float button_w = button_width(find_label), room = wide - button_w - px(50);
-            const float tall = said.empty() ? px(64) : std::max(px(64), measure(Face::Regular, 14, said, room).y + px(54));
-            d->AddRectFilled(ImVec2(at.x, y), ImVec2(at.x + wide, y + tall), c.tile, px(18));
-            const float w = text(d, Face::Bold, 15, ImVec2(at.x + px(18), y + px(said.empty() ? 23 : 15)), c.ink, bold);
-            if (said.empty()) {
-                text(d, Face::Regular, 15, ImVec2(at.x + px(24) + w, y + px(23)), c.soft, fitted(Face::Regular, 15, Tr("The files stay where they are."), room - w));
-            } else {
-                text(d, Face::Regular, 14, ImVec2(at.x + px(18), y + px(38)), c.soft, said, room);
-            }
-            if (button("##find", find_label, ImVec2(at.x + wide - button_w - px(14), y + (tall - px(40)) / 2), true, 40, nullptr, 0, !a->finding_).pressed) {
-                a->choose_folder();
-            }
-            y += tall;
-        }
-        const float card = px(168);
-        if (recent.size() > 1) {
-            y = shelf(Tr("Recently played"), std::vector<size_t>(recent.begin() + 1, recent.begin() + static_cast<long>(std::min<size_t>(recent.size(), 25))), ImVec2(at.x, y), wide, card);
-        }
-        y = shelf(Tr("New for you"), news, ImVec2(at.x, y), wide, card);
-        y = shelf(Tr("Favorites"), faves, ImVec2(at.x, y), wide, card);
-        std::string to_list; // (the collections and views the player put here)
-        for (size_t n = 0; n < kept.all.size(); n++) {
-            if (const List &one = kept.all[n]; one.home) {
-                bool all_pressed = false;
-                ImGui::PushID(one.id.c_str());
-                y = shelf(fitted(Face::Bold, 18, one.name, wide * .55f).c_str(), games_of(one.id), ImVec2(at.x, y), wide, card, &all_pressed);
-                ImGui::PopID();
-                to_list = all_pressed ? one.id : to_list;
-            }
-        }
-        if (recent.size() < 4 && news.empty()) {
-            y = shelf(Tr("My Games"), mine, ImVec2(at.x, y), wide, card);
-        }
-        text(d, Face::Bold, 18, ImVec2(at.x, y + px(26)), c.ink, Tr("Systems"));
-        y += px(60);
-        const int columns = std::max(1, static_cast<int>((wide + px(10)) / px(196)));
-        const float w = (wide - px(10) * static_cast<float>(columns - 1)) / static_cast<float>(columns);
-        for (size_t n = 0; n < ranked.size(); n++) {
-            const Entry &one = e(ranked[n].second.front());
-            const ImVec2 r(at.x + (w + px(10)) * static_cast<float>(n % static_cast<size_t>(columns)), y + px(74) * static_cast<float>(n / static_cast<size_t>(columns)));
-            ImGui::PushID(static_cast<int>(n + 100));
-            const Hit h = hit("##system", r, ImVec2(w, px(64)), 16);
-            d->AddRectFilled(r, r + ImVec2(w, px(64)), h.hovered ? c.btn : c.tile, px(16));
-            mare::board(d, one.board_key, r + ImVec2(px(14), px(12)), px(40), mare::system_colour(one.family));
-            text(d, Face::Medium, 15, r + ImVec2(px(60), px(13)), c.ink, one.system);
-            const size_t many = ranked[n].second.size();
-            text(d, Face::Regular, 14, r + ImVec2(px(60), px(33)), c.dim, many == 1 ? std::string(Tr("1 game")) : TrFormat("{} games", {std::to_string(many)}));
-            if (h.pressed) {
-                only("fam", one.system);
+            if (wanted_menu) {
+                choose(which);
+                ask_game_menu({which}, p + ImVec2(px(64), high));
+            } else if (right_click(ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows) && ImGui::IsMouseHoveringRect(p, p + ImVec2(card, high)))) {
+                choose(which);
+                ask_game_menu({which}, ImGui::GetIO().MousePos);
+            } else if (play || twice || (h.pressed && h.nav)) {
+                start(which);
+            } else if (h.pressed) {
+                open_details(true);
+                choose(which);
             }
             ImGui::PopID();
         }
-        room_to(y + px(74) * std::ceil(static_cast<float>(ranked.size()) / static_cast<float>(columns)) + px(10));
-        outside();
-        if (!to_list.empty()) {
-            show_list(to_list);
+        ImGui::PopID();
+        return at.y + high + px(18);
+    }
+    // While no installed game has its ROM set: a folder to look in, and what the look found. The place under it returned
+    float find_strip(ImVec2 at, float wide) {
+        bool any = false, usable_one = false;
+        for (size_t which = 0; which < a->slots_.size(); which++) {
+            if (top(which)) {
+                any = true;
+                usable_one = usable_one || owned(which);
+            }
         }
+        if (!any || a->features_loading_ || (usable_one && !find_asked)) {
+            return at.y;
+        }
+        const std::string said = a->finding_ ? std::string(Tr("Looking through the folder and checking each set. This can take a minute.")) : a->find_message_;
+        const char *label = Tr("Look in a folder");
+        const float button_w = button_width(label), room = wide - button_w - px(50);
+        const std::string under = said.empty() ? std::string(Tr("The files stay where they are.")) : said;
+        const float tall = std::max(px(64), measure(Face::Regular, 14, under, room).y + px(54));
+        d->AddRectFilled(at, at + ImVec2(wide, tall), c.tile, px(18));
+        text(d, Face::Bold, 15, at + ImVec2(px(18), px(15)), c.ink, usable_one ? Tr("ROM folder") : Tr("Show MARE your ROM sets."));
+        text(d, Face::Regular, 14, at + ImVec2(px(18), px(38)), c.soft, under, room);
+        if (button("##find", label, at + ImVec2(wide - button_w - px(14), (tall - px(40)) / 2), true, 40, nullptr, 0, !a->finding_).pressed) {
+            find_asked = true;
+            a->choose_folder();
+        }
+        return at.y + tall + px(18);
     }
 
     void filter_pane(ImVec2 at, ImVec2 box) {
@@ -1125,7 +1072,7 @@ struct FrontView {
                     }
                 }
             }
-            if (count.empty() || (std::string(facet.key) == "cat" && !any_homebrew() && by.in["cat"].empty() && by.out["cat"].empty())) {
+            if (count.empty() || (std::string(facet.key) == "have" && count.size() < 2 && by.in["have"].empty() && by.out["have"].empty()) || (std::string(facet.key) == "cat" && !any_homebrew() && by.in["cat"].empty() && by.out["cat"].empty())) {
                 continue;
             }
             ImGui::PushID(facet.key);
@@ -1231,6 +1178,9 @@ struct FrontView {
         std::stable_sort(listed.begin(), listed.end(), [&](size_t x, size_t y) {
             const Entry &p = e(x), &q = e(y);
             if (search[0]) {
+                if (const bool p_here = installed(x), q_here = installed(y); place == Place::Mine && p_here != q_here) {
+                    return p_here;
+                }
                 if (const int p_rank = rank(x), q_rank = rank(y); p_rank != q_rank) {
                     return p_rank > q_rank;
                 }
@@ -1270,7 +1220,7 @@ struct FrontView {
         }
         sorts.push_back(Tr("Date added"));
         sort_ids.push_back(kAddedOrder);
-        const std::vector<std::string> groups = {Tr("No groups"), Tr("By series"), Tr("By system"), Tr("By genre"), Tr("By developer"), Tr("By decade")};
+        const std::vector<std::string> groups = {Tr("No sections"), Tr("By series"), Tr("By system"), Tr("By genre"), Tr("By developer"), Tr("By decade")};
         static const char *kGroupKeys[] = {"", "s", "fam", "g", "d", "y"};
         static const float kSizes[] = {104, 136, 168, 220, 290};
         static const char *kSizeNames[] = {"XS", "S", "M", "L", "XL"};
@@ -1289,19 +1239,34 @@ struct FrontView {
         }
         const bool narrowed = search[0] || std::any_of(by.in.begin(), by.in.end(), [](const auto &one) { return !one.second.empty(); }) ||
                               std::any_of(by.out.begin(), by.out.end(), [](const auto &one) { return !one.second.empty(); });
-        const bool to_find = !narrowed && place == Place::Mine; // (no games yet: a button to look for them)
-        if (listed.empty() && !to_find) {
+        if (listed.empty()) {
             start_here(); // (Right, from the rail, with no game to go to)
         }
         p.x += px(52);
         const std::string name = one_list ? fitted(Face::Bold, 27, one_list->name, std::max(px(120), right - p.x - px(210)))
-                                          : std::string(place == Place::Mine ? Tr("My Games") : place == Place::Catalog ? Tr("Catalog") : place == Place::Favorites ? Tr("Favorites") : "");
+                                          : std::string(place == Place::Mine ? Tr("Games") : place == Place::Recent ? Tr("Recently played") : Tr("Favorites"));
         const float w = text(d, Face::Bold, 27, p + ImVec2(0, px(5)), c.ink, name);
         const std::string many = listed.size() == 1 ? std::string(Tr("1 game")) : TrFormat("{} games", {std::to_string(listed.size())});
         float x = p.x + w + px(10);
-        x += text(d, Face::Regular, 15, ImVec2(x, p.y + px(14)), c.soft, many) + px(16);
+        size_t here = 0, more = 0;
+        for (size_t which = 0; which < a->slots_.size(); which++) {
+            if (own_card(which)) {
+                (installed(which) ? here : more)++;
+            }
+        }
+        if (place == Place::Mine && !narrowed && more) {
+            x += text(d, Face::Regular, 15, ImVec2(x, p.y + px(14)), c.soft, TrFormat("{} installed", {std::to_string(here)}) + "  ·  ");
+            const std::string others = TrFormat("{} more available", {std::to_string(more)});
+            if (link("##more", others.c_str(), ImVec2(x, p.y + px(14)))) {
+                by.in["have"] = {"Not installed"};
+                save_list();
+            }
+            x += measure(Face::Bold, 14, others).x + px(16);
+        } else {
+            x += text(d, Face::Regular, 15, ImVec2(x, p.y + px(14)), c.soft, place == Place::Mine && !narrowed ? TrFormat("{} installed", {std::to_string(here)}) : many) + px(16);
+        }
         if (one_list) {
-            if (icon_button("##this-list", mare::kDots, ImVec2(x - px(4), p.y), collection ? Tr("This collection") : Tr("This view")).pressed) {
+            if (icon_button("##this-list", mare::kDots, ImVec2(x - px(4), p.y), Tr("This group")).pressed) {
                 ask_list_menu(this_list, ImVec2(x - px(4), p.y + px(48)));
             }
             x += px(52);
@@ -1435,10 +1400,10 @@ struct FrontView {
                 if (changed && small("##undo", Tr("Undo"), false)) {
                     load_list(this_list);
                 }
-                if (any && !collection && (place != Place::List || changed) && small("##save-view", place == Place::List ? Tr("Save as a new view") : Tr("Save as a view"), false)) {
+                if (any && !collection && (place != Place::List || changed) && small("##save-view", place == Place::List ? Tr("Save as a new group") : Tr("Save as a group"), false)) {
                     ask_new_view(place);
                 }
-                if (any && !listed.empty() && small("##add-all", Tr("Add to a collection"), false)) {
+                if (any && !listed.empty() && small("##add-all", Tr("Add to a group"), false)) {
                     ask_game_menu(listed, under);
                 }
                 if (clear) {
@@ -1454,21 +1419,17 @@ struct FrontView {
         inside(("##games" + std::to_string(static_cast<int>(place)) + this_list).c_str(), ImVec2(at.x, y + 1), ImVec2(box.x, at.y + box.y - y - px(6)), ImVec2(px(20), px(18)));
         p = ImGui::GetCursorScreenPos();
         const float wide = ImGui::GetContentRegionAvail().x;
+        if (place == Place::Mine && !narrowed) {
+            p.y = find_strip(p, wide);
+            p.y = recent_strip(p, wide);
+        } else {
+            ring_strip = false;
+        }
         if (listed.empty()) {
-            const std::string head = narrowed ? Tr("No matching games") : place == Place::Catalog ? Tr("All games are installed.") : place == Place::Favorites ? Tr("No favorites yet") : Tr("No games yet");
-            const bool own_list = place == Place::List;
-            const std::string under = narrowed ? std::string(Tr("Clear the search or the filters.")) : own_list ? std::string(collection ? Tr("Add a game from its menu.") : "") : (place == Place::Favorites || place == Place::Catalog) ? "" : a->finding_ ? std::string(Tr("Looking through the folder\u2026")) : !a->find_message_.empty() ? a->find_message_ : std::string(Tr("Show MARE the folder your ROM sets are in."));
+            const std::string head = narrowed ? Tr("No matching games") : place == Place::Favorites ? Tr("No favorites yet") : place == Place::Recent ? Tr("Nothing played yet") : Tr("No games yet");
+            const std::string under = narrowed ? Tr("Clear the search or the filters.") : collection ? Tr("Add a game from its menu.") : "";
             text(d, Face::Bold, 20, p + ImVec2((wide - measure(Face::Bold, 20, head).x) / 2, px(90)), c.ink, head);
             text(d, Face::Regular, 15, p + ImVec2((wide - measure(Face::Regular, 15, under).x) / 2, px(120)), c.soft, under);
-            if (to_find) {
-                const char *find_label = Tr("Look in a folder");
-                const float bw = button_width(find_label);
-                const Hit find = button("##find", find_label, p + ImVec2((wide - bw) / 2, px(156)), true);
-                start_here();
-                if (find.pressed) {
-                    a->choose_folder();
-                }
-            }
         } else if (list_look) {
             rows(p, wide);
         } else {
@@ -2089,21 +2050,23 @@ struct FrontView {
         Page page;
         std::string list; // (a collection or view the player pinned)
     };
-    static constexpr int kRailTop = 5; // (over the pinned ones)
+    static constexpr int kRailTop = 2; // (over the pinned ones)
     std::vector<Way> rail_ways() const {
-        std::vector<Way> ways = {{"##home", Tr("Home"), &mare::kHome, Place::Home, Page::Library, ""},
-                                 {"##mine", Tr("My Games"), &mare::kPad, Place::Mine, Page::Library, ""},
-                                 {"##catalog", Tr("Catalog"), &mare::kGrid, Place::Catalog, Page::Library, ""},
-                                 {"##favorites", Tr("Favorites"), &mare::kStar, Place::Favorites, Page::Library, ""},
-                                 {"##collections", Tr("Collections"), &mare::kStack, Place::Collections, Page::Library, ""}};
+        std::vector<Way> ways = {{"##mine", Tr("Games"), &mare::kPad, Place::Mine, Page::Library, ""},
+                                 {"##collections", Tr("Groups"), &mare::kStack, Place::Collections, Page::Library, ""}};
+        for (const Built &one : kBuilt) {
+            if (built_pinned(one)) {
+                ways.push_back({std::string("##") + one.key, Tr(one.name), &mare::kStack, one.place, Page::Library, one.id});
+            }
+        }
         for (const List &one : kept.all) {
             if (one.rail) {
                 ways.push_back({"##" + one.id, one.name, &mare::kStack, Place::List, Page::Library, one.id});
             }
         }
         ways.push_back({"##replays", Tr("Recordings"), &mare::kReplay, Place::Replays, Page::Library, ""});
-        ways.push_back({"##online", Tr("Online"), &mare::kNet, Place::Home, Page::Online, ""});
-        ways.push_back({"##settings", Tr("Settings"), &mare::kCog, Place::Home, Page::Features, ""});
+        ways.push_back({"##online", Tr("Online"), &mare::kNet, Place::Mine, Page::Online, ""});
+        ways.push_back({"##settings", Tr("Settings"), &mare::kCog, Place::Mine, Page::Features, ""});
         return ways;
     }
     void go_way(const Way &one) {
@@ -2149,7 +2112,7 @@ struct FrontView {
         const bool coming = page != Page::Title && to_rail(at.x + box.x); // (a game's page has no place here)
         const std::vector<Way> ways = rail_ways();
         const auto shown_now = [&](const Way &one) { return one.page == Page::Features ? settings_on() : one.page != Page::Library ? page == one.page : page == Page::Library && place == one.to && (one.to != Place::List || one.list == list_id); };
-        // (a collection open that is not pinned: its place is Collections)
+        // (a group open that is not pinned: its place is Groups)
         const bool pinned = std::any_of(ways.begin(), ways.end(), [&](const Way &one) { return shown_now(one); });
         const int count = static_cast<int>(std::count_if(ways.begin(), ways.end(), [](const Way &one) { return one.list.empty(); }));
         // (and smaller to leave room for a pinned one: the same 28 and pin_h as middle_h below)
@@ -2159,7 +2122,7 @@ struct FrontView {
         const float step = std::min(px(tight ? 47 : 59), (box.y - px(20)) / static_cast<float>(count)), side = step - px(tight ? 5 : 9);
         const float middle_y = at.y + px(12) + step * kRailTop, middle_h = box.y - px(24) - step * static_cast<float>(count) - px(4), pin_h = px(70);
         const auto place_of = [&](const Way &one, const ImVec2 b, const ImVec2 area) {
-            const bool on = shown_now(one) || (!pinned && page == Page::Library && place == Place::List && one.to == Place::Collections);
+            const bool on = shown_now(one) || (!pinned && page == Page::Library && group_open() && one.to == Place::Collections);
             const Hit h = hit(one.id.c_str(), b, area, 17, on || !coming);
             if (h.nav) {
                 ring_rail = one.id.substr(2);
@@ -2167,12 +2130,6 @@ struct FrontView {
             if (focus_rail && on) {
                 ui::focus_item();
                 focus_rail = false;
-            }
-            if (on && !a->page_ && place == Place::Home && !to_play) { // (Home begins here: Play is to its right)
-                start_here();
-                if (a->show_focus_ && ImGui::GetFocusID() == 0) {
-                    ImGui::SetItemDefaultFocus();
-                }
             }
             d->AddRectFilled(b, b + area, on || h.hovered ? c.btn : c.tile, px(17));
             if (on) {
@@ -2183,7 +2140,7 @@ struct FrontView {
                 ui::request_frames(3);
             }
             if (!one.list.empty()) {
-                pile(games_of(one.list), b + ImVec2(px(9), px(7)), ImVec2(area.x - px(18), px(36)));
+                pile(one.to == Place::List ? games_of(one.list) : built_games(one.to), b + ImVec2(px(9), px(7)), ImVec2(area.x - px(18), px(36)));
                 pin_name(one, b + ImVec2(px(4), px(47)), area.x - px(8), h.hovered || h.nav, on ? c.ink : c.soft);
                 if (right_click(ImGui::IsWindowHovered() && ImGui::IsMouseHoveringRect(b, b + area))) {
                     ask_list_menu(one.list, ImGui::GetIO().MousePos);
@@ -2232,7 +2189,7 @@ struct FrontView {
     void head(ImVec2 at, ImVec2 box) {
         const Hit logo = hit("##logo", at + ImVec2(px(16), px(6)), ImVec2(px(128), px(46)), 10, false);
         if (logo.pressed) {
-            go(Place::Home);
+            go(Place::Mine);
         }
         mare::logo(d, at + ImVec2(px(20), px(6)), px(48));
         {
@@ -2280,7 +2237,7 @@ struct FrontView {
         }
         if (ImGui::InputTextWithHint("##search", hint, search, sizeof search, ImGuiInputTextFlags_EscapeClearsAll) && search[0]) {
             if (a->page_ || !games_place(place)) {
-                go(Place::Catalog);
+                go(Place::Mine);
             }
         }
         const bool typing = ImGui::IsItemActive(), searched = ImGui::IsItemFocused();
@@ -2421,19 +2378,13 @@ struct FrontView {
         ui::request_frames(4);
     }
     int enter_frames = 0;
-    bool to_play = false; // (the ring is on its way to Home's Play, not to the rail)
+    bool ring_strip = true; // (the ring starts on what was played last, where that is shown: the game chosen may be far down)
     void enter() {
         const ImGuiContext &g = *ImGui::GetCurrentContext();
         if (enter_frames && --enter_frames == 0) {
             ring_start = 0; // (there was nothing to go to)
         }
-        if (right_from_side && place == Place::Home) { // (always Play, whatever is level with the ring)
-            ImGui::NavMoveRequestCancel();
-            to_play = true;
-            ring_start = 1;
-            enter_frames = 3;
-            ui::request_frames(4);
-        } else if (right_from_side && !g.NavMoveResultLocal.ID && !g.NavMoveResultLocalVisible.ID && !g.NavMoveResultOther.ID) {
+        if (right_from_side && !g.NavMoveResultLocal.ID && !g.NavMoveResultLocalVisible.ID && !g.NavMoveResultOther.ID) {
             ring_start = 1;
             enter_frames = 3;
             ui::request_frames(4);
@@ -2459,7 +2410,7 @@ struct FrontView {
         }
     }
     int main_items = 0, main_had = 0; // (what the ring can go to in the main column: this frame so far, and the last)
-    // Where the ring starts, before anything was pressed or back from Big Picture: Home on the rail, or the game chosen
+    // Where the ring starts, before anything was pressed or back from Big Picture: what was played last, or the game chosen
     // (a few frames in: Dear ImGui puts it on the window's first box, the search, when the window appears)
     int ring_start = 4;
     bool ring_seen = false; // (back from Big Picture with a gamepad: shown at once)
@@ -2746,10 +2697,12 @@ struct FrontView {
         if (app.interactive_) {
             keep("seen", ids);
         }
-        shown[Place::Catalog].sort = kAddedOrder; // (Catalog defaults to newest first)
-        for (Place where : {Place::Mine, Place::Catalog, Place::Favorites}) {
+        shown[Place::Recent].sort = 2;
+        for (Place where : {Place::Mine, Place::Favorites, Place::Recent}) {
             restore_list(where);
         }
+        shown[Place::Mine].in.erase("have"); // (it opens on what can be played)
+        shown[Place::Mine].out.erase("have");
         kept.load(app.folder_);
         lists_at = -10;
         read_motion();
@@ -2760,7 +2713,7 @@ struct FrontView {
             size = std::clamp(std::atoi(kept.c_str()), 0, 4);
         }
         const std::string first = pref("open");
-        place = first == "games" ? Place::Mine : first == "favorites" ? Place::Favorites : first == "collections" ? Place::Collections : first == "catalog" ? Place::Catalog : Place::Home;
+        place = first == "favorites" ? Place::Favorites : first == "recent" ? Place::Recent : first == "collections" ? Place::Collections : Place::Mine; // (an earlier version's "home" and "catalog": Games)
         if (first == "online" && !ready && !app.page_) {
             show_page(Page::Online);
         }
@@ -2799,6 +2752,10 @@ struct FrontView {
         }
         colours();
         look_played();
+        none_here = true;
+        for (size_t which = 0; which < app.slots_.size() && none_here; which++) {
+            none_here = !top(which);
+        }
         catalog_download_poll();
         if (pick == SIZE_MAX) { // (something in the panel from the start: what was played last, else the first game set up)
             long long most = -1;
@@ -2855,7 +2812,7 @@ struct FrontView {
                         there = true;
                     }
                 }
-                n = !there && now == Page::Library && place == Place::List ? collections_at : n;
+                n = !there && now == Page::Library && group_open() ? collections_at : n;
                 go_way(ways[static_cast<size_t>((n + by + count) % count)]);
                 focus_part = false;
                 focus_rail = true;
@@ -3003,7 +2960,7 @@ struct FrontView {
                     d = ImGui::GetWindowDrawList();
                 }
             } else {
-                place == Place::Home ? home(main_at, main) : place == Place::Replays ? replays(main_at, main) : place == Place::Collections ? collections(main_at, main) : games(main_at, main);
+                place == Place::Replays ? replays(main_at, main) : place == Place::Collections ? collections(main_at, main) : games(main_at, main);
                 app.browser(); // (a gamepad's file browser, which App's own pages draw for themselves)
                 if (app.room_url()) {
                     app.follow_room(false);

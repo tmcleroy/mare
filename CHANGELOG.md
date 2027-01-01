@@ -4,6 +4,10 @@ What a player notices, newest first.
 
 ## Unreleased
 
+- **Games is the launcher's one page of games**: Home, My Games and Catalog are now one. What you played last is at the top, and "more available" shows
+  the games you haven't installed. Search looks through all of them.
+- **Groups**: Favorites, Recently played, and your collections and saved views in one place. Any of them can be pinned to the left menu. What you had is kept.
+- **Clearer cards**: a game that isn't installed is faded and has an Install program button; one without its ROM set is dimmed.
 - **Virtua Fighter 4 Final Tuned**: no more walls and posts standing in the ring or floating behind it on the stages with a mirroring floor or water
   (Shun Di's, Aoi's and the harbor).
 - **Virtua Fighter 4 Final Tuned**: a fence or a pole between the camera and the fighters turns see-through, as the game means it to.
