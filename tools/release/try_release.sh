@@ -54,6 +54,7 @@ cd '$(of "$1" DIR)'; echo "$2" >> runs.txt; sleep ${WAIT:-2}
 [ ! -f fail-$2 ] || { echo "the compiler says no"; exit 3; }
 mkdir -p build/$5 stage/MARE; echo "$3" > stage/MARE/version.txt
 python3 recomp-common/launcher/make_update.py stage/MARE build/$5/$(archive_of "$1") --platform $(list_of "$1" | sed 's/update-//; s/.txt//') --version $3
+for file in $(starter_of "$1"); do echo "$3 starter" > build/$5/\$file; done
 END
 }
 step_rehearse() { echo "cd '$(of "$1" DIR)'; echo rehearse >> runs.txt; mkdir -p build/rehearsal-pictures; echo picture > build/rehearsal-pictures/a.png" | run_job "$1" rehearse; }
@@ -126,7 +127,7 @@ has "$work/repair.txt" "Nothing was put online" "fetch repairs the list"
 run wrong --go --upload-to-github v1.0; has "$work/wrong.txt" "not v1.0" "an upload of another version is refused"
 run alone --upload-to-github v$version; has "$work/alone.txt" "goes with --go" "and one without --go"
 run upload --go --upload-to-github v$version
-has "$work/upload.txt" "A draft with 6 files" "the upload makes a draft with the six files"
+has "$work/upload.txt" "A draft with 10 files" "the upload makes a draft with the ten files: each system's two packages and its list, and the Mac starter's own list"
 has "$work/gh.txt" "release create v$version -R tmcleroy/mare --draft --prerelease" "a draft, and a pre-release"
 run resume_upload --go --upload-to-github v$version
 has "$work/gh.txt" "release upload v$version" "resumes a draft"

@@ -3,6 +3,7 @@
 // The Capture tab: scenes, clips and videos (capture.h)
 #include "capture.h"
 
+#include "app_version.h"
 #include "file_url.h"
 #include "hud.h"
 #include "../recomp-common/i18n.h"
@@ -120,8 +121,8 @@ void Capture::AddToMenu(recomp::MenuConfig &config) {
 }
 
 void Capture::OpenScene(size_t which) {
-    const char *base = SDL_GetBasePath();
-    const std::filesystem::path viewer = recomp::scenes::Shipped(base ? PathOf(base) : std::filesystem::path("."), "diorama.html");
+    const std::string &base = port::AppBase();
+    const std::filesystem::path viewer = recomp::scenes::Shipped(!base.empty() ? PathOf(base) : std::filesystem::path("."), "diorama.html");
     const std::filesystem::path page = PathOf(Folder("exports")) / recomp::scenes::kPageFile;
     m_scenePage = std::async(std::launch::async, [viewer, page, folder = m_saved[which].folder] {
         ScenePage made{page, ""};

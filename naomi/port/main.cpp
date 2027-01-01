@@ -225,8 +225,8 @@ std::string ShaderPreset(int value, const std::string &settingsPath, const std::
     if (const char *folder = getenv("NAOMICOMP_SHADERS")) {
         return (fs::path(folder) / entry).string();
     }
-    const char *base = SDL_GetBasePath();
-    const fs::path program = base ? fs::path(base) : fs::path(".");
+    const std::string &base = port::AppBase();
+    const fs::path program = !base.empty() ? fs::path(base) : fs::path(".");
     std::error_code error;
     for (const fs::path &at : {program / "shaders", program / ".." / "Resources" / "shaders"}) {
         if (fs::exists(at / entry, error)) {
@@ -468,7 +468,7 @@ int main(int argc, char **argv) {
         port::WarmProgram(); // (its code read from the disk now, not a piece at a time in play: frontend/warm_program.h)
     }
     // (before anything of the player's is read: a copy of it, when another build ran last)
-    const bool notBackedUp = !makeSideArt && !preview && mare::backup::GameStart(settingsPath, SDL_GetBasePath(), getenv("NAOMICOMP_HIDDEN_WINDOW") == nullptr);
+    const bool notBackedUp = !makeSideArt && !preview && mare::backup::GameStart(settingsPath, port::AppBase().c_str(), getenv("NAOMICOMP_HIDDEN_WINDOW") == nullptr);
     GameConfig config;
     std::string error;
     auto naomi = std::make_unique<Naomi>();

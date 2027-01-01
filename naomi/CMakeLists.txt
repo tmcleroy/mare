@@ -183,6 +183,14 @@ recomp_switchres(naomi_port_objects)
 target_sources(naomi_port_objects PRIVATE ${CMAKE_SOURCE_DIR}/../frontend/crash_log.cpp)
 endif()
 
+find_package(Python3 3.9 REQUIRED COMPONENTS Interpreter)
+# What a game's program is made of, as a number, for online play (tools/online_build.py): looked at again in every build, and written only when it is another
+function(mare_online_build target id)
+  add_custom_target(${target}-online-build COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_SOURCE_DIR}/../tools/online_build.py ${id} --work ${WORK_DIR} --out ${CMAKE_BINARY_DIR}/generated/${id}/online_build.inc
+    BYPRODUCTS ${CMAKE_BINARY_DIR}/generated/${id}/online_build.inc VERBATIM COMMENT "")
+  add_dependencies(${target} ${target}-online-build)
+endfunction()
+
 # A game's libraries and program: <prefix>machine, <prefix>gen, <prefix>game_config, <prefix>game, <prefix>net
 # (static libraries; all but the translations and the game's own made of the shared objects) and the program, the
 # target <program> (named <id>). The programs are linked from the same objects in the same order as when each game
@@ -240,7 +248,8 @@ function(naomi_game id prefix program)
 
   # The game's game.cfg, built into the programs (the game and its launcher read it from there)
   file(CONFIGURE OUTPUT ${CMAKE_BINARY_DIR}/generated/${id}/game_cfg.inc CONTENT "R\"cfg(${cfg_text})cfg\"\n" @ONLY)
-  add_library(${prefix}game_config STATIC runtime/game_config.cpp)
+  add_library(${prefix}game_config STATIC runtime/game_config.cpp ${CMAKE_SOURCE_DIR}/../runtime/online_build.cpp)
+  mare_online_build(${prefix}game_config ${id})
   target_include_directories(${prefix}game_config PRIVATE ${CMAKE_BINARY_DIR}/generated/${id} ${CMAKE_BINARY_DIR}/generated)
   # (the shared features read the game's own game.cfg, runtime/features.cpp; the set check in it needs the board)
   target_link_libraries(${prefix}game_config PUBLIC ${prefix}machine)
