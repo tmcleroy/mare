@@ -28,6 +28,9 @@ Everything outside the games' folders may not be about one game: no addresses, n
 What a game needs that others do not goes in its `game.cfg` or its own sources (`games/<id>/src`). NAOMI's part has
 [notes of its own](naomi/README.md).
 
+A new game also goes in the README: its table of games, and the picture of every title screen (a line in
+`tools/titles.txt`, then `tools/make_titles.py`).
+
 `recomp-common/` is a copy of another repository and is never changed here: changes go to
 [recomp-common](https://github.com/tmcleroy/recomp-common), then `tools/sync-common.sh`.
 

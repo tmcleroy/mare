@@ -43,6 +43,8 @@ https://github.com/user-attachments/assets/75391af7-2e33-4e59-88df-8c1f702f409a
 
 ## The games
 
+![The title screens of the games](docs/screenshots/titles.jpg)
+
 | System | Games |
 |---|---|
 | **Sega NAOMI** (23) | Akatsuki Blitzkampf, Border Down, Cannon Spike, Capcom vs. SNK 2, Capcom vs. SNK 2 (Japan), Crazy Taxi, Dead or Alive 2 Millennium, Guilty Gear XX, Guilty Gear XX Accent Core, Ikaruga, Marvel vs. Capcom 2, Melty Blood Actress Again, Power Stone 2, Project Justice, Psyvariar 2, Senko no Ronde, Street Fighter Zero 3 Upper, The House of the Dead 2, The Typing of the Dead, Trizeal, Under Defeat, Virtua Tennis 2, Zombie Revenge |
