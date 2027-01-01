@@ -33,7 +33,9 @@ https://github.com/user-attachments/assets/1b75851e-1d07-467a-ab83-0ca97a2f6ea3
 
 | | |
 |---|---|
-| ![Big Picture](docs/screenshots/launcher-big-picture.png) | ![The Online page](docs/screenshots/launcher-online.png) |
+| ![My Games in the launcher](docs/screenshots/launcher-my-games.jpg) | ![Big Picture](docs/screenshots/launcher-big-picture.jpg) |
+| ![Marvel vs. Capcom 2](docs/screenshots/mvsc2.jpg) | ![Capcom vs. SNK 2](docs/screenshots/cvs2.jpg) |
+| ![Virtua Fighter 4](docs/screenshots/vf4.jpg) | ![Guilty Gear XX](docs/screenshots/ggxx.jpg) |
 
 ## The games
 
