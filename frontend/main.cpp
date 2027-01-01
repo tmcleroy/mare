@@ -946,6 +946,7 @@ int main(int argc, char **argv) {
         }
     }
     if (!sideArtOut.empty()) {
+        savesFolder.clear(); // (a new board's run: what the player's has saved would put the moments at other frames)
         if (sideArtPlan.moments.empty()) {
             fprintf(stderr, "side art: none for this game (game.cfg has no side_art_1)\n");
             return 2;
