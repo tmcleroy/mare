@@ -747,10 +747,7 @@ uint64_t Naomi::Read(uint32_t a, unsigned size) {
                 }
                 if (!atomiswave) {
                     Unknown("read from the BIOS (none loaded)", a, 0);
-                    // The BIOS's first bytes are read through pointers still null: Guilty Gear XX Accent Core goes through
-                    // its table of textures before it has one, and FFs there say "no texture", which leaves the fighters
-                    // striped or not drawn. Zeros do as the BIOS's code does there
-                    if (a < 0x1000u) {
+                    if (biosStartZeros && a < 0x1000u) {
                         return 0;
                     }
                 }
