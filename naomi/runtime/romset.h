@@ -28,5 +28,8 @@ bool LoadNaomiSet(const std::string &folder, const GameConfig &config, Naomi &na
 // code as the program starts; none: the cartridge as the set has it
 using CartPatch = void (*)(std::vector<uint8_t> &rom, const std::string &folder);
 extern CartPatch cartPatch;
+// The game's own folder (--player-files: its settings and the files the launcher keeps for it), for a CartPatch that reads
+// one of them; empty: none given
+extern std::string playerFiles;
 
 } // namespace naomicomp

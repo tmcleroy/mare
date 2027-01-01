@@ -347,6 +347,8 @@ int main(int argc, char **argv) {
             romFolder = argv[++i];
         } else if (a == "--soundtrack" && i + 1 < argc) {
             soundtrackFolder = argv[++i]; // (the custom soundtrack's folder, as the launcher chose it: port/soundtrack.h)
+        } else if (a == "--player-files" && i + 1 < argc) {
+            naomicomp::playerFiles = argv[++i]; // (the game's own folder: runtime/romset.h)
         } else if ((a == "--settings" || a == "--saves") && i + 1 < argc) {
             (a == "--saves" ? savesFolder : settingsPath) = argv[++i]; // (both kept for the menu and NVRAM saves, to come)
         } else if (a == "--match-replay" && i + 1 < argc) {

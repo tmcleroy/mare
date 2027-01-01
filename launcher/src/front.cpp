@@ -20,14 +20,17 @@
 #include <cmath>
 #include <cstdlib>
 #include <fstream>
+#include <future>
 #include <iomanip>
 #include <iterator>
 #include <map>
 #include <memory>
+#include <mutex>
 #include <random>
 #include <set>
 #include <sstream>
 #include <thread>
+#include <tuple>
 #include <utility>
 
 #include "backups.h"
@@ -40,6 +43,7 @@
 #include "jpeg_to_png.h"
 #include "layout.h"
 #include "../../frontend/pad_names.h"
+#include "../../naomi/games/totd/src/words.h"
 #include "ui.h"
 
 using mare::Face;
@@ -2319,6 +2323,7 @@ struct FrontView {
     // ---- Settings, and the list beside the launcher's own pages
 
 #include "settings_page.inc"
+#include "words_card.inc"
 
     // A column of the window (the rail, a list, the pages, the details): up and down stay in the one the ring is in, then go
     // to what is over or under them all. Dear ImGui's search takes the nearest, which can be in the next column.
@@ -2709,7 +2714,10 @@ struct FrontView {
 
     void begin(App &app) {
         app.title_head_ = [this](size_t which, float width) { return game_head(which, width); };
-        app.title_more_ = [this](size_t which, float width) { game_measured(which, width); };
+        app.title_more_ = [this](size_t which, float width) {
+            words_page(which, width);
+            game_measured(which, width);
+        };
         a = &app;
         entry.assign(app.slots_.size(), &kEntries[0]);
         std::map<std::string, const Entry *> by_id;
