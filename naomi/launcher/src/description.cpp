@@ -234,6 +234,9 @@ const launcher::Collection &launcher::describe_collection() {
             c.games.back().homebrew = naomicomp::GameConfigValueIn(game.config, "homebrew") == "1"; // (made by players: the Category filter)
             c.games.back().cover_name = value("cover"); // (its flyers, at covers_url below or a whole address: Pictures > Cover)
             c.games.back().hardware = naomicomp::GameConfigValueIn(game.config, "system") == "atomiswave" ? "Atomiswave" : "NAOMI";
+            // (on a CRT its last screen is saved as the board sends it, on its side: stood up where the launcher shows it)
+            const std::string rotate = naomicomp::GameConfigValueIn(game.config, "rotate");
+            c.games.back().upright_turn = rotate == "90" ? 90 : rotate == "270" ? 270 : 0;
         }
         c.bindings = c.games.front().description.bindings;
         // (the Library's covers, Pictures > Cover: each game's flyer, downloaded by the player's launcher from the libretro

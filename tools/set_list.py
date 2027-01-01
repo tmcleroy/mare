@@ -14,6 +14,7 @@ MARE has no game in it: you need your own copy of each game's set. They are the 
 
 - **Board's set**: needed too when the game's set doesn't have the board's own files in it (a "split" or "merged" collection has them
   apart). Put it in the same folder.
+- **Merged collections**: a game kept inside another version's set is found there too (Bloody Roar in `beastrzr.zip`, say).
 - **Disc or card**: a `.chd`, in a folder named after the set beside the zip, as MAME has it: `ikaruga.zip` and `ikaruga/gdl-0010.chd`.
 - Capcom's ZN games (board's set `coh1000c` or `coh3002c`) use `qsound.zip` beside them for the sound's true stereo. They play without it.
 - Another version of the same game is another set, and is refused: the launcher says so on the game's page.
