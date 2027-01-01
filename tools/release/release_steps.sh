@@ -27,6 +27,8 @@ get() { # SYSTEM THERE FILE
 in_place() { [ "$1" = mac ] && [ -z "$MAC_SSH" ] && [ -e "$MAC_DIR/.git" ]; } # (a worktree at the release's commit, built in as it is)
 sum() { if command -v shasum > /dev/null; then shasum -a 256 "$@"; else sha256sum "$@"; fi | cut -d' ' -f1; }
 archive_of() { case "$1" in mac) echo MARE-macOS.zip ;; linux) echo MARE-linux-x86_64.tar.gz ;; windows) echo MARE-windows-x64.zip ;; esac; }
+# (the small ones with no game in them, tools/release/starter.sh; on the Mac with a list of their own)
+starter_of() { case "$1" in mac) echo MARE-starter-macOS.zip update-macos-starter.txt ;; linux) echo MARE-starter-linux-x86_64.tar.gz ;; windows) echo MARE-starter-windows-x64.zip ;; esac; }
 list_of() { case "$1" in mac) echo update-macos.txt ;; linux) echo update-linux-x86_64.txt ;; windows) echo update-windows-x64.txt ;; esac; }
 
 about() {
@@ -270,8 +272,8 @@ build_package() { # SYSTEM STEP VERSION BUILD FOLDER: the package and its list i
         settings_of "$1" "$3" "$4"
         case "$1" in
             mac) echo "tools/release/mac_deps.sh; tools/make_app.sh; tools/release/macos.sh build/app/MARE.app build/$5" ;;
-            linux) echo "tools/release/linux.sh" | in_container; echo "mkdir -p build/$5; mv build/linux/$(archive_of linux) build/linux/$(list_of linux) build/$5/" ;;
-            windows) echo "tools/release/windows.sh; mkdir -p build/$5; mv build/windows/$(archive_of windows) build/windows/$(list_of windows) build/$5/" ;;
+            linux) echo "tools/release/linux.sh" | in_container; echo "mkdir -p build/$5; mv build/linux/$(archive_of linux) build/linux/$(starter_of linux) build/linux/$(list_of linux) build/$5/" ;;
+            windows) echo "tools/release/windows.sh; mkdir -p build/$5; mv build/windows/$(archive_of windows) build/windows/$(starter_of windows) build/windows/$(list_of windows) build/$5/" ;;
         esac
     } | run_job "$1" "$2"
 }
@@ -323,7 +325,8 @@ verify_package() {
     [ -s "$OUT/$archive" ] && [ -s "$list" ] &&
         grep -Fxq "version $VERSION" "$list" &&
         grep -Fxq "archive $(sum "$OUT/$archive") $(wc -c < "$OUT/$archive" | tr -d ' ') $archive" "$list" &&
-        (cd "$OUT" && sum "$(list_of "$1")") | cmp -s - "$STATE/$1.manifest" ||
+        (cd "$OUT" && sum "$(list_of "$1")") | cmp -s - "$STATE/$1.manifest" &&
+        (cd "$OUT" && for file in $(starter_of "$1"); do sum "$file"; done) | cmp -s - "$STATE/$1.starter" ||
         { echo "error: missing or changed $archive or update list. Retry with --again $1.fetch"; return 1; }
 }
 step_fetch() {
@@ -333,7 +336,13 @@ step_fetch() {
     [ "$(sum "$OUT/$archive.part")" = "$whole" ] || { echo "error: $archive did not come over whole"; return 1; }
     grep -qx "version $VERSION" "$OUT/$list" || { echo "error: $list is another version's"; return 1; }
     mv "$OUT/$archive.part" "$OUT/$archive" || return 1
-    sum "$OUT/$list" > "$STATE/$1.manifest" || return 1
+    (cd "$OUT" && sum "$list") > "$STATE/$1.manifest" || return 1
+    for file in $(starter_of "$1"); do
+        get "$1" "$dir/build/release-new/$file" "$OUT/$file.part" && [ "$(sum "$OUT/$file.part")" = "$(echo "cd '$dir/build/release-new' && { shasum -a 256 $file 2> /dev/null || sha256sum $file; }" | on "$1" | tr -d '\r' | cut -d' ' -f1)" ] ||
+            { echo "error: $file did not come over whole"; return 1; }
+        mv "$OUT/$file.part" "$OUT/$file" || return 1
+    done
+    (cd "$OUT" && for file in $(starter_of "$1"); do sum "$file"; done) > "$STATE/$1.starter" || return 1
     echo "$archive: $size bytes, $whole"
     mkdir -p "$OUT/rehearsal-$1"
     echo "cd '$dir/build/rehearsal-pictures' && tar -cf ../rehearsal-pictures.tar ." | on "$1" && get "$1" "$dir/build/rehearsal-pictures.tar" "$OUT/rehearsal-$1/all.tar" &&
@@ -358,7 +367,11 @@ make_text() { # release.md: test inventory, approved version notes or tester gui
             awk '/^## / {if (seen++) exit; next} seen' CHANGELOG.md
         fi
         echo; echo "## Checksums (SHA-256)"; echo; echo '```'
-        for system in $SYSTEMS; do sed -n 's/^archive \([0-9a-f]*\) [0-9]* \(.*\)/\1  \2/p' "$OUT/$(list_of "$system")"; done
+        for system in $SYSTEMS; do
+            set -- $(starter_of "$system")
+            echo "$(sum "$OUT/$1")  $1"
+            sed -n 's/^archive \([0-9a-f]*\) [0-9]* \(.*\)/\1  \2/p' "$OUT/$(list_of "$system")"
+        done
         echo '```'
     } > "$OUT/release.md"
     size=$(wc -m < "$OUT/release.md" | tr -d ' ')
@@ -370,6 +383,7 @@ upload() { # a draft: only the repository's owner sees it. Again after a stop: w
     for system in mac linux windows; do
         [ -f "$STATE/$system.fetch.done" ] || { echo "error: $system is not in it: a release has all three"; return 1; }
         set -- "$@" "$OUT/$(archive_of "$system")" "$OUT/$(list_of "$system")"
+        for file in $(starter_of "$system"); do set -- "$@" "$OUT/$file"; done
     done
     before=""; case "$VERSION" in *-*) before=--prerelease ;; esac
     if [ "$(gh release view "v$VERSION" -R "$REPO" --json isDraft --jq .isDraft 2> /dev/null)" = true ]; then

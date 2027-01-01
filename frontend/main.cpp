@@ -371,8 +371,8 @@ std::filesystem::path BuiltInShaders() {
         return fs::path(folder);
     }
     std::error_code error;
-    const char *base = SDL_GetBasePath();
-    const fs::path program = base ? fs::path(base) : fs::path(".");
+    const std::string &base = port::AppBase();
+    const fs::path program = !base.empty() ? fs::path(base) : fs::path(".");
     for (const fs::path &at : {program / "shaders", program / ".." / "Resources" / "shaders"}) {
         if (fs::is_directory(at, error)) {
             return at;
@@ -888,7 +888,7 @@ int main(int argc, char **argv) {
         port::WarmProgram(); // (its code read from the disk now, not a piece at a time in play: frontend/warm_program.h)
     }
     // (before anything of the player's is read: a copy of it, when another build ran last)
-    const bool notBackedUp = !makesSideArt && mare::backup::GameStart(settingsPath, SDL_GetBasePath(), !hiddenWindow);
+    const bool notBackedUp = !makesSideArt && mare::backup::GameStart(settingsPath, port::AppBase().c_str(), !hiddenWindow);
     GameConfig config;
     std::string error;
     auto board = std::make_unique<Board>();

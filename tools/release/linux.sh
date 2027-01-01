@@ -103,3 +103,4 @@ cp naomi/tools/diorama/diorama.html "$STAGE/" # (the launcher's Tools: Scene dio
 [ -z "${LIBRASHADER:-}" ] || cp "$LIBRASHADER" "$STAGE/"
 [ -z "${SHADERS:-}" ] || { tools/check_shaders.sh "$SHADERS" && cp -R "$SHADERS" "$STAGE/shaders"; }
 python3 recomp-common/launcher/make_update.py "$STAGE" "build/linux/MARE-$SYSTEM.tar.gz" --platform "$SYSTEM" --version "$VERSION"
+tools/release/starter.sh "$STAGE" build/linux "$SYSTEM" "$VERSION" # (the same without a game: MARE-starter-$SYSTEM.tar.gz)

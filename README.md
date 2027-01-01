@@ -69,7 +69,8 @@ The launcher says 74 because both versions of Capcom vs. SNK 2 are on one page.
 | Windows | 64-bit, Windows 10 or later |
 | Linux | 64-bit PC, glibc 2.38 or later |
 
-1. Download MARE from [Releases](https://github.com/tmcleroy/mare/releases) and unpack it. On a Mac, move it to Applications.
+1. Download MARE from [Releases](https://github.com/tmcleroy/mare/releases) and unpack it. On a Mac, move it to Applications. The full package has
+   the programs for all 75 games. The small **starter** has none: press **Install program** on the games you want. Neither has ROMs.
 2. Open it. MARE isn't signed, so macOS and Windows show a warning the first time: [how to open it](docs/TESTERS.md#starting-it-on-a-mac).
 3. Press **Look in a folder** and choose your ROM folder.
 4. Press **Play** on a game.

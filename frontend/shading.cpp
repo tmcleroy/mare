@@ -3,6 +3,8 @@
 
 #include "shading.h"
 
+#include "app_version.h"
+
 #include "backdrop.h"
 
 #ifdef __ANDROID__
@@ -62,9 +64,9 @@ namespace {
                 paths.push_back((std::filesystem::path(self.dli_fname).parent_path() / name).string());
             }
 #else
-            if (const char *base = SDL_GetBasePath()) {
-                paths.push_back(std::string(base) + name);
-                paths.push_back(std::string(base) + "../Frameworks/" + name);
+            if (const std::string &base = port::AppBase(); !base.empty()) {
+                paths.push_back(base + name);
+                paths.push_back(base + "../Frameworks/" + name);
             }
 #endif
             paths.push_back(name);
