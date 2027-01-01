@@ -87,7 +87,7 @@ What each game was measured against; how it came out is under each game.
 | [Shienryu](#shienryu) | stv | Nothing yet | FPGA core | Other (not all) | 10 |
 | [Shikigami no Shiro](#shikigami-no-shiro) | zn2 | FPGA core | Real board | Real board + FPGA core\* (not all) | 13 |
 | [Sonic Wings Limited](#sonic-wings-limited) | zn1 | FPGA core | Console, same chips\* | FPGA core | 9 |
-| [Soukyugurentai](#soukyugurentai) | stv | Nothing yet | FPGA core\* | Nothing yet | 9 |
+| [Soukyugurentai](#soukyugurentai) | stv | Nothing yet | FPGA core\* | Nothing yet | 8 |
 | [Soul Edge](#soul-edge) | system11 | FPGA core | Real board | Documents\* | 11 |
 | [Soulcalibur](#soulcalibur) | system12 | FPGA core | Real board | Documents\* | 8 |
 | [Space Invaders Anniversary](#space-invaders-anniversary) | zn2 | FPGA core | Console, same chips\* | Real board + FPGA core\* (not all) | 14 |
@@ -950,7 +950,6 @@ Known gaps of its own:
 - No picture of it has been held against the core's.
 - It has not been run beside the FPGA core.
 - No capture of a real board has been held against it.
-- Now and then a boss comes without its alarm and its music (stage 4's most), interpreted too: whether the board does that is not known.
 
 ### Soul Edge
 

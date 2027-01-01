@@ -496,7 +496,7 @@ int main(int argc, char **argv) {
     }
     naomi->logUnknown = false;
     // (the card reader's card, Initial D's: kept in the saves folder)
-    if (naomi->hasCardReader && !savesFolder.empty()) {
+    if (naomi->hasCardReader && !savesFolder.empty() && !makeSideArt) {
         naomi->cardReader.cardPath = savesFolder + "/card.bin";
     }
     // (the menu's colours, its cog: one choice for the collection's games, kept beside the launcher's settings)
@@ -573,7 +573,7 @@ int main(int argc, char **argv) {
         const bool wrote = fwrite(data.data(), 1, data.size(), f) == data.size();
         return fclose(f) == 0 && wrote && ReplaceFileWith(temp, path);
     });
-    if (!savesFolder.empty()) {
+    if (!savesFolder.empty() && !makeSideArt) { // (side art: a new board's run, or its moments would be at other frames)
         for (const Kept &k : keptNow()) {
             if (FILE *f = fopen(keptPath(k).c_str(), "rb")) {
                 std::vector<uint8_t> data(k.size);
