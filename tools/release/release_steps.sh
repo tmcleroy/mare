@@ -255,7 +255,11 @@ step_translations() {
     fi
     [ -z "$(comm -23 <(echo "$here") <(there))" ] || { echo "error: the translations there are still not these"; return 1; }
     [ "$1" != linux ] || echo "mkdir -p '$dir/work'; cmp -s '$LINUX_COUNTS' '$dir/work/stv-counts-linux-x86_64.profdata' || cp '$LINUX_COUNTS' '$dir/work/stv-counts-linux-x86_64.profdata'" | on linux || return 1
-    echo "the same translations there"
+    # (and the same number for online play, or the systems could not play each other)
+    # shellcheck disable=SC2086
+    python3 -I tools/online_build.py $GAMES $NAOMI_GAMES --root "$TRANSLATIONS" > "$STATE/online.$1.here" && echo "cd '$dir' && python3 -I tools/online_build.py $GAMES $NAOMI_GAMES" | on "$1" | tr -d '\r' > "$STATE/online.$1.there" || return 1
+    cmp "$STATE/online.$1.here" "$STATE/online.$1.there" || { echo "error: its programs would have other online numbers than this Mac's"; return 1; }
+    echo "the same translations there, and the same numbers for online play"
 }
 step_naomi() {
     # (NAOMI_GAMES empty in a test with some games: none)

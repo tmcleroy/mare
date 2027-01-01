@@ -10,6 +10,7 @@
 #   KEEP=FILE: the host's hashes kept there
 #   WATCH=1: a third copy comes to watch 15 seconds after the other two began, and another at 30: each one's game must be the match's
 #   FEATURES=ID,ID: options on on both sides   FEATURES_A=ID,ID: on the host only   FEATURES_B=ID,ID: on the joining side only
+#   JOIN_BUILD=FOLDER: the joining side's program, from another build: one of the same sources must be let in, whatever its version.txt says
 #   CARD=1: each in a hidden window with the graphics card, not the software renderer (Internal resolution's larger picture is made there)
 # (a board with a clock, System 12's: the two sides' clocks are years apart, and the host's must be the match's)
 set -eu
@@ -39,7 +40,8 @@ side() {
     [ -z "${HOST_CARD:-}" ] || [ "$name" != host ] || cp "$HOST_CARD" "$work/$name/card.bin" # (a G-Net's card, written to on one side only)
     shots=; [ -z "${SHOTS:-}" ] || for f in 400 900 1500 2300; do shots="$shots --shot $((coins + f)):$SHOTS/$game-$name-$f.png"; done
     [ -z "${LISTS:-}" ] || export MARE_SHARP_LOG="$LISTS-$name" # (a line for each larger picture made: that there were any)
-    "$build/$game" --roms "$roms" $renderer --mute --real-time --net-service off --net-lan off --net-forward off --net-fake "$fake" --frames "$frames" --saves "$work/$name" \
+    from=$build; [ "$name" = host ] || from=${JOIN_BUILD:-$build}
+    "$from/$game" --roms "$roms" $renderer --mute --real-time --net-service off --net-lan off --net-forward off --net-fake "$fake" --frames "$frames" --saves "$work/$name" \
         --settings "$work/$name/settings.ini" --net-hashes "$work/$name.txt" $shots "$@" > "$work/$name.log" 2>&1 || { cat "$work/$name.log"; return 1; }
 }
 both=${FEATURES:-}${FEATURES_A:+${FEATURES:+,}$FEATURES_A} second=${FEATURES:-}${FEATURES_B:+${FEATURES:+,}$FEATURES_B}

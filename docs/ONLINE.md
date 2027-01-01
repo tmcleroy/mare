@@ -7,7 +7,7 @@ and The Typing of the Dead, as typed keys are not sent (`maple_keyboards`).
 
 ## Starting a match
 
-Each player needs the game and its ROM set, and the same version of MARE. The launcher's **Online** page has the open
+Each player needs the game and its ROM set, and the same program for it ([below](#which-copies-can-play-each-other)). The launcher's **Online** page has the open
 matches, those hosted on the same home network (which need no service), a box for a code, Host a match, and the waiting room with its invitations; a game's own page has an **Online** card.
 A host with a name is in the lobby under it; without one, only those given the code can join. In the game, the menu's
 Online page has **Host a match**: the game goes on until someone joins.
@@ -19,6 +19,24 @@ Online page has **Host a match**: the game goes on until someone joins.
 
 Other options: `--net-spectators` (the host: others may watch), `--net-name NAME`, `--net-list` (in the lobby), `--net-delay N` (the host's input delay, 0 to 8), `--net-service
 URL|off`, `--net-relay on|only|off`, `--net-forward on|off`, `--net-lan on|off`, `--net-port N`.
+
+## Which copies can play each other
+
+Both sides run the same game from the same controls, so both programs must be made of the same things. Each says a number for that, its online build, and
+one with another number is turned away. The release it came from doesn't matter.
+
+- `tools/online_build.py` makes the number: a hash of every source of this repository that goes into the game's program, its translated code, and the
+  build files' compile options. It is worked out from the files alone, so macOS, Linux and Windows have the same one for the same release.
+- **Why that is safe**: the same number means the same sources and the same translation, which is all that the same version used to promise. It leans to
+  the safe side: another number for a change that plays the same, never the same number for one that doesn't.
+- **What shows that nothing is left out**: `tools/online_build.py ID --check BUILD` compares it with ninja's own record of what the compiler read.
+  `tools/make_app.sh` and `naomi/tools/build_programs.sh` stop on a file that isn't counted, and a release stops if another system has other numbers.
+- **What it doesn't see**: the compiler itself, and the libraries a machine has installed. The same version never promised those either, as each system has
+  its own. If a new compiler is found to play differently, raise `kProtocol` in both `netplay.h`.
+- The launcher and the service compare the version too. It is now the same words for every release (`frontend/online_version.h`), so they let all of
+  them meet; a game with another number is turned away when it joins. Change the words when older releases should no longer be shown together.
+  0.1.0-alpha.1 says its own version and plays only with itself.
+- A change to code that every game shares (the front end, online play) gives them all another number. Only a game that a release leaves alone stays together.
 
 ## How two games reach each other
 

@@ -31,6 +31,7 @@
 #include "auto_ahead.h"
 #include "auto_early.h"
 #include "app_version.h"
+#include "../runtime/online_build.h"
 #include "log_later.h"
 #include "command_line.h"
 #include "early_frame.h"
@@ -4690,13 +4691,18 @@ int main(int argc, char **argv) {
     netGame.id = gameId;
     netGame.title = title;
     {
-        // (what both sides must have the same of: the game's config, which names the set's files by their checksums, and the
-        // board's state's layout and timing)
+        // (what both sides must have the same of: the sources and the translation this program is made of, whatever release it is from; the
+        // game's config, which names the set's files by their checksums; and the board's state's layout and timing)
+        const uint32_t made = mare::OnlineBuild();
         const char *cfg = BuiltInGameConfigText();
         uLong h = crc32(0, reinterpret_cast<const Bytef *>(cfg), static_cast<uInt>(strlen(cfg)));
         h = crc32(h, reinterpret_cast<const Bytef *>(stateHeader.data()), static_cast<uInt>(stateHeader.size()));
         const auto timing = static_cast<Bytef>(Board::kTiming);
         h = crc32(h, &timing, 1);
+        for (int at = 0; at < 4; at++) { // (the same order of bytes on every machine)
+            const auto byte = static_cast<Bytef>(made >> (8 * at));
+            h = crc32(h, &byte, 1);
+        }
         netGame.build = static_cast<uint32_t>(h);
     }
     netGame.frameSeconds = std::chrono::duration<double>(Hw::kFrameTime).count();

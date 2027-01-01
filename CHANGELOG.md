@@ -10,6 +10,8 @@ What a player notices, newest first.
 - **Install only the games you play**: the new starter package is the launcher alone. **Install program** on a game gets MARE's program for it, a few MB
   (ROM not included), and **Remove program…** takes it away again, keeping saves and settings. Updates leave out the games you haven't installed.
   The full package is still there.
+- **Online play between releases**: two players need the same program for the game, not the same version of MARE. A release that leaves a game alone
+  leaves its players together. MARE 0.1.0-alpha.1 still plays only with itself.
 - **ROM folder**: Bloody Roar, Fighters' Impact and G-Darius are found in a merged MAME collection too.
 - **Capcom vs. SNK 2**, both versions: starts without the NAOMI BIOS files, in place of stopping at "This boot ROM is not a regular ROM".
 - **Virtua Fighter 4 Final Tuned**: no more walls and posts standing in the ring or floating behind it on the stages with a mirroring floor or water

@@ -37,5 +37,7 @@ for id in $good; do
 done
 # shellcheck disable=SC2086
 [ -z "${RELEASE:-}" ] || [ "$(uname)" != Darwin ] || ../tools/release/check_macos.sh build/games $good
+# shellcheck disable=SC2086
+[ "$(uname)" != Darwin ] || [ -n "$bad" ] || python3 ../tools/online_build.py $good --check build/games > build/online-build.txt
 echo "$(ls "$OUT"/*.native | wc -l | tr -d ' ') programs"
 [ -z "$bad" ] || { echo "error: no program for:$bad" >&2; exit 1; }

@@ -57,7 +57,8 @@ the builds, checking updates, resuming a stopped job and the separate draft uplo
 - The release's tag is `v` and the version. A version with a `-` (`0.1.0-alpha.2`) is offered only to versions that have one
   too, and is made a pre-release on GitHub. In order: `alpha.1`, `alpha.2`, `beta.1`, `dev`, then `0.1.0`: a `0.1.0-dev` build is
   told of no alpha.
-- Both copies of an online match need the same version, and a NAOMI match kept as a replay plays only in the version that kept it.
+- Both copies of an online match need the same program for that game, from whichever release ([ONLINE.md](ONLINE.md#which-copies-can-play-each-other)). A NAOMI
+  match kept as a replay plays only in the version that kept it.
 - A list of files the launcher can't read shows as nothing at the top and as a failed look in Settings. The scripts write it; never
   by hand.
 
