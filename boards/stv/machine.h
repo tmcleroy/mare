@@ -118,6 +118,7 @@ public:
     // did), and which of the chip's voices play it now (the driver's own, as the game's sound driver has them)
     naomicomp::MusicAsk music;
     uint32 musicVoices = 0;
+    uint32 musicControl = 0; // (the sound control the game's music is on: game.cfg's music_control)
     uint64 musicFrame = 0; // (the cabinet's frame running, for the ask's start; set by the cabinet each frame)
     // Leaves the music's voices out of what is heard (they play on, unheard); the effects, and the DSP's echo of
     // everything, stay the board's
@@ -158,7 +159,7 @@ public:
     std::array<HeardFrame, 32> m_heardKept;
     bool silenceMusic = false;
     void KeyedOn(unsigned voice) {
-        sound_driver::KeyedOn(m_soundRam.data(), voice, musicVoices);
+        sound_driver::KeyedOn(m_soundRam.data(), musicControl, voice, musicVoices);
         if (silenceMusic) {
             m_sound->silenced = musicVoices;
         }

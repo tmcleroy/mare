@@ -60,6 +60,7 @@
 {"shikigam", {true, "fpga", false}, {true, "board", false}, {false, "board fpga", true}},
 {"sianniv", {true, "fpga", false}, {false, "console", false}, {false, "board fpga", true}},
 {"sncwgltd", {true, "fpga", false}, {false, "console", false}, {true, "fpga", false}},
+{"sokyugrt", {false, "", true}, {false, "fpga", false}, {false, "", true}},
 {"soulclbr", {true, "fpga", false}, {true, "board", false}, {false, "documents", false}},
 {"souledge", {true, "fpga", false}, {true, "board", false}, {false, "documents", false}},
 {"starglad", {true, "fpga", false}, {false, "console", false}, {false, "fpga chip documents", true}},

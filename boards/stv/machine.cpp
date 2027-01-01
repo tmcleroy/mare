@@ -486,7 +486,6 @@ void Machine::BusWrite8(uint32 a, uint8 v) {
     case 0x5A:
         m_soundRam[a & 0x7FFFF] = v;
         m_soundCode.Note(a & 0x7FFFF);
-        sound_driver::HostWrote(m_soundRam.data(), 0x80000, a & 0x7FFFF, musicFrame, music);
         return;
     case 0x5B: m_sound->Write(a & 0xFFF, v, false); return;
     case 0x5C:
@@ -545,7 +544,6 @@ void Machine::BusWrite16(uint32 a, uint16 v) {
     case 0x5A:
         Put16(&m_soundRam[a & 0x7FFFE], v);
         m_soundCode.Note(a & 0x7FFFE);
-        sound_driver::HostWrote(m_soundRam.data(), 0x80000, a & 0x7FFFE, musicFrame, music);
         return;
     case 0x5B: m_sound->Write(a & 0xFFE, v, true); return;
     case 0x5C:
@@ -1093,6 +1091,7 @@ uint16 Machine::Read16(uint32 address) {
 }
 void Machine::Write8(uint32 address, uint8 value) {
     if (address < 0x80000) {
+        sound_driver::Taken(m_soundRam.data(), 0x80000, musicControl, address, value, musicFrame, music);
         m_soundRam[address] = value;
         m_soundCode.Note(address);
     } else if (address >= 0x100000 && address < 0x200000) {
@@ -1104,6 +1103,7 @@ void Machine::Write8(uint32 address, uint8 value) {
 }
 void Machine::Write16(uint32 address, uint16 value) {
     if (address < 0x80000) {
+        sound_driver::Taken(m_soundRam.data(), 0x80000, musicControl, address, static_cast<uint8>(value >> 8), musicFrame, music);
         Put16(&m_soundRam[address], value);
         m_soundCode.Note(address);
     } else if (address >= 0x100000 && address < 0x200000) {

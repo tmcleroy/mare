@@ -51,6 +51,14 @@ bool Cabinet::Load(const std::string &where, const GameConfig &config, std::stri
     if (const auto at = config.find("six_buttons"); at != config.end()) {
         m_sixButtons = at->second == "1";
     }
+    uint32_t musicControl = 0; // (sound_driver.h)
+    if (const auto at = config.find("music_control"); at != config.end()) {
+        if (at->second.size() != 1 || at->second[0] < '0' || at->second[0] > '7') {
+            error = "game.cfg: music_control is a sound control, 0 to 7";
+            return false;
+        }
+        musicControl = static_cast<uint32_t>(at->second[0] - '0');
+    }
     m_clockStart = 852076800; // (1 January 1997)
     if (playersClock) {
         // (MARE_CLOCK: another, seconds since 1970, for the tests)
@@ -68,6 +76,7 @@ bool Cabinet::Load(const std::string &where, const GameConfig &config, std::stri
     m = std::make_unique<machine::Machine>();
     m->LoadRom(roms.bios.data(), roms.bios.size());
     m->SetCartridge(roms.cart);
+    m->musicControl = musicControl;
     if (roms.cipher) {
         m->SetCipher(*roms.cipher);
     }
