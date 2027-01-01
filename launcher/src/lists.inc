@@ -1,18 +1,41 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 Tommy McLeroy. Part of MARE.
 //
-// Collections and saved views (kept_lists.h) in the window: a part of FrontView (front.cpp includes this inside it).
+// Groups in the window: the two built in (Favorites, Recently played), and the player's own, whose games they choose (a collection in
+// kept_lists.h) or a search and filters do (a view there): a part of FrontView (front.cpp includes this inside it).
 //
 //   the page      all of them, as cards; a new collection
 //   one open      Place::List, drawn by games(): a view's search, filters and order are the ones the page has while it is open
 //   game menu     a game into its collections: from a card (its dots, right click, Y), the details and the game's page
-//   list menu     a list's name, places (the left menu, Home), and Delete
+//   list menu     a group's name, the left menu, and Delete
 //
 // Big Picture's part is in lists_big.inc.
 
 using List = mare::lists::List;
 mare::lists::Store kept;
 std::string list_id; // (the one open)
+
+// ---- the groups that are always there
+struct Built {
+    Place place;
+    const char *key, *id, *name; // (launcher.ini's pin_<key>; in place of a list's id, which never has a *)
+};
+static constexpr Built kBuilt[] = {{Place::Recent, "recent", "*recent", "Recently played"}, {Place::Favorites, "favorites", "*favorites", "Favorites"}};
+bool built_pinned(const Built &one) const { return pref((std::string("pin_") + one.key).c_str()) == "1"; }
+std::vector<size_t> built_games(Place where) const {
+    if (where == Place::Recent) {
+        return recent_games();
+    }
+    std::vector<size_t> games;
+    for (size_t which = 0; which < a->slots_.size(); which++) {
+        if (own_card(which) && a->favorite(which)) {
+            games.push_back(which);
+        }
+    }
+    by_name(games);
+    return games;
+}
+bool group_open() const { return place == Place::List || place == Place::Favorites || place == Place::Recent; }
 
 const List *open_list() const { return const_cast<FrontView *>(this)->kept.find(list_id); }
 
@@ -201,9 +224,9 @@ void put_games(const std::string &id, const std::vector<std::string> &games, boo
         save_kept(*one);
     }
 }
-std::string free_name() { // ("Collection 2": a name to begin with, so that none has to be typed)
+std::string free_name() { // ("Group 2": a name to begin with, so that none has to be typed)
     for (int n = 1;; n++) {
-        const std::string name = TrFormat("Collection {}", {std::to_string(n)});
+        const std::string name = TrFormat("Group {}", {std::to_string(n)});
         if (std::none_of(kept.all.begin(), kept.all.end(), [&](const List &one) { return one.name == name; })) {
             return name;
         }
@@ -227,11 +250,11 @@ std::string view_name(const Shown &by) const {
             add(TrFormat("Not {}", {Tr(value)}));
         }
     }
-    return name.empty() ? std::string(Tr("My view")) : name;
+    return name.empty() ? std::string(Tr("My group")) : name;
 }
 std::string from_of(Place where) const {
     const List *one = where == Place::List ? open_list() : nullptr;
-    return one && one->view ? one->from : where == Place::Mine ? "my_games" : where == Place::Favorites ? "favorites" : where == Place::Catalog && !search[0] ? "missing" : "all";
+    return one && one->view ? one->from : where == Place::Favorites ? "favorites" : where == Place::Mine && !search[0] && !shown.at(where).in.count("have") && !shown.at(where).out.count("have") ? "my_games" : "all";
 }
 
 // A name asked for: whose, and what for
@@ -240,7 +263,7 @@ char name_box[mare::lists::kLongest + 1] = {};
 std::string naming_id;                 // (Rename's)
 std::vector<std::string> naming_games; // (to go into the new collection)
 Shown naming_shown;                    // (the new view's)
-Place naming_from = Place::Catalog;
+Place naming_from = Place::Mine;
 void ask_name(Naming what, const std::string &now) {
     naming = what;
     SDL_utf8strlcpy(name_box, now.c_str(), sizeof name_box);
@@ -427,17 +450,24 @@ void game_menu() {
             rows_now.push_back({MenuRow::Press, Tr("Remove program…"), false, true, false, [this, which = version(base)] { ask_remove_program(which); }});
         }
     }
-    rows_now.push_back({MenuRow::Heading, menu_games.size() == 1 ? std::string(Tr("Collections")) : TrFormat("Add {} games to", {std::to_string(menu_games.size())}), false, false, false, {}});
+    rows_now.push_back({MenuRow::Heading, menu_games.size() == 1 ? std::string(Tr("Groups")) : TrFormat("Add {} games to", {std::to_string(menu_games.size())}), false, false, false, {}});
     for (const List &one : kept.all) {
         if (!one.view) {
             const bool on = has_all(one, ids);
             rows_now.push_back({MenuRow::Tick, one.name, on, true, true, [this, id = one.id, ids, on] { put_games(id, ids, !on); }});
         }
     }
-    rows_now.push_back({MenuRow::Press, Tr("New collection…"), false, true, false, [this, ids] { ask_new_collection(ids); }});
+    rows_now.push_back({MenuRow::Press, Tr("New group…"), false, true, false, [this, ids] { ask_new_collection(ids); }});
     menu_rows("##game-menu", menu_at, rows_now);
 }
 void list_menu() {
+    for (const Built &one : kBuilt) {
+        if (menu_list == one.id) {
+            const bool on = built_pinned(one);
+            menu_rows("##list-menu", menu_at, {{MenuRow::Tick, Tr("Show in the left menu"), on, true, true, [this, on, key = std::string("pin_") + one.key] { keep(key.c_str(), on ? "0" : "1"); }}});
+            return;
+        }
+    }
     const List *one = kept.find(menu_list);
     if (!one) {
         return;
@@ -453,7 +483,6 @@ void list_menu() {
     };
     menu_rows("##list-menu", menu_at,
               {pin(Tr("Show in the left menu"), &List::rail),
-               pin(Tr("Show on Home"), &List::home),
                {MenuRow::Press, Tr("Rename…"), false, true, false, [this, id] { ask_rename(id); }},
                {MenuRow::Press, Tr("Delete…"), false, true, false, [this, id] {
                     delete_id = id;
@@ -512,7 +541,7 @@ void name_window() {
     d = ImGui::GetWindowDrawList();
     const ImVec2 p = ImGui::GetCursorScreenPos();
     const float wide = ImGui::GetContentRegionAvail().x;
-    const char *title = naming == Naming::Rename ? Tr("Rename") : naming == Naming::View ? Tr("Save as a view") : Tr("New collection");
+    const char *title = naming == Naming::Rename ? Tr("Rename") : naming == Naming::View ? Tr("Save as a group") : Tr("New group");
     text(d, Face::Bold, 20, p, c.ink, title);
     const ImVec2 f = p + ImVec2(0, px(46));
     d->AddRectFilled(f, f + ImVec2(wide, px(44)), c.tile, px(13));
@@ -613,154 +642,69 @@ void pile(const std::vector<size_t> &games, ImVec2 at, ImVec2 box) {
         d->AddRect(from, from + size_now, ui::fade(c.ground, .7f), high * .09f, px(1.5f));
     }
 }
-// The games in the two pictures below, looked for again every few seconds: three from all over, and three of one genre (named), those
-// with a cover first
-std::vector<size_t> about_all, about_one;
-std::string about_genre;
-double about_at = -10;
-void about_games() {
-    if (ImGui::GetTime() < about_at + 5) {
-        return;
-    }
-    about_at = ImGui::GetTime();
-    const std::filesystem::path covers = launcher::covers_folder(a->folder_);
-    std::vector<size_t> all;
-    std::set<size_t> pictured;
-    for (const bool mine : {true, false}) { // (the player's own; with none, any)
-        for (size_t which = 0; which < a->slots_.size(); which++) {
-            if (own_card(which) && installed(which) == mine) {
-                all.push_back(which);
-                const std::string &id = a->slots_[which]->id;
-                if (a->cover_pictures() && !launcher::find_cover(covers, id, a->cover_choice(id)).empty()) {
-                    pictured.insert(which);
-                }
-            }
-        }
-        if (all.size() >= 3) {
-            break;
-        }
-    }
-    std::stable_partition(all.begin(), all.end(), [&](size_t which) { return pictured.count(which); });
-    std::map<std::string, std::vector<size_t>> genres;
-    for (const size_t which : all) {
-        genres[e(which).genre].push_back(which);
-    }
-    const auto most = std::max_element(genres.begin(), genres.end(), [](const auto &x, const auto &y) { return x.second.size() < y.second.size(); });
-    about_one = most == genres.end() ? std::vector<size_t>() : most->second;
-    about_genre = most == genres.end() ? "" : most->first;
-    about_all = all;
-    if (const size_t from = pictured.size() >= 3 ? pictured.size() : all.size(); from > 3) {
-        about_all = {all[from / 5], all[from / 2], all[from * 4 / 5]};
-    }
-}
-// One of the two things this page keeps, while there is none of either: a picture, what it is, how to make one. Its height;
-// `draw` false: only that
-float about_lists(bool view, ImVec2 at, float wide, float high, float art_high, bool draw) {
-    const float edge = px(24), inner = wide - 2 * edge;
-    const char *what = view ? Tr("A search or filters, kept under a name. New games that match are added by themselves.") : Tr("Games you choose, kept together under a name.");
-    const char *how = view ? Tr("Filter or search your games, then press Save as a view.") : Tr("Add a game from its menu.");
-    const float what_y = edge + art_high + px(24) + px(34), how_y = what_y + measure(Face::Regular, 16, what, inner).y + px(12), end = how_y + measure(Face::Regular, 15, how, inner).y;
-    if (!draw) {
-        return end + (view ? 0 : px(20 + 42)) + edge;
-    }
-    d->AddRectFilled(at, at + ImVec2(wide, high), c.tile, px(20));
-    about_games();
-    const ImVec2 from = at + ImVec2(edge, edge);
-    pile(view ? about_one : about_all, from, ImVec2(std::min(inner, art_high * 1.7f), art_high));
-    if (view && !about_genre.empty()) { // (the filter they answer to)
-        const std::string words = fitted(Face::Bold, 14, Tr(about_genre), px(150));
-        const ImVec2 pill(measure(Face::Bold, 14, words).x + px(52), px(34)), corner(from.x + px(12), from.y + art_high - pill.y - px(12));
-        d->AddRectFilled(corner, corner + pill, mare::accent(), pill.y / 2);
-        icon(d, mare::kFilter, corner + ImVec2(px(21), pill.y / 2), px(18), mare::accent_ink(), 2.4f);
-        text(d, Face::Bold, 14, corner + ImVec2(px(36), px(9)), mare::accent_ink(), words);
-    }
-    text(d, Face::Bold, 22, at + ImVec2(edge, edge + art_high + px(22)), c.ink, view ? Tr("Saved views") : Tr("Collections"));
-    text(d, Face::Regular, 16, at + ImVec2(edge, what_y), c.ink, what, inner);
-    text(d, Face::Regular, 15, at + ImVec2(edge, how_y), c.soft, how, inner);
-    return end;
-}
-static const char *view_or_not(const List &one) { return one.view ? Tr("This view") : Tr("This collection"); }
 ImGuiID card_ring = 0; // (the button of a card the ring was last on)
+// Every group as a card: the two built in, then the player's own in their order
 void collections(ImVec2 at, ImVec2 box) {
     // (beside the title, over the cards: Down from it goes to them)
-    const float after = text(d, Face::Bold, 27, at + ImVec2(px(20), px(19)), c.ink, Tr("Collections"));
-    const bool none = kept.all.empty();
-    if (!none && button("##new", Tr("New collection"), at + ImVec2(px(20) + after + px(20), px(15)), false, 42, &mare::kPlus).pressed) {
+    const float after = text(d, Face::Bold, 27, at + ImVec2(px(20), px(19)), c.ink, Tr("Groups"));
+    if (button("##new", Tr("New group"), at + ImVec2(px(20) + after + px(20), px(15)), false, 42, &mare::kPlus).pressed) {
         ask_new_collection({});
     }
-    bool first_card = true; // (Right, from the left menu: to it, or to the one button there is)
+    bool first_card = true; // (Right, from the left menu: to it)
     d->AddLine(at + ImVec2(0, px(70)), at + ImVec2(box.x, px(70)), c.line);
     inside("##lists", at + ImVec2(0, px(71)), box - ImVec2(0, px(77)), ImVec2(px(20), px(18)));
     ImVec2 p = ImGui::GetCursorScreenPos();
     const float wide = ImGui::GetContentRegionAvail().x, gap = px(14);
-    if (none) {
-        const bool beside_it = wide >= px(560); // (one under the other in a narrow window)
-        const float half = beside_it ? std::floor((wide - gap) / 2) : wide;
-        const float art_high = beside_it ? std::clamp(box.y * .42f, px(150), px(360)) : px(150);
-        const float first = about_lists(false, p, half, 0, art_high, false), second = about_lists(true, p, half, 0, art_high, false), same = std::max(first, second);
-        const float end = about_lists(false, p, half, beside_it ? same : first, art_high, true);
-        if (button("##new", Tr("New collection"), p + ImVec2(px(24), end + px(20)), true, 42, &mare::kPlus).pressed) {
-            ask_new_collection({});
-        }
-        start_here();
-        about_lists(true, p + (beside_it ? ImVec2(half + gap, 0) : ImVec2(0, first + gap)), half, beside_it ? same : second, art_high, true);
-        room_to(p.y + (beside_it ? same : first + gap + second) + px(18));
-        outside();
-        return;
-    }
     const int columns = std::max(1, static_cast<int>((wide + gap) / (px(230) + gap)));
     const float card = std::floor((wide - gap * static_cast<float>(columns - 1)) / static_cast<float>(columns)), high = px(252);
-    for (const bool views : {false, true}) {
-        const long many = std::count_if(kept.all.begin(), kept.all.end(), [&](const List &one) { return one.view == views; });
-        text(d, Face::Bold, 18, p, c.ink, views ? Tr("Saved views") : Tr("Your collections"));
-        p.y += px(36);
-        if (!many) {
-            const std::string words = views ? Tr("Filter or search your games, then press Save as a view.") : Tr("Add a game from its menu.");
-            text(d, Face::Regular, 15, p, c.soft, words, wide);
-            p.y += measure(Face::Regular, 15, words, wide).y + px(28);
-            continue;
+    int n = 0;
+    std::function<void()> then; // (what was pressed, done after the cards: it may change them)
+    const auto one_card = [&](const std::string &id, const std::string &name, const std::vector<size_t> &games_now, bool by_itself, std::function<void()> open_it) {
+        const ImVec2 where = p + ImVec2((card + gap) * static_cast<float>(n % columns), (high + gap) * static_cast<float>(n / columns));
+        n++;
+        ImGui::PushID(id.c_str());
+        const Hit h = hit("##card", where, ImVec2(card, high), 16, false, true); // (the mouse's: the ring goes to its two buttons)
+        const bool over = ImGui::IsWindowHovered() && ImGui::IsMouseHoveringRect(where, where + ImVec2(card, high));
+        d->AddRectFilled(where, where + ImVec2(card, high), h.hovered ? c.btn : c.tile, px(16));
+        pile(games_now, where + ImVec2(px(16), px(16)), ImVec2(std::min(card - px(32), px(190)), px(118)));
+        text(d, Face::Medium, 15.5f, where + ImVec2(px(16), px(146)), c.ink, fitted(Face::Medium, 15.5f, name, card - px(32)));
+        text(d, Face::Regular, 13.5f, where + ImVec2(px(16), px(170)), c.dim, fitted(Face::Regular, 13.5f, how_many(games_now.size()) + (by_itself ? std::string(", ") + Tr("updates by itself") : ""), card - px(32)));
+        const ImVec2 row = where + ImVec2(px(16), px(198)), dots = row + ImVec2(card - px(32 + 40), 0);
+        const Hit v = button("##view", Tr("View"), row, false, 40, nullptr, card - px(32 + 40 + 8));
+        if (std::exchange(first_card, false)) {
+            start_here();
         }
-        int n = 0;
-        for (size_t i = 0; i < kept.all.size(); i++) {
-            const List &one = kept.all[i];
-            if (one.view != views) {
-                continue;
-            }
-            const ImVec2 where = p + ImVec2((card + gap) * static_cast<float>(n % columns), (high + gap) * static_cast<float>(n / columns));
-            n++;
-            ImGui::PushID(one.id.c_str());
-            const Hit h = hit("##card", where, ImVec2(card, high), 16, false, true); // (the mouse's: the ring goes to its two buttons)
-            const bool over = ImGui::IsWindowHovered() && ImGui::IsMouseHoveringRect(where, where + ImVec2(card, high));
-            const std::vector<size_t> &games_now = games_of(one.id);
-            d->AddRectFilled(where, where + ImVec2(card, high), h.hovered ? c.btn : c.tile, px(16));
-            pile(games_now, where + ImVec2(px(16), px(16)), ImVec2(std::min(card - px(32), px(190)), px(118)));
-            text(d, Face::Medium, 15.5f, where + ImVec2(px(16), px(146)), c.ink, fitted(Face::Medium, 15.5f, one.name, card - px(32)));
-            text(d, Face::Regular, 13.5f, where + ImVec2(px(16), px(170)), c.dim, how_many(games_now.size()));
-            const ImVec2 row = where + ImVec2(px(16), px(198)), dots = row + ImVec2(card - px(32 + 40), 0);
-            const Hit v = button("##view", Tr("View"), row, false, 40, nullptr, card - px(32 + 40 + 8));
-            if (std::exchange(first_card, false)) {
-                start_here();
-            }
-            const Hit m = icon_button("##more", mare::kDots, dots, view_or_not(one), false, 40);
-            const ImGuiID ring = v.nav || m.nav ? ImGui::GetFocusID() : 0;
-            if (ring && ring != card_ring) { // (all of the card in view, not only the button)
-                ImGui::ScrollToRect(ImGui::GetCurrentWindow(), ImRect(where - ImVec2(0, px(8)), where + ImVec2(card, high + px(8))), ImGuiScrollFlags_KeepVisibleEdgeY);
-                card_ring = ring;
-            }
-            const bool wanted_menu = menu_pressed(v) || menu_pressed(m);
-            const std::string id = one.id;
-            ImGui::PopID();
-            if (m.pressed || wanted_menu) {
-                ask_list_menu(id, dots + ImVec2(0, px(46)));
-            } else if (right_click(over)) {
-                ask_list_menu(id, ImGui::GetIO().MousePos);
-            } else if (v.pressed || h.pressed) {
-                show_list(id);
-                break;
-            }
+        const Hit m = icon_button("##more", mare::kDots, dots, Tr("This group"), false, 40);
+        const ImGuiID ring = v.nav || m.nav ? ImGui::GetFocusID() : 0;
+        if (ring && ring != card_ring) { // (all of the card in view, not only the button)
+            ImGui::ScrollToRect(ImGui::GetCurrentWindow(), ImRect(where - ImVec2(0, px(8)), where + ImVec2(card, high + px(8))), ImGuiScrollFlags_KeepVisibleEdgeY);
+            card_ring = ring;
         }
-        p.y += (high + gap) * std::ceil(static_cast<float>(many) / static_cast<float>(columns)) + px(18);
+        const bool wanted_menu = menu_pressed(v) || menu_pressed(m);
+        ImGui::PopID();
+        if (m.pressed || wanted_menu) {
+            ask_list_menu(id, dots + ImVec2(0, px(46)));
+        } else if (right_click(over)) {
+            ask_list_menu(id, ImGui::GetIO().MousePos);
+        } else if (v.pressed || h.pressed) {
+            then = std::move(open_it);
+        }
+    };
+    for (const Built &one : kBuilt) {
+        one_card(one.id, Tr(one.name), built_games(one.place), false, [this, to = one.place] { go(to); });
+    }
+    for (const List &one : kept.all) {
+        one_card(one.id, one.name, games_of(one.id), one.view, [this, id = one.id] { show_list(id); });
+    }
+    p.y += (high + gap) * std::ceil(static_cast<float>(n) / static_cast<float>(columns)) + px(4);
+    if (kept.all.empty()) {
+        const char *how = Tr("Add a game to a group from its menu. Or filter or search your games, then press Save as a group: new games that match are added by themselves.");
+        text(d, Face::Regular, 15, p, c.soft, how, std::min(wide, px(640)));
+        p.y += measure(Face::Regular, 15, how, std::min(wide, px(640))).y + px(18);
     }
     room_to(p.y);
     outside();
+    if (then) {
+        then();
+    }
 }

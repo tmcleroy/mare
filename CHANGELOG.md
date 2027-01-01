@@ -7,6 +7,13 @@ What a player notices, newest first.
 - **Soukyugurentai** (Terra Diver, 1996), Raizing's shooter for two on Sega's ST-V board: with practice tools (each of its six stages, out of harm, ships,
   bombs and full power), hit boxes, a custom soundtrack and online play, now in the 71 games for two players. Its set is `sokyugrt`.
 - **Side art in every game**: Settings > Pictures > Make side art now makes a title picture for all 76 games, up from 30.
+- **Games is the launcher's one page of games**: Home, My Games and Catalog are now one. What you played last is at the top, and "more available" shows
+  the games you haven't installed. Search looks through all of them.
+- **Groups**: Favorites, Recently played, and your collections and saved views in one place. Any of them can be pinned to the left menu. What you had is kept.
+- **Tags**: press a heading of By genre, By series and the others to see only those games, then Save as a group. In a game's details the players and the
+  extras (Online play, Training mode...) can be pressed too, as the genre and developer could.
+- **Clearer cards**: a game that isn't installed is faded and has an Install program button; one without its ROM set is dimmed.
+- **Side art in every game**: Settings > Pictures > Make side art now makes a title picture for all 75 games, up from 30.
 - **Side art** no longer depends on what you have saved: a game already played could get a picture of another scene.
 - **The Typing of the Dead: choose your words** on its page in MARE: Japanese, English from your US Dreamcast disc, or lists of your own. It says whether
   the disc was found, how many of your words the game can use, and which lines it skips.
