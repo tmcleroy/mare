@@ -9,6 +9,8 @@
 // 0x400; Groove on Fight's 1.33 is older and not checked):
 //   - Eight host commands of 16 bytes at 0x700: the command at +0, its parameters after it. 01 starts a sequence:
 //     +2 the sound control (0-7) it plays on, +3 its bank, +4 the song in the bank. 02 stops the control at +2.
+//     The driver clears the command when it takes it. Only then is all of it sure to be there: Soukyugurentai writes some
+//     command first and some parameters first.
 //   - The sound area map in use at 0x500 (the driver's own copy; command 08 picks it from those at 0xA000), 8 bytes an area until
 //     a first byte of FF: the area's type (1: a sequence bank) and number in the first byte, its address in the next three, its size
 //     in the last three.
@@ -60,13 +62,13 @@ inline uint32_t SongHash(const uint8_t *ram, uint32_t ramSize, uint8_t bankNumbe
     return 0;
 }
 
-// After the main CPU writes sound RAM at `address`: a command that starts or stops the music (on sound control `control`) is
-// what was asked
-inline void HostWrote(const uint8_t *ram, uint32_t ramSize, uint32_t control, uint32_t address, uint64_t frame, naomicomp::MusicAsk &ask) {
-    if (address < kCommands || address >= kCommands + 0x80 || (address & 15) > 1) {
+// Before the 68000 writes `first` to sound RAM at `address`: if that clears a host command, the driver has taken it, and one that starts
+// or stops the music (on sound control `control`) is what was asked
+inline void Taken(const uint8_t *ram, uint32_t ramSize, uint32_t control, uint32_t address, uint8_t first, uint64_t frame, naomicomp::MusicAsk &ask) {
+    if (address < kCommands || address >= kCommands + 0x80 || (address & 15) || first) {
         return;
     }
-    const uint8_t *command = &ram[address & ~15u];
+    const uint8_t *command = &ram[address];
     if (command[0] == 0x01 && command[2] == control) {
         ask.song = command[3] << 8 | command[4];
         ask.data = SongHash(ram, ramSize, command[3], command[4]);

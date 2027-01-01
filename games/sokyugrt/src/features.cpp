@@ -152,7 +152,7 @@ namespace {
     // The custom soundtrack's songs. The music is on the sound driver's control 7 (game.cfg's music_control), out of its bank 2, which
     // the game loads for each scene: a stage's tune is the bank's song 0, its boss's song 1. So a tune is told by its data
     // (boards/stv/sound_driver.h SongHash). All 22 are in the cart ROMs; each name is where the tune was heard in whole plays
-    // (MARE_MUSIC_LOG=1). Two of its effects are asked for on control 7 too, before a boss: bank 0's song 2, which ends the tune, and the alarm
+    // (MARE_MUSIC_LOG=1)
     constexpr struct {
         uint32_t data;
         uint16_t number;
@@ -193,7 +193,7 @@ namespace {
         Game game;
         game.songs = {
             {1, "opening", "The opening"},
-            {2, "ship_select", "Choosing the ship, and the take-off"},
+            {2, "ship_select", "Choosing the ship"},
             {3, "stage_1", "Stage 1"},
             {4, "stage_1_boss", "Stage 1's boss"},
             {5, "stage_2", "Stage 2"},
@@ -211,9 +211,9 @@ namespace {
             {17, "ending", "The ending"},
             {18, "song_18", "In the ROM, not heard yet"},
             {19, "song_19", "In the ROM, not heard yet"},
-            {20, "song_20", "In the ROM, not heard yet"},
-            {21, "song_21", "In the ROM, not heard yet"},
-            {22, "song_22", "In the ROM, not heard yet"},
+            {20, "take_off", "The take-off"},
+            {21, "game_over", "Game over"},
+            {22, "high_scores", "The high scores"},
         };
         game.musicSong = MusicSong;
         practice::Description d;

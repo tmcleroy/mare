@@ -132,6 +132,6 @@ Where it keeps things is in `games/sokyugrt/src/features.cpp`. What was learnt o
 - Its cartridge shows the 8-bit EPROM three times: on the odd bytes, and twice more byte after byte (`cart/plain` in `game.cfg`).
 - The bullets' boxes are as large as they look: in two plays a ship was taken 66 and 67 frames (its explosion) after the first touch.
 - The date before a stage is the board's clock with months added and nothing carried over: with the clock in December it says month 15.
-- Now and then a boss comes without its alarm and its music: stage 4's in two plays of three (one of them interpreted), stage 1's in one play with Slowdown
-  off and in none of eight others. Bombs are not why. Whether the board does it is not known.
+- It writes some sound commands command first and some parameters first (those that waited in its own queue, copied from the last byte to the
+  first). Read as they are written, a boss's song was missed and a fade looked like a song; so they are read when the driver takes them.
 - With Slowdown off the game begins to make a stage ready in the frame it is set, so Start at stage has it begun again.

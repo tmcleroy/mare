@@ -5,7 +5,6 @@
 parts = ["stv-time", "stv-start", "stv-sound"]
 gaps = [
   "No capture of a real board has been held against it",
-  "Now and then a boss comes without its alarm and its music (stage 4's most), interpreted too: whether the board does that is not known",
 ]
 
 [[compared]]
