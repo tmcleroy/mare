@@ -14,6 +14,7 @@ What a player notices, newest first.
   The full package is still there.
 - **Online play between releases**: two players need the same program for the game, not the same version of MARE. A release that leaves a game alone
   leaves its players together. MARE 0.1.0-alpha.1 still plays only with itself.
+- **Windows: Save a problem report shows the file it saved.** Explorer opened Documents instead, and the file, in Downloads, looked lost.
 - **ROM folder**: Bloody Roar, Fighters' Impact and G-Darius are found in a merged MAME collection too.
 - **Guilty Gear XX** and **Accent Core**: the fighters are no longer invisible or striped without the NAOMI BIOS files.
 - **Capcom vs. SNK 2**, both versions: starts without the NAOMI BIOS files, in place of stopping at "This boot ROM is not a regular ROM".
