@@ -8,6 +8,9 @@ What a player notices, newest first.
 - **Capcom vs. SNK 2**, both versions: starts without the NAOMI BIOS files, in place of stopping at "This boot ROM is not a regular ROM".
 - **Virtua Fighter 4 Final Tuned**: no more walls and posts standing in the ring or floating behind it on the stages with a mirroring floor or water
   (Shun Di's, Aoi's and the harbor).
+- **CRT launcher**: with CRT output on, MARE opens on the CRT as a simple 240p list of your games, with the chosen one's picture and version. A stick and
+  buttons are all it needs. Its menu (B) turns it for a monitor on its side, sets the picture's size and place, and opens the full launcher. A switch in
+  Settings > General turns it off.
 - **Virtua Fighter 4 Final Tuned**: a fence or a pole between the camera and the fighters turns see-through, as the game means it to.
 - **Initial D Arcade Stage**: headlights light the road in front of the car, not the car's own front.
 - **Join Discord can be hidden**: a switch in Settings > General.
