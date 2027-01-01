@@ -4,6 +4,7 @@ What a player notices, newest first.
 
 ## Unreleased
 
+- **ROM folder**: Bloody Roar, Fighters' Impact and G-Darius are found in a merged MAME collection too.
 - **Virtua Fighter 4 Final Tuned**: no more walls and posts standing in the ring or floating behind it on the stages with a mirroring floor or water
   (Shun Di's, Aoi's and the harbor).
 - **Virtua Fighter 4 Final Tuned**: a fence or a pole between the camera and the fighters turns see-through, as the game means it to.

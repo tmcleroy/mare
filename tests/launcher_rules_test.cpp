@@ -3,13 +3,16 @@
 // Checks launcher::describe_collection() rules without opening a window:
 //  - Games with players.max == 1 (crzytaxi, initdexp, psyvar2, strider2) and keyboard games (totd) offer no online play.
 //  - Exactly 70 base games offer online play, matching the game catalog.
+//  - A game that is a clone in MAME is looked for in its parent's zip too (a merged collection).
 //  - Senko no Ronde (senko) offers a Custom soundtrack folder passed via --soundtrack.
 #include "launcher.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <cstring>
 #include <set>
 #include <string>
+#include <utility>
 
 int main() {
     const launcher::Collection &c = launcher::describe_collection();
@@ -45,6 +48,17 @@ int main() {
             if (!has_online) {
                 std::fprintf(stderr, "launcher_rules_test: %s should offer online play\n", g.id);
                 faults++;
+            }
+        }
+        // (a merged collection has these in their MAME parent's zip)
+        for (const auto &[id, parent] : {std::pair{"bldyroar", "beastrzr.zip"}, {"ftimpact", "ftimpcta.zip"}, {"gdarius", "gdarius2.zip"},
+                                         {"sncwgltd", "aerofgts.zip"}, {"cvs2mf", "cvs2.zip"}}) {
+            if (std::strcmp(g.id, id) == 0) {
+                const auto places = g.description.candidates("");
+                if (std::find(places.begin(), places.end(), parent) == places.end()) {
+                    std::fprintf(stderr, "launcher_rules_test: %s is not looked for in %s\n", id, parent);
+                    faults++;
+                }
             }
         }
         if (std::strcmp(g.id, "senko") == 0) {
