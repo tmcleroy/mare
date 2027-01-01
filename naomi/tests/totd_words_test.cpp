@@ -5,6 +5,7 @@
 
 #include <cstdio>
 #include <fstream>
+#include <string>
 
 using namespace naomicomp::totd;
 
@@ -22,8 +23,9 @@ int main() {
     std::filesystem::create_directories(at / "set");
     const auto write = [&](const std::filesystem::path &file, const char *text) { std::ofstream(file, std::ios::binary) << text; };
 
-    write(at / "list.txt", "\xEF\xBB\xBF# a comment\r\nbanana\r\n\n  Ape  \ncaf\xC3\xA9\n\xE2\x80\x9C""Don\xE2\x80\x99t\xE2\x80\x9D\n"
-                           "1234567890123456789012345678901234567890\n12345678901234567890123456789012345678901\na;b\n");
+    const std::string longest(40, 'z');
+    write(at / "list.txt", (std::string("\xEF\xBB\xBF# a comment\r\nbanana\r\n\n  Ape  \ncaf\xC3\xA9\n\xE2\x80\x9C""Don\xE2\x80\x99t\xE2\x80\x9D\n")
+                            + longest + "\n" + longest + "z\na;b\n").c_str());
     const WordList list = ReadWords(at / "list.txt");
     Check(list.words.size() == 4, "four lines are words");
     Check(list.skipped == std::vector<int>({5, 8, 9}), "an accent, 41 characters and a semicolon are left out, by line");
