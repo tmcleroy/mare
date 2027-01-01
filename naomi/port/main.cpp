@@ -1143,7 +1143,7 @@ int main(int argc, char **argv) {
     auto saveStateTo = [&](const std::string &path) {
         std::vector<uint8_t> data;
         Archive ar(data, true);
-        std::string header = "naomicomp state " + std::to_string(kStateVersion) + " " + gameId;
+        std::string header = kStateHead + std::to_string(kStateVersion) + " " + gameId;
         uint64_t length = header.size();
         ar.Pod(length);
         ar.Bytes(header.data(), header.size());
@@ -1197,19 +1197,12 @@ int main(int argc, char **argv) {
         }
         // (checked on a copy first, so a state from another build leaves the game as it was)
         Archive check(data, false);
-        uint64_t length = 0;
-        check.Pod(length);
-        std::string header(length < 256 ? length : 0, ' ');
-        check.Bytes(header.data(), header.size());
         // (the version: 1, then 2 with the training session, 3 with the soundtrack's song, 4 with the controls and the
         // C++ BIOS in the board's part; an older state's board read as it was written)
-        uint32_t stateVersion = 0;
-        for (uint32_t v = 1; v <= kStateVersion; v++) {
-            stateVersion = header == "naomicomp state " + std::to_string(v) + " " + gameId ? v : stateVersion;
-        }
+        const uint32_t stateVersion = ReadStateHead(check, gameId);
         const bool withSoundtrack = stateVersion >= 3;
         const bool withSession = stateVersion >= 2;
-        if (!check.Ok() || !stateVersion) {
+        if (!stateVersion) {
             return false;
         }
         check.version = stateVersion;

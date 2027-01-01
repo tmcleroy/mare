@@ -41,7 +41,7 @@ public:
         if (m_saving) {
             const uint8_t *bytes = static_cast<const uint8_t *>(p);
             m_data.insert(m_data.end(), bytes, bytes + size);
-        } else if (m_at + size <= m_data.size()) {
+        } else if (m_ok && size <= m_data.size() - m_at) { // (after a part that did not fit, nothing more is read)
             memcpy(p, &m_data[m_at], size);
             m_at += size;
         } else {
@@ -60,7 +60,7 @@ public:
         uint64_t count = values.size();
         Pod(count);
         if (!m_saving) {
-            if (!m_ok || count * sizeof(T) > m_data.size() - m_at) {
+            if (!m_ok || count > (m_data.size() - m_at) / sizeof(T)) { // (not count * size: a damaged count can wrap it round)
                 m_ok = false;
                 return;
             }

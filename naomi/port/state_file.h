@@ -14,6 +14,8 @@
 #include <vector>
 #include <zlib.h>
 
+#include "../runtime/state.h"
+
 namespace naomicomp {
 
 inline constexpr char kPackedStateMagic[8] = {'R', 'E', 'C', 'O', 'M', 'P', 'S', 'Z'};
@@ -48,6 +50,27 @@ inline bool UnpackState(std::vector<uint8_t> &data) {
     }
     data = std::move(raw);
     return true;
+}
+
+// What a state the game's program writes starts with, before the board: "naomicomp state N ID", its length first. (The
+// windowless program's own --save-state files start with the board.)
+inline constexpr char kStateHead[] = "naomicomp state ";
+inline bool HasStateHead(const std::vector<uint8_t> &data) {
+    constexpr size_t words = sizeof(kStateHead) - 1;
+    return data.size() >= sizeof(uint64_t) + words && std::memcmp(data.data() + sizeof(uint64_t), kStateHead, words) == 0;
+}
+// It read, `ar` left at the board: the state's version, or 0 when it is another game's, a later version's or none
+inline uint32_t ReadStateHead(Archive &ar, const std::string &game) {
+    uint64_t length = 0;
+    ar.Pod(length);
+    std::string head(length < 256 ? static_cast<size_t>(length) : 0, ' ');
+    ar.Bytes(head.data(), head.size());
+    for (uint32_t v = 1; ar.Ok() && v <= kStateVersion; v++) {
+        if (head == kStateHead + std::to_string(v) + " " + game) {
+            return v;
+        }
+    }
+    return 0;
 }
 
 // A state just written as it is, packed on a thread of its own and put in the file's place. Either file loads, so a load
