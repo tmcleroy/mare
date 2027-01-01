@@ -49,6 +49,8 @@ inline constexpr recomp::i18n::Entry kKorean[] = {
     {"Developer", "개발사"},
     {"Discord", "디스코드"},
     {"Join Discord", "Discord 참여"},
+    {"Join Discord button", "Discord 참여 버튼"},
+    {"Beside the logo.", "로고 옆에 있습니다."},
     {"Download", "다운로드"},
     {"Download failed.", "다운로드에 실패했습니다."},
     {"Downloaded {}", "{} 다운로드 완료"},

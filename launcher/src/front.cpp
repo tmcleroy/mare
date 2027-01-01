@@ -2228,6 +2228,7 @@ struct FrontView {
     }
 
     static constexpr const char *kDiscord = "https://discord.gg/cyVJBEgvbE";
+    bool discord_shown() const { return pref("discord") != "0"; }
     void head(ImVec2 at, ImVec2 box) {
         const Hit logo = hit("##logo", at + ImVec2(px(16), px(6)), ImVec2(px(128), px(46)), 10, false);
         if (logo.pressed) {
@@ -2244,18 +2245,22 @@ struct FrontView {
                 y += px(15);
             }
         }
-        // Where the players talk, beside it
-        const char *join = Tr("Join Discord");
-        const ImVec2 link(at.x + px(152), at.y + px(13)), link_box(measure(Face::Medium, 14, join).x + px(26), px(34));
-        const Hit discord = hit("##join-discord", link, link_box, 17);
-        d->AddRectFilled(link, link + link_box, discord.hovered ? c.btn : c.tile, px(17));
-        text(d, Face::Medium, 14, link + ImVec2(px(13), px(8)), discord.hovered ? c.ink : c.soft, join);
-        if (discord.pressed && a->interactive_) {
-            launcher::open_outside(kDiscord);
+        // Where the players talk, beside it (Settings can hide it)
+        float taken = at.x + px(152); // (where the search may start)
+        if (discord_shown()) {
+            const char *join = Tr("Join Discord");
+            const ImVec2 link(at.x + px(152), at.y + px(13)), link_box(measure(Face::Medium, 14, join).x + px(26), px(34));
+            const Hit discord = hit("##join-discord", link, link_box, 17);
+            d->AddRectFilled(link, link + link_box, discord.hovered ? c.btn : c.tile, px(17));
+            text(d, Face::Medium, 14, link + ImVec2(px(13), px(8)), discord.hovered ? c.ink : c.soft, join);
+            if (discord.pressed && a->interactive_) {
+                launcher::open_outside(kDiscord);
+            }
+            taken = link.x + link_box.x + px(14);
         }
         // The search, over every game
         const float wide = std::clamp(box.x - px(460), px(160), px(560));
-        const ImVec2 s(std::max(link.x + link_box.x + px(14), at.x + (box.x - wide) / 2), at.y + px(9));
+        const ImVec2 s(std::max(taken, at.x + (box.x - wide) / 2), at.y + px(9));
         d->AddRectFilled(s, s + ImVec2(wide, px(42)), ui::mix(c.card, c.ground, .1f), px(21));
         icon(d, mare::kSearch, s + ImVec2(px(25), px(21)), px(20), c.dim);
         ImGui::SetCursorScreenPos(s + ImVec2(px(46), px(12)));

@@ -2,6 +2,10 @@
 
 What a player notices, newest first.
 
+## Unreleased
+
+- **Join Discord can be hidden**: a switch in Settings > General.
+
 ## 0.1.0-alpha.1: the first alpha
 
 - **75 games in one launcher**: 35 for Sega NAOMI, NAOMI 2 and Atomiswave, 34 for Sony ZN-1 and ZN-2, Taito G-Net and Namco System 11 and 12, 5 for

@@ -49,6 +49,8 @@ inline constexpr recomp::i18n::Entry kSpanish[] = {
     {"Developer", "Desarrollador"},
     {"Discord", "Discord"},
     {"Join Discord", "Unirse a Discord"},
+    {"Join Discord button", "Botón Unirse a Discord"},
+    {"Beside the logo.", "Junto al logotipo."},
     {"Download", "Descargar"},
     {"Download failed.", "Error al descargar."},
     {"Downloaded {}", "Descargado: {}"},
