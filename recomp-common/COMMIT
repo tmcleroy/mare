@@ -1,5 +1,5 @@
 # A copy of recomp-common's src/ and launcher/, made by tools/sync-common.sh. Do not change it here.
-commit 9027da187429863c52a10a699a82e201fa2063a7
+commit a31ca306ac9f6f44c6908ea17cc06c663e6aa385
 86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1  Galmuri-OFL.txt
 436d5836064cec796c7ddde6fb4faeabdb6f2f17443a24a30d0c38b75d13f922  Jersey10-OFL.txt
 1643b2ddb384a04bb4f1bdeb616bf7f2c15d35a3625acdf99ab8ab72207f7f60  arcade_screen.cpp
@@ -90,7 +90,7 @@ c3ffe983b5e419c78ae7fe7afb0d0e5d979db17188e9a696584f7fe14c95e108  launcher/src/p
 6d34ee25dda5aa7498f5ce176148ad464f389c087ea2f8795b859ef1fb796f01  launcher/src/programs.h
 430011116fc66fd7e02e88f2277e45a9b5ed2cce4cc4245a4602668572d40069  launcher/src/put_in_place.h
 b8804565e462a28222218dc31f8d2a03095a57bb2a83d2e714ef41302369054a  launcher/src/report.h
-0c914cf912d6d247f8be22ed59853cc589a103d9a6507b482aa61c0bdf67ab47  launcher/src/run_program.cpp
+a36a7f0fc886f6f29ed7ab45557a7e039d6f8744fdbfd2fd1485f097030d4575  launcher/src/run_program.cpp
 826b08a13e37a92cfd81c868c33b9c332754b0257a6e5de83506d655188bd6eb  launcher/src/run_program.h
 3c2513adb5b438753f7f1b1e4abb86694b382c5e9cddb4413ac349bb25acf2fe  launcher/src/set_words.h
 cd8e5ad29d4fab3157a72e1359ae174a17b0eff4835671a5cdbae6c1c87f2c0c  launcher/src/start_cache.h

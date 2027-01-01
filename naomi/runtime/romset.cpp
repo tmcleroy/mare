@@ -366,6 +366,7 @@ bool LoadNaomiSet(const std::string &where, const GameConfig &config, Naomi &nao
         error = "the main board's EEPROM image (main_eeprom.bin) is missing";
         return false;
     }
+    naomi.biosStartZeros = get("bios_start") == "zeros";
     // The graphics library's routines the frame is taken from (video/native_video.h)
     for (const auto &[key, value] : config) {
         if (key.rfind("video_", 0) == 0) {

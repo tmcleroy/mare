@@ -747,6 +747,9 @@ uint64_t Naomi::Read(uint32_t a, unsigned size) {
                 }
                 if (!atomiswave) {
                     Unknown("read from the BIOS (none loaded)", a, 0);
+                    if (biosStartZeros && a < 0x1000u) {
+                        return 0;
+                    }
                 }
                 return size == 8 ? ~0ull : (1ull << (8 * size)) - 1;
             }
