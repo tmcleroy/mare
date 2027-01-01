@@ -5,6 +5,7 @@ What a player notices, newest first.
 ## Unreleased
 
 - **ROM folder**: Bloody Roar, Fighters' Impact and G-Darius are found in a merged MAME collection too.
+- **Guilty Gear XX Accent Core**: the fighters are no longer invisible or striped without the NAOMI BIOS files.
 - **Capcom vs. SNK 2**, both versions: starts without the NAOMI BIOS files, in place of stopping at "This boot ROM is not a regular ROM".
 - **Virtua Fighter 4 Final Tuned**: no more walls and posts standing in the ring or floating behind it on the stages with a mirroring floor or water
   (Shun Di's, Aoi's and the harbor).
