@@ -64,7 +64,9 @@ runs of 29 seconds each; both runs agreed within 0.1 ms in the median and 0.2 in
 
 Both settings keep 60 frames a second there. Not timed: a weaker machine (the Steam Deck).
 
-Checked in all five (`off_check`: a play twice, run-ahead 1 and 2 with Rewind on and off, saves and recordings made with either setting
+Soukyugurentai has had less: each stage begun and played with Off, no steps counted and nothing timed.
+
+Checked in the other five (`off_check`: a play twice, run-ahead 1 and 2 with Rewind on and off, saves and recordings made with either setting
 and by an older build; Rewind; online with either side hosting). The music keeps its pitch and tempo; a track can start a fraction of a
 second sooner, when the game gets to it sooner. Compare it from one save opened with each setting and left alone: two plays with the
 same presses turn into different fights, and their sounds then don't compare. Keep real gamepads out of such runs (`SDL_JOYSTICK_HIDAPI=0

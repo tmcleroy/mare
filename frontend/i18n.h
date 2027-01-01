@@ -97,7 +97,7 @@ namespace detail {
     // nothing of languages: the same patterns and parts, here
     inline void ComposeFeatures() {
         // (the buttons: every game.cfg's)
-        for (const char *button : {"A", "Attack", "Attack 1", "Attack 2", "B", "Beast", "Bomb", "Boost", "C", "Capture ball",
+        for (const char *button : {"A", "Attack", "Attack 1", "Attack 2", "B", "Beast", "Bomb", "Boost", "C", "Capture ball", "Change weapon",
                                    "Dodge", "Free", "Guard", "Heavy Kick", "Heavy Punch", "Heavy attack", "Heavy kick",
                                    "Heavy punch", "High attack", "Horizontal", "Hug launcher", "Jump", "Kick", "Laser",
                                    "Left kick", "Left punch", "Light Kick", "Light Punch", "Light attack", "Light kick",

@@ -63,6 +63,7 @@ This page is made by `tools/set_list.py` from the games' settings.
 | Shienryu | Shienryu (JUET 961226 V1.000) | `shienryu` | `stvbios` |  |
 | Shikigami no Shiro | Shikigami no Shiro (V2.03J) | `shikigam` | `coh3002t` | `shikigam/shikigam.chd` |
 | Sonic Wings Limited | Sonic Wings Limited (Japan) | `sncwgltd` | `aerofgts` and `coh1002v` |  |
+| Soukyugurentai | Soukyugurentai / Terra Diver (JUET 960821 V1.000) | `sokyugrt` | `stvbios` |  |
 | Soul Edge | Soul Edge Ver. II (Asia, SO4/VER.C) | `souledge` | `namcoc76` |  |
 | Soulcalibur | Soul Calibur (World, SOC12/VER.A2) | `soulclbr` |  |  |
 | Space Invaders Anniversary | Space Invaders Anniversary (V2.02J) | `sianniv` | `coh3002t` | `sianniv/sianniv.chd` |

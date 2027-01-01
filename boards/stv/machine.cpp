@@ -486,7 +486,7 @@ void Machine::BusWrite8(uint32 a, uint8 v) {
     case 0x5A:
         m_soundRam[a & 0x7FFFF] = v;
         m_soundCode.Note(a & 0x7FFFF);
-        sound_driver::HostWrote(m_soundRam.data(), 0x80000, a & 0x7FFFF, musicFrame, music);
+        sound_driver::HostWrote(m_soundRam.data(), 0x80000, musicControl, a & 0x7FFFF, musicFrame, music);
         return;
     case 0x5B: m_sound->Write(a & 0xFFF, v, false); return;
     case 0x5C:
@@ -545,7 +545,7 @@ void Machine::BusWrite16(uint32 a, uint16 v) {
     case 0x5A:
         Put16(&m_soundRam[a & 0x7FFFE], v);
         m_soundCode.Note(a & 0x7FFFE);
-        sound_driver::HostWrote(m_soundRam.data(), 0x80000, a & 0x7FFFE, musicFrame, music);
+        sound_driver::HostWrote(m_soundRam.data(), 0x80000, musicControl, a & 0x7FFFE, musicFrame, music);
         return;
     case 0x5B: m_sound->Write(a & 0xFFE, v, true); return;
     case 0x5C:

@@ -4,6 +4,8 @@ What a player notices, newest first.
 
 ## Unreleased
 
+- **Soukyugurentai** (Terra Diver, 1996), Raizing's shooter for two on Sega's ST-V board: with practice tools (each of its six stages, out of harm, ships,
+  bombs and full power), hit boxes, a custom soundtrack and online play, now in the 71 games for two players. Its set is `sokyugrt`.
 - **The Typing of the Dead: choose your words** on its page in MARE: Japanese, English from your US Dreamcast disc, or lists of your own. It says whether
   the disc was found, how many of your words the game can use, and which lines it skips.
 - **The Typing of the Dead**: the first stage's opening words are in English too, or from your own list.

@@ -139,9 +139,10 @@ bool LoadRoms(const GameConfig &game, const std::string &where, Roms &roms, std:
                 missing = f.name;
                 break;
             }
-            // (bios, cart: a ROM of 16 bits, its bytes the other way round; cart/odd: one of 8 bits, on the lower half of the bus)
-            const bool odd = f.region == "cart/odd";
-            std::vector<uint8_t> *region = f.region == "bios" ? &roms.bios : f.region == "cart" || odd ? cart.get() : f.region == "eeprom" ? &roms.eeprom : nullptr;
+            // (bios, cart: a ROM of 16 bits, its bytes the other way round; cart/odd: one of 8 bits, on the lower half of the bus;
+            // cart/plain: that one's bytes again as they are, one after another, where the cartridge shows it so)
+            const bool odd = f.region == "cart/odd", plain = f.region == "cart/plain";
+            std::vector<uint8_t> *region = f.region == "bios" ? &roms.bios : f.region == "cart" || odd || plain ? cart.get() : f.region == "eeprom" ? &roms.eeprom : nullptr;
             if (!region) {
                 error = "game.cfg: no part of the board is called " + f.region;
                 return false;
@@ -155,7 +156,7 @@ bool LoadRoms(const GameConfig &game, const std::string &where, Roms &roms, std:
                 return false;
             }
             for (size_t i = 0; i < data.size(); i++) {
-                (*region)[f.offset + (odd ? i * 2 + 1 : i ^ 1)] = data[i];
+                (*region)[f.offset + (odd ? i * 2 + 1 : plain ? i : i ^ 1)] = data[i];
             }
         }
         if (missing.empty()) {

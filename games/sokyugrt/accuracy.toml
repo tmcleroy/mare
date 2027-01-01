@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# How near Soukyugurentai is to its board: what was compared, with what, and what is known to be missing. The parts it shares with other
+# games are in boards/stv/accuracy.toml. After a change here: tools/accuracy.py (makes docs/ACCURACY.md).
+
+parts = ["stv-time", "stv-start", "stv-sound"]
+gaps = [
+  "No capture of a real board has been held against it",
+  "Now and then a boss comes without its alarm and its music (stage 4's most), interpreted too: whether the board does that is not known",
+]
+
+[[compared]]
+title = "Picture"
+level = "unproven"
+against = "Nothing yet"
+basis = "none"
+result = "Looked at only"
+gaps = [
+  "No picture of it has been held against the core's",
+]
+tool = ""
+
+[[compared]]
+title = "Speed"
+level = "unproven"
+against = "Nothing yet"
+basis = "none"
+result = "Played by itself only"
+gaps = [
+  "It has not been run beside the FPGA core",
+]
+tool = ""
