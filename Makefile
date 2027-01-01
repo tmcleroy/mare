@@ -25,7 +25,7 @@ ifneq ($(CCACHE),)
 export CCACHE_DIR ?= $(HOME)/.cache/mare/ccache/dev
 endif
 
-.PHONY: explore check-native app game games launcher check check-game check-dummy check-dummy-compiles check-rail check-relay check-online-service check-common check-pages check-lists check-programs check-backups check-kept check-moments check-pads check-tools check-tool-flow check-menu-pad check-catalog check-covers check-sharp check-sharp-follow check-perf-log check-accuracy check-sets check-i18n audit clean configure
+.PHONY: explore check-native app game games launcher check check-game check-dummy check-dummy-compiles check-rail check-relay check-online-service check-common check-pages check-lists check-programs check-online-build check-backups check-kept check-moments check-pads check-tools check-tool-flow check-menu-pad check-catalog check-covers check-sharp check-sharp-follow check-perf-log check-accuracy check-sets check-i18n audit clean configure
 game: configure
 	cmake --build $(BUILD) $(if $(JOBS),-j$(JOBS)) --target $(GAME) mare-zn-headless
 games: configure
@@ -53,7 +53,7 @@ check-native: configure
 endif
 app:
 	JOBS=$(JOBS) tools/make_app.sh
-check: audit check-common check-dummy-compiles check-pages check-lists check-programs check-backups check-kept check-moments check-pads check-tools check-catalog check-covers check-sharp check-sharp-follow check-perf-log check-accuracy check-sets check-i18n check-online-service
+check: audit check-common check-dummy-compiles check-pages check-lists check-programs check-online-build check-backups check-kept check-moments check-pads check-tools check-catalog check-covers check-sharp check-sharp-follow check-perf-log check-accuracy check-sets check-i18n check-online-service
 GAME_ROMS = $(if $(filter $(GAME),$(MODEL2)),$(MODEL2_ROMS),$(if $(shell grep '^board = stv' games/$(GAME)/game.cfg),$(STV_ROMS),$(ROMS)))
 check-game: check-native
 	boards/zn/checks/state.sh $(BUILD) $(GAME) $(GAME_ROMS)
@@ -113,6 +113,9 @@ check-lists:
 	@mkdir -p $(BUILD)
 	$(CXX) -std=c++17 -O2 -Wall -Wextra -Irecomp-common/launcher/src tests/kept_lists_test.cpp -o $(BUILD)/kept_lists_test
 	$(BUILD)/kept_lists_test $(BUILD)/kept_lists_work
+# (the number two copies of a game must have the same of to play online: tools/online_build.py)
+check-online-build:
+	tests/online_build_test.py
 # (one game's program installed from a release, and updates without the games that aren't here: launcher/src/program_install.h)
 check-programs:
 	@mkdir -p $(BUILD)
