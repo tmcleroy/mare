@@ -446,6 +446,9 @@ void game_menu() {
         if (a->cover_pictures()) {
             rows_now.push_back({MenuRow::Press, Tr("Change cover"), false, true, false, [this, base] { ask_picture(base, menu_at); }});
         }
+        if (can_remove_program(version(base))) { // (catalog_download.inc)
+            rows_now.push_back({MenuRow::Press, Tr("Remove program…"), false, true, false, [this, which = version(base)] { ask_remove_program(which); }});
+        }
     }
     rows_now.push_back({MenuRow::Heading, menu_games.size() == 1 ? std::string(Tr("Groups")) : TrFormat("Add {} games to", {std::to_string(menu_games.size())}), false, false, false, {}});
     for (const List &one : kept.all) {
@@ -614,6 +617,7 @@ void list_windows() {
     list_menu();
     name_window();
     delete_window();
+    remove_window();
 }
 
 // ---- the page

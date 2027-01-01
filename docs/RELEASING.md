@@ -42,5 +42,6 @@ The times shown are elapsed times from completed steps. The next plan uses local
 
 After reviewing all three packages, a separate authorized run with `--go --upload-to-github v<version>` creates
 or resumes a GitHub draft. This is an external upload. A subset of games or systems cannot be uploaded.
-The command checks the three archives and lists again, uploads six files, and checks the remote sizes.
+The command checks the archives and lists again, uploads ten files, and checks the remote sizes: each system's full package, its starter
+(`tools/release/starter.sh`, no games in it) and its list, and the Mac starter's own list.
 It never publishes the draft. Publication requires a separate decision by the owner.

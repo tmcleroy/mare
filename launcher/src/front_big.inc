@@ -256,7 +256,11 @@ void flow_play() {
     }
     const size_t which = version(pick);
     if (!a->slots_[which]->has_program()) {
-        start_catalog_download(which);
+        if (catalog_downloading(a->slots_[which]->id)) {
+            cancel_program();
+        } else {
+            start_catalog_download(which);
+        }
         return;
     }
     if (a->can_play(which)) {
@@ -837,7 +841,7 @@ void flow_hints(ImVec2 at, ImVec2 whole, float u) {
     case Zone::Covers:
         if (some) {
             const size_t w = version(pick);
-            hints.push_back({{Key::A}, "Enter", !a->slots_[w]->has_program() ? "Download" : usable(w) || checking(w) ? "Play" : "Find ROM"});
+            hints.push_back({{Key::A}, "Enter", !a->slots_[w]->has_program() ? (catalog_downloading(a->slots_[w]->id) ? "Cancel" : "Install program") : usable(w) || checking(w) ? "Play" : "Find ROM"});
         }
         if (listed.empty() && narrowed(shown[flow_place])) {
             hints.push_back({{Key::A}, "Enter", "Clear filters"});
@@ -1199,7 +1203,7 @@ void flow_foot(ImVec2 at, ImVec2 whole, float u) {
     const bool running = installed && slot.game.running(), busy = installed && slot.checking, good = installed && usable(which);
     const bool dl_now = !installed && catalog_downloading(slot.id);
     const std::string dl_err = !installed ? catalog_download_error(slot.id) : "";
-    const std::string state = !installed                 ? (dl_now ? std::string(Tr("Downloading…")) : !dl_err.empty() ? dl_err : std::string(Tr("Not installed")))
+    const std::string state = !installed                 ? program_note(slot)
                               : running                  ? ""
                               : !slot.play_error.empty() ? slot.play_error
                               : slot.game.exit_code()    ? std::string(Tr("The game crashed"))
@@ -1207,7 +1211,10 @@ void flow_foot(ImVec2 at, ImVec2 whole, float u) {
                               : !one.native              ? std::string(Tr("Not native yet"))
                                                          : "";
     if (!state.empty()) {
-        line(Face::Medium, 24, foot - 246 * u, c.warn, state);
+        line(Face::Medium, 24, foot - 246 * u, installed ? c.warn : c.soft, state);
+    }
+    if (dl_now || !dl_err.empty()) { // (under what the button installs, which is always said)
+        line(Face::Medium, 24, foot - 216 * u, dl_now ? c.ink : c.warn, dl_now ? program_progress() : dl_err);
     }
     struct Part {
         Foot what;
@@ -1222,7 +1229,7 @@ void flow_foot(ImVec2 at, ImVec2 whole, float u) {
         Part part{what, "", nullptr, 0};
         switch (what) {
         case Foot::Play:
-            part.words = !installed ? (dl_now ? Tr("Downloading…") : Tr("Download")) : running ? Tr("Playing") : busy ? Tr("Checking") : good ? Tr("Play") : Tr("Find ROM");
+            part.words = !installed ? (dl_now ? Tr("Installing program…") : Tr("Install program")) : running ? Tr("Playing") : busy ? Tr("Checking") : good ? Tr("Play") : Tr("Find ROM");
             part.picture = !installed ? &mare::kDown : good || running || busy ? &mare::kPlay : &mare::kFolder;
             break;
         case Foot::Version:

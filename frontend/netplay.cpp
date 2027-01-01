@@ -15,7 +15,7 @@
 #endif
 
 #include "netplay.h"
-#include "app_version.h"
+#include "online_version.h"
 #include "bindings.h"
 #include "side_preference.h"
 #include "log_later.h"
@@ -733,7 +733,7 @@ bool Netplay::Begin(NetGame &game, std::string &error) {
         hello.U16(kProtocol);
         hello.Text(gameId);
         hello.U32(build);
-        hello.Text(AppVersion());
+        hello.Text(kOnlineVersion);
         hello.Text(settings.name);
         hello.Text(OwnFeaturesText(game));
         hello.U8(static_cast<uint8_t>(wantedSide)); // (the side this player wants: Preferred side)
@@ -1032,7 +1032,7 @@ bool Netplay::Introduce(const NetGame &game, uint64_t now, std::string &error) {
         });
     };
     const auto answered = [&] { return asking.valid() && asking.wait_for(std::chrono::seconds(0)) == std::future_status::ready; };
-    const std::string about = "\"game\":\"" + gameId + "\",\"title\":\"" + gameTitle + "\",\"version\":\"" + AppVersion() + "\",\"protocol\":" +
+    const std::string about = "\"game\":\"" + gameId + "\",\"title\":\"" + gameTitle + "\",\"version\":\"" + kOnlineVersion + "\",\"protocol\":" +
                               std::to_string(Netplay::kLobbyProtocol) +
                               ",\"build\":\"" + std::to_string(build) + "\"";
     if (getenv("MARE_NET_DEBUG")) {
@@ -1353,7 +1353,7 @@ std::string Netplay::LanWords() const {
     launcher::LanMatch match;
     match.game = gameId;
     match.title = gameTitle;
-    match.version = AppVersion();
+    match.version = kOnlineVersion;
     match.protocol = kProtocol;
     match.port = socket.LocalPort();
     match.name = settings.name;
@@ -1396,14 +1396,14 @@ int Netplay::Waiting(NetGame &game, std::string &error) {
                 const std::string theirOwn = in.Text();
                 const int theirSide = std::clamp<int>(in.U8(), 0, 2);
                 std::string why;
-                if (protocol == kProtocol && version != AppVersion()) {
-                    why = "The other player has version " + version + " and this one " + AppVersion() + ": both need the same version.";
+                if (protocol == kProtocol && version != kOnlineVersion) {
+                    why = "The other player has version " + version + " and this one " + kOnlineVersion + ": both need the same version.";
                 } else if (protocol != kProtocol) {
                     why = "The two copies of the game are different versions: update both.";
                 } else if (theirGame != gameId) {
                     why = "The other player started " + theirGame + ", this side " + gameId + ".";
                 } else if (theirs != build) {
-                    why = "The two copies of the game are different builds: use the same release on both.";
+                    why = "The two copies of the game are different builds: update it on both sides.";
                 }
                 if (!why.empty()) {
                     Writer refuse(kRefuse);
@@ -1881,7 +1881,7 @@ void Netplay::WatchHello() {
     hello.U16(kProtocol);
     hello.Text(gameId);
     hello.U32(build);
-    hello.Text(AppVersion());
+    hello.Text(kOnlineVersion);
     hello.Text(watchToken);
     greeting = hello.out;
 }
@@ -1947,7 +1947,7 @@ void Netplay::WatchPacket(const uint8_t *data, size_t size, const NetAddress &fr
         if (!in.ok || !invited || token.empty() || token.size() > 64) {
             return;
         }
-        if (protocol != kProtocol || game != gameId || theirs != build || version != AppVersion()) {
+        if (protocol != kProtocol || game != gameId || theirs != build || version != kOnlineVersion) {
             Writer refuse(kRefuse);
             refuse.Text("Watching needs the same game and build as the players.");
             SendTo(from, refuse.out);

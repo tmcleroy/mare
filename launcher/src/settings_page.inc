@@ -357,7 +357,7 @@ void help_part(float width) {
     layout::section("Version");
     ui::gap(10);
     layout::Card version(width);
-    layout::row(width, (std::string("MARE ") + App::own_version()).c_str(), "", 0, 0, [] {});
+    layout::row(width, "MARE " LAUNCHER_VERSION, "", 0, 0, [] {});
     version.end();
 #endif
 }

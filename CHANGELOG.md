@@ -10,9 +10,16 @@ What a player notices, newest first.
 - **Tags**: press a heading of By genre, By series and the others to see only those games, then Save as a group. In a game's details the players and the
   extras (Online play, Training mode...) can be pressed too, as the genre and developer could.
 - **Clearer cards**: a game that isn't installed is faded and has an Install program button; one without its ROM set is dimmed.
+- **Side art in every game**: Settings > Pictures > Make side art now makes a title picture for all 75 games, up from 30.
+- **Side art** no longer depends on what you have saved: a game already played could get a picture of another scene.
 - **The Typing of the Dead: choose your words** on its page in MARE: Japanese, English from your US Dreamcast disc, or lists of your own. It says whether
   the disc was found, how many of your words the game can use, and which lines it skips.
 - **The Typing of the Dead**: the first stage's opening words are in English too, or from your own list.
+- **Install only the games you play**: the new starter package is the launcher alone. **Install program** on a game gets MARE's program for it, a few MB
+  (ROM not included), and **Remove program…** takes it away again, keeping saves and settings. Updates leave out the games you haven't installed.
+  The full package is still there.
+- **Online play between releases**: two players need the same program for the game, not the same version of MARE. A release that leaves a game alone
+  leaves its players together. MARE 0.1.0-alpha.1 still plays only with itself.
 - **ROM folder**: Bloody Roar, Fighters' Impact and G-Darius are found in a merged MAME collection too.
 - **Capcom vs. SNK 2**, both versions: starts without the NAOMI BIOS files, in place of stopping at "This boot ROM is not a regular ROM".
 - **Virtua Fighter 4 Final Tuned**: no more walls and posts standing in the ring or floating behind it on the stages with a mirroring floor or water
