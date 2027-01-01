@@ -156,3 +156,4 @@ cp "$(ls /usr/share/doc/libz-mingw-w64*/copyright | head -1)" "$STAGE/licenses/z
 cp "$LLVM_MINGW/x86_64-w64-mingw32/share/mingw32/COPYING.MinGW-w64-runtime.txt" "$LLVM_MINGW/x86_64-w64-mingw32/share/mingw32/COPYING.winpthreads.txt" "$STAGE/licenses/"
 cp "$LLVM_MINGW/LICENSE.TXT" "$STAGE/licenses/LLVM-runtime.txt"
 python3 recomp-common/launcher/make_update.py "$STAGE" "build/windows/MARE-$SYSTEM.zip" --platform "$SYSTEM" --version "$VERSION"
+tools/release/starter.sh "$STAGE" build/windows "$SYSTEM" "$VERSION" # (the same without a game: MARE-starter-$SYSTEM.zip)

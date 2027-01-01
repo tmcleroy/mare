@@ -412,7 +412,7 @@ struct Where {
 
 // Left out, by name: pictures, sounds and films made from the games, what is made again by itself, and the games' own files
 inline bool LeftOutFolder(const std::string &name) {
-    static const std::set<std::string> kNames = {"covers", "shaders", "logs", "videos", "clips", "screenshots", "exports", "side-art"};
+    static const std::set<std::string> kNames = {"covers", "shaders", "logs", "videos", "clips", "screenshots", "exports", "side-art", "programs"};
     return kNames.count(Lower(name)) != 0;
 }
 inline bool LeftOut(const fs::path &file, bool in_soundtrack) {
