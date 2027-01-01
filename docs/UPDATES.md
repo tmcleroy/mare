@@ -78,6 +78,19 @@ gone back to), before the launcher or a game reads or moves a file. Its head say
   thought of too. **A new folder that can be made again belongs in `LeftOutFolder`.**
 - Tests: `make check-backups`; with a real launcher, `tools/release/try_backup.sh APP WORK`.
 
+## Import from the apps of before
+
+Settings > Backups > Import (`launcher/src/player_import.h`) copies a player's things from CPS-2 Recomp, SF3comp, Neogecomp or
+Spelunkomp, for the games MARE has. Like a restore, it is done as the launcher starts again, with a backup made first.
+
+- The apps' folders are found beside MARE's own; a portable copy's with Choose. They are only read.
+- **A game is matched by its id (`launcher.ini`) and its folder's name (`Games/<name>`). A game brought into MARE keeps both**, or its
+  players' things are not found.
+- A file or a launcher choice MARE has stays. A game not played in MARE yet (no `saves`, no `logs`) takes the app's settings.
+- Not copied: logs, downloaded covers, ROM sets (only where they are), the library's sorting and layout, the online room's secret.
+- It can be done again once MARE has more of an app's games. A new app goes in `kApps`.
+- Tests: `make check-import`; with a real launcher, `tools/release/try_import.sh LAUNCHER WORK [FROM]`.
+
 ## Messages
 
 `tools/message.py` in recomp-common writes them, for every port at once; MARE's name in a message's `for` is `mare`, whatever

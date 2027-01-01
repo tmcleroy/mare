@@ -407,6 +407,7 @@ std::vector<Entry2> settings_index() {
         {kPictures, "3D SCENES", "Open the 3D viewer", "Opens in your browser."},
         {kBackups, "BACKUPS", "Restore a backup", "Settings and saves."},
         {kBackups, "BACKUPS", "Backup folder", ""},
+        {kBackups, "IMPORT", "Import from another app", "Settings, saves, replays, scenes, covers and ROM locations from CPS-2 Recomp, SF3comp, Neogecomp or Spelunkomp."},
         {kBackups, "YOUR FILES", "Settings and saves folder", ""},
         {kHelp, "Help", "Save a problem report", "Attach it when you report a problem. No IP addresses or match codes."},
         {kHelp, "Help", "GitHub issues", "Report a problem or see what is known."},
