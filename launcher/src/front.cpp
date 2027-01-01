@@ -20,14 +20,17 @@
 #include <cmath>
 #include <cstdlib>
 #include <fstream>
+#include <future>
 #include <iomanip>
 #include <iterator>
 #include <map>
 #include <memory>
+#include <mutex>
 #include <random>
 #include <set>
 #include <sstream>
 #include <thread>
+#include <tuple>
 #include <utility>
 
 #include "backups.h"
@@ -40,6 +43,7 @@
 #include "jpeg_to_png.h"
 #include "layout.h"
 #include "../../frontend/pad_names.h"
+#include "../../naomi/games/totd/src/words.h"
 #include "ui.h"
 
 using mare::Face;
@@ -510,6 +514,23 @@ struct FrontView {
         save_list();
     }
 
+    // A game's tag (its genre, a maker, an extra...) pressed: the list narrowed to it, or no longer
+    bool tag_on(const char *key, const std::string &value) const {
+        const auto by = shown.find(place);
+        const auto in = by == shown.end() || !games_place(place) ? Chosen::const_iterator() : by->second.in.find(key);
+        return by != shown.end() && games_place(place) && in != by->second.in.end() && in->second.count(value);
+    }
+    void press_tag(const char *key, const std::string &value) {
+        if (!games_place(place)) {
+            only(key, value);
+            return;
+        }
+        std::set<std::string> &in = shown[place].in[key];
+        in.count(value) ? (void)in.erase(value) : (void)in.insert(value);
+        shown[place].out[key].erase(value);
+        save_list();
+    }
+
     // ---- pieces
 
     // Whether the ring may go to something here: not from outside the list it is scrolled out of. (From a shelf of Home to the
@@ -606,6 +627,20 @@ struct FrontView {
         const Hit h = hit(id, at - ImVec2(px(4), px(4)), measure(Face::Bold, 14, words) + ImVec2(px(8), px(8)), 6);
         text(d, Face::Bold, 14, at, h.hovered ? c.ink : c.hot, words);
         return h.pressed;
+    }
+    // A tag that is plain words
+    void tag_words(const char *id, const std::string &words, const char *key, const std::string &value, ImVec2 at, Face face, float size_now, ImU32 ink) {
+        const bool on = tag_on(key, value);
+        const ImVec2 out(px(6), px(3));
+        const Hit h = hit(id, at - out, measure(face, size_now, words) + out * 2, 7);
+        if (on || h.hovered) {
+            d->AddRectFilled(at - out, at + measure(face, size_now, words) + out, on ? c.hot : c.btn, px(7));
+        }
+        text(d, face, size_now, at, on ? c.onhot : h.hovered ? c.ink : ink, words);
+        hint(h, on ? Tr("Remove filter") : Tr("Filter"));
+        if (h.pressed) {
+            press_tag(key, value);
+        }
     }
     // The panel's Play, and Host online beside it: large, with an icon where there is room for it
     enum class Look { Blue, Grey, Quiet };
@@ -1452,21 +1487,37 @@ struct FrontView {
                 std::map<std::string, std::vector<size_t>> groups;
                 for (size_t which : listed) {
                     const auto in = values(e(which), kGroupKeys[by.group]);
-                    groups[in.empty() ? std::string() : in.front()].push_back(which);
+                    // (a game of two series, with one of them filtered for: under that one)
+                    const auto asked = std::find_if(in.begin(), in.end(), [&](const std::string &v) { return tag_on(kGroupKeys[by.group], v); });
+                    groups[in.empty() ? std::string() : asked != in.end() ? *asked : in.front()].push_back(which);
                 }
                 std::vector<size_t> loose = groups[""];
                 groups.erase("");
                 for (auto it = groups.begin(); it != groups.end();) {
-                    if (by.group == 1 && it->second.size() == 1) {
+                    if (by.group == 1 && it->second.size() == 1 && !tag_on(kGroupKeys[by.group], it->first)) {
                         loose.push_back(it->second.front());
                         it = groups.erase(it);
                     } else {
                         ++it;
                     }
                 }
-                const auto section = [&](const std::string &name, const std::vector<size_t> &these) {
+                std::string asked; // (the heading pressed: only its games, or all the sections again)
+                const auto section = [&](const std::string &name, const std::vector<size_t> &these, bool all_of_one) {
                     ImGui::PushID(name.c_str());
-                    const float after = text(d, Face::Bold, 18, p, c.ink, name);
+                    const std::string words = Tr(name);
+                    const float after = measure(Face::Bold, 18, words).x, many = measure(Face::Regular, 14, std::to_string(these.size())).x;
+                    if (all_of_one) {
+                        const bool on = tag_on(kGroupKeys[by.group], name);
+                        const ImVec2 out(px(8), px(4)), box(after + px(9) + many + px(26), px(22));
+                        const Hit h = hit("##heading", p - out, box + out * 2, 9);
+                        if (h.hovered) {
+                            d->AddRectFilled(p - out, p + box + out, c.btn, px(9));
+                        }
+                        icon(d, on ? mare::kCross : mare::kRight, p + ImVec2(after + px(9) + many + px(15), px(11)), px(15), h.hovered ? c.ink : c.dim);
+                        hint(h, on ? Tr("Remove filter") : Tr("Show only these"));
+                        asked = h.pressed ? name : asked;
+                    }
+                    text(d, Face::Bold, 18, p, c.ink, words);
                     text(d, Face::Regular, 14, p + ImVec2(after + px(9), px(3)), c.dim, std::to_string(these.size()));
                     p.y += px(34);
                     grid(these);
@@ -1474,11 +1525,14 @@ struct FrontView {
                     ImGui::PopID();
                 };
                 for (const auto &[name, these] : groups) {
-                    section(name, these);
+                    section(name, these, true);
                 }
                 if (!loose.empty()) {
                     by_name(loose);
-                    section(Tr("Other"), loose);
+                    section("Other", loose, false);
+                }
+                if (!asked.empty()) {
+                    press_tag(kGroupKeys[by.group], asked);
                 }
             } else {
                 grid(listed);
@@ -1773,19 +1827,13 @@ struct FrontView {
                 }
                 ImGui::PushID(n++);
                 const ImVec2 f(x, p.y);
-                const bool list = games_place(place);
-                Chosen &in = shown[place].in;
-                const bool on = list && in.count(key) && in[key].count(value);
+                const bool on = tag_on(key, value);
                 const Hit over = hit("##fact", f, ImVec2(fw, px(30)), 9);
                 d->AddRectFilled(f, f + ImVec2(fw, px(30)), on ? c.hot : over.hovered ? c.btn : c.tile, px(9));
                 text(d, Face::Medium, 14, f + ImVec2(px(10), px(7)), on ? c.onhot : c.ink, fitted(Face::Medium, 14, words, fw - px(18)));
                 hint(over, on ? Tr("Remove filter") : Tr("Filter"));
-                if (over.pressed && list) {
-                    on ? (void)in[key].erase(value) : (void)in[key].insert(value);
-                    shown[place].out[key].erase(value);
-                    save_list();
-                } else if (over.pressed) {
-                    only(key, value);
+                if (over.pressed) {
+                    press_tag(key, value);
                 }
                 ImGui::PopID();
                 x += fw + px(6);
@@ -1867,7 +1915,9 @@ struct FrontView {
         {
             const float tall = px(68);
             d->AddRectFilled(p, p + ImVec2(wide, tall), c.tile, px(15));
-            const float pw = text(d, Face::Medium, 15, p + ImVec2(px(14), px(13)), c.ink, one.players == 1 ? std::string(Tr("1 player")) : TrFormat("{} players", {std::to_string(one.players)}));
+            const std::string count = one.players == 1 ? std::string(Tr("1 player")) : TrFormat("{} players", {std::to_string(one.players)});
+            const float pw = measure(Face::Medium, 15, count).x;
+            tag_words("##players", count, "pl", values(one, "pl").front(), p + ImVec2(px(14), px(13)), Face::Medium, 15, c.ink);
             const std::string how = one.together && one.versus ? Tr("together, or against each other") : one.together ? Tr("together") : one.versus ? Tr("against each other") : one.players > 1 ? Tr("taking turns") : "";
             text(d, Face::Regular, 13, p + ImVec2(px(22) + pw, px(15)), c.dim, fitted(Face::Regular, 13, how, std::max(px(40), wide - px(36) - pw)));
             const std::string with = std::string(one.id) == "totd" ? std::string(Tr("Keyboard"))
@@ -1885,7 +1935,9 @@ struct FrontView {
             const size_t lines = (extras.size() + 1) / 2;
             section(Tr("Extras"), px(48) + px(23) * static_cast<float>(lines));
             for (size_t n = 0; n < extras.size(); n++) {
-                text(d, Face::Regular, 14, p + ImVec2(px(14) + (n % lines == n ? 0 : wide / 2), px(40) + px(23) * static_cast<float>(n % lines)), c.soft, fitted(Face::Regular, 14, Tr(extras[n]), wide / 2 - px(18)));
+                ImGui::PushID(static_cast<int>(n));
+                tag_words("##extra", fitted(Face::Regular, 14, Tr(extras[n]), wide / 2 - px(18)), "x", extras[n], p + ImVec2(px(14) + (n % lines == n ? 0 : wide / 2), px(40) + px(23) * static_cast<float>(n % lines)), Face::Regular, 14, c.soft);
+                ImGui::PopID();
             }
             p.y += px(60) + px(23) * static_cast<float>(lines);
         }
@@ -2276,6 +2328,7 @@ struct FrontView {
     // ---- Settings, and the list beside the launcher's own pages
 
 #include "settings_page.inc"
+#include "words_card.inc"
 
     // A column of the window (the rail, a list, the pages, the details): up and down stay in the one the ring is in, then go
     // to what is over or under them all. Dear ImGui's search takes the nearest, which can be in the next column.
@@ -2660,7 +2713,10 @@ struct FrontView {
 
     void begin(App &app) {
         app.title_head_ = [this](size_t which, float width) { return game_head(which, width); };
-        app.title_more_ = [this](size_t which, float width) { game_measured(which, width); };
+        app.title_more_ = [this](size_t which, float width) {
+            words_page(which, width);
+            game_measured(which, width);
+        };
         a = &app;
         entry.assign(app.slots_.size(), &kEntries[0]);
         std::map<std::string, const Entry *> by_id;

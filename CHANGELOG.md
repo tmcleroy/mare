@@ -7,7 +7,12 @@ What a player notices, newest first.
 - **Games is the launcher's one page of games**: Home, My Games and Catalog are now one. What you played last is at the top, and "more available" shows
   the games you haven't installed. Search looks through all of them.
 - **Groups**: Favorites, Recently played, and your collections and saved views in one place. Any of them can be pinned to the left menu. What you had is kept.
+- **Tags**: press a heading of By genre, By series and the others to see only those games, then Save as a group. In a game's details the players and the
+  extras (Online play, Training mode...) can be pressed too, as the genre and developer could.
 - **Clearer cards**: a game that isn't installed is faded and has an Install program button; one without its ROM set is dimmed.
+- **The Typing of the Dead: choose your words** on its page in MARE: Japanese, English from your US Dreamcast disc, or lists of your own. It says whether
+  the disc was found, how many of your words the game can use, and which lines it skips.
+- **The Typing of the Dead**: the first stage's opening words are in English too, or from your own list.
 - **ROM folder**: Bloody Roar, Fighters' Impact and G-Darius are found in a merged MAME collection too.
 - **Capcom vs. SNK 2**, both versions: starts without the NAOMI BIOS files, in place of stopping at "This boot ROM is not a regular ROM".
 - **Virtua Fighter 4 Final Tuned**: no more walls and posts standing in the ring or floating behind it on the stages with a mirroring floor or water

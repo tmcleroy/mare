@@ -35,7 +35,7 @@ file(CONFIGURE OUTPUT ${CMAKE_BINARY_DIR}/generated/launcher_naomi/game_cfg.inc 
 
 file(GLOB machine ${N}/machine/*.cpp ${N}/video/*.cpp)
 add_library(launcher_naomi STATIC ${machine} ${N}/third_party/caique_aica_model.cpp ${N}/runtime/romset.cpp ${N}/runtime/hle_bios.cpp
-  ${N}/runtime/dispatch.cpp ${N}/runtime/rewrite.cpp ${N}/runtime/no_blocks.cpp ${N}/runtime/no_arm.cpp ${N}/runtime/game_config.cpp ${N}/launcher/src/description.cpp)
+  ${N}/runtime/dispatch.cpp ${N}/runtime/rewrite.cpp ${N}/runtime/no_blocks.cpp ${N}/runtime/no_arm.cpp ${N}/runtime/game_config.cpp ${N}/games/totd/src/words.cpp ${N}/launcher/src/description.cpp)
 target_include_directories(launcher_naomi PRIVATE ${CMAKE_BINARY_DIR}/generated/launcher_naomi ${N}/machine ${LZMA_INCLUDE}
   ${N}/recomp-common ${N}/recomp-common/launcher/src) # (its own copy, the same commit as this one: one kind of header in a file)
 foreach(copy recomp-common naomi/recomp-common)

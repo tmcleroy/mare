@@ -23,6 +23,8 @@ START = "......R..L.."  # (Games, on the first card)
 TO_LISTS = START + "]..."  # (the Groups page)
 FIRST = "R....R..R..R..R...."  # (from the left menu past the two built-in groups, View and dots each, to the first of the player's)
 # (a game's menu: Favorite, Change cover, then the groups, then New group, from the bottom with one Up)
+# (Shoot 'em up's heading, where the page opens at the chosen game; then Save as a group and Enter)
+HEADING = "......@170,457;.().....@390,196;.().....e......"
 CASES = [
     ("a new group from a card", {}, [], START + "..Y.....U..A.......A......", lambda f: [one["games"] for one in f.values()] == [["ikaruga"]]),
     ("a card into a group", {"a": A, "b": B}, [], START + "..Y.....U..U..A....", lambda f: f["b"]["games"] == ["raystorm", "ikaruga"] and f["a"] == A | f["a"]),
@@ -30,6 +32,7 @@ CASES = [
      lambda f: len(f["b"]["games"]) == 2 and f["b"]["games"][0] == "raystorm" and f["b"]["games"][1] not in GAMES),
     ("a search from Games as a group: every game, installed or not", {}, [], START + "@600,30;.()..\"tekken\"....@357,200;.().....e......",
      lambda f: [(one["from"], one["search"]) for one in f.values()] == [("all", "tekken")]),
+    ("a heading of By genre: only its games, as a group", {}, ["my_games=0 3 0"], HEADING, lambda f: [(one["in"], one["from"]) for one in f.values()] == [({"g": ["Shoot 'em up"]}, "my_games")]),
     # (the ring goes to the game that was chosen on Games)
     ("out of one, from the list open; the rest of the file as it was", {"a": A | {"rail": True}}, [], START + "]..." * 2 + "R....Y.....U..U..A....",
      lambda f: f["a"]["games"] == ["tekken3", "not-in-this-build"] and f["a"]["later"] == {"x": [1]}),
@@ -67,13 +70,13 @@ def main():
             lists = os.path.join(home, "collections")
             os.makedirs(lists)
             with open(os.path.join(home, "launcher.ini"), "w") as f:
-                f.write("[mare]\nbig_tab=my_games\nfilters=0\n")
+                f.write("[mare]\nbig_tab=my_games\nfilters=0\n" + "".join(one + "\n" for one in more if "=" in one))
             for one, what in files.items():
                 with open(os.path.join(lists, one + ".json"), "w") as f:
                     json.dump(what, f)
             env = dict(os.environ, MARE_HOME=home, SDL_MAC_BACKGROUND_APP="1", SDL_AUDIO_DRIVER="dummy")
             shot = os.path.join(os.environ.get("SHOTS", folder), f"lists{n}")
-            done = subprocess.run([launcher, "--screenshot", shot, "--size", "1280x800", *more, "--press", keys], env=env, capture_output=True, text=True, timeout=120)
+            done = subprocess.run([launcher, "--screenshot", shot, "--size", "1280x800", *(one for one in more if "=" not in one), "--press", keys], env=env, capture_output=True, text=True, timeout=120)
             if done.returncode:
                 sys.exit(f"check_lists: the launcher ended with {done.returncode}\n{done.stderr[-2000:]}")
             now = {}
