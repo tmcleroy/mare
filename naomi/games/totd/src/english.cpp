@@ -23,12 +23,14 @@
 // (164 the same bytes, the rest the same words but a few, American for British) and the order between them; the
 // Dreamcast has three lists the arcade does not, and its four boss lists are the PC's stand-ins (DcIndex).
 //
-// The player's own words: totd-words.txt beside the set, a word or phrase a line (up to 40 characters: letters, digits,
-// space and ! " # $ % & ' ( ) * , - . / : ? @). Every list but the quizzes is filled from it, each entry with the word
+// Which words: the player's choice in the launcher (words.h), passed on as words.ini in the game's folder.
+//
+// The player's own words: a list chosen there, else totd-words.txt beside the set, a word or phrase a line (up to 40
+// characters: letters, digits, space and ! " # $ % & ' ( ) * , - . / : ? @). Every list but the quizzes is filled from it, each entry with the word
 // nearest it in what it takes to type (the number the entry carries), so a stage's words stay as short or long as
 // they were: over the English lists if they are there, else over the Japanese.
-#include "../../../machine/gdrom.h"
 #include "../../../runtime/romset.h"
+#include "words.h"
 
 #include <algorithm>
 #include <cstdint>
@@ -41,6 +43,8 @@
 #include <vector>
 
 namespace naomicomp {
+
+using totd::Word;
 
 namespace {
     constexpr size_t kIso = 0x0A400000;   // (the file system's first byte in the cartridge)
@@ -119,140 +123,6 @@ namespace {
         return -1;
     }
 
-    // The US Dreamcast disc's word lists (WORD.AFS's 434 files), from the image in totd-dc or totd-english; empty if
-    // there is none or it is not that disc
-    std::vector<std::vector<uint8_t>> DcLists(const std::string &folder, std::string &image) {
-        std::vector<std::filesystem::path> found;
-        for (const char *sub : {"totd-dc", "totd-english"}) {
-            std::error_code ec;
-            for (const auto &e : std::filesystem::directory_iterator(std::filesystem::path(folder) / sub, ec)) {
-                std::string ext = e.path().extension().string();
-                for (char &c : ext) {
-                    c = static_cast<char>(tolower(static_cast<unsigned char>(c)));
-                }
-                if (ext == ".chd" || ext == ".gdi") {
-                    found.push_back(e.path());
-                }
-            }
-        }
-        std::sort(found.begin(), found.end());
-        for (const std::filesystem::path &path : found) {
-            GdRom disc;
-            std::string error;
-            uint32_t lba = 0, size = 0;
-            std::vector<uint8_t> afs;
-            if (!disc.Open(path.string(), error) || !disc.FindRootFile("WORD.AFS", lba, size) || !disc.ReadFile(lba, size, afs)) {
-                if (!error.empty()) {
-                    fprintf(stderr, "totd: %s: %s\n", path.filename().string().c_str(), error.c_str());
-                }
-                continue;
-            }
-            // (an AFS archive: "AFS\0", the number of files, then each one's offset and size)
-            if (afs.size() < 8 || std::memcmp(afs.data(), "AFS", 4) != 0 || Le32(&afs[4]) != 434 || afs.size() < 8 + 434 * 8) {
-                fprintf(stderr, "totd: %s is not the US Dreamcast disc (its WORD.AFS is not the one known)\n", path.filename().string().c_str());
-                continue;
-            }
-            std::vector<std::vector<uint8_t>> lists(434);
-            for (uint32_t i = 0; i < 434; i++) {
-                const uint32_t at = Le32(&afs[8 + i * 8]), bytes = Le32(&afs[12 + i * 8]);
-                if (static_cast<size_t>(at) + bytes <= afs.size()) {
-                    lists[i].assign(afs.begin() + at, afs.begin() + at + bytes);
-                }
-            }
-            image = path.string();
-            return lists;
-        }
-        return {};
-    }
-
-    std::filesystem::path WordsFolder(const std::string &folder) {
-        const std::filesystem::path base = std::filesystem::path(folder) / "totd-english";
-        for (const std::filesystem::path &p : {base / "word", base / "ttotd" / "word", base}) {
-            std::error_code ec;
-            if (std::filesystem::exists(p / "Z000L010.bin", ec)) {
-                return p;
-            }
-        }
-        return {};
-    }
-
-    // Custom words (totd-words.txt beside the set): a word or phrase a line, '#' a comment. Each character's code in
-    // the game's own set, and what it costs to type (the number a list's entry carries is the sum of its keys': worked
-    // out from the PC's 14,061 English entries, 96% exactly so, the rest a hand-tuned 5 or 10 more; capitals as
-    // their small letters)
-    struct Key {
-        uint8_t code, cost;
-    };
-    bool KeyOf(char c, Key &k) {
-        static const uint8_t kLetters[26] = {3, 4, 5, 4, 4, 4, 4, 3, 4, 4, 4, 4, 5, 5, 4, 6, 6, 4, 3, 3, 4, 5, 4, 5, 4, 5};
-        static const uint8_t kDigits[10] = {10, 9, 10, 10, 11, 12, 12, 11, 11, 10};
-        static const struct { char c; uint8_t code, cost; } kMarks[] = {
-            {' ', 0xEA, 2},  {'!', 0xE4, 12}, {'"', 0xF2, 12}, {'#', 0xED, 14}, {'$', 0xEC, 14}, {'%', 0xE9, 14},
-            {'&', 0xF3, 13}, {'\'', 0xEB, 8}, {'(', 0xF5, 12}, {')', 0xF6, 12}, {'*', 0xF8, 14}, {',', 0xF0, 10},
-            {'-', 0xF1, 11}, {'.', 0xEF, 10}, {'/', 0xF4, 10}, {':', 0xF7, 12}, {'?', 0xE3, 12}, {'@', 0xEE, 13}};
-        if (c >= 'A' && c <= 'Z') {
-            k = {static_cast<uint8_t>(0xAC + (c - 'A')), kLetters[c - 'A']};
-        } else if (c >= 'a' && c <= 'z') {
-            k = {static_cast<uint8_t>(0xC6 + (c - 'a')), kLetters[c - 'a']};
-        } else if (c >= '0' && c <= '9') {
-            k = {static_cast<uint8_t>(0xA2 + (c - '0')), kDigits[c - '0']};
-        } else {
-            for (const auto &m : kMarks) {
-                if (m.c == c) {
-                    k = {m.code, m.cost};
-                    return true;
-                }
-            }
-            return false;
-        }
-        return true;
-    }
-
-    struct Custom {
-        std::string text, codes;
-        uint32_t cost = 0;
-        int uses = 0;
-    };
-
-    // The player's words, cheapest first; empty if there is no file
-    std::vector<Custom> CustomWords(const std::string &folder) {
-        std::vector<Custom> out;
-        std::ifstream in(std::filesystem::path(folder) / "totd-words.txt");
-        std::string line;
-        int skipped = 0;
-        while (std::getline(in, line)) {
-            while (!line.empty() && (line.back() == '\r' || line.back() == ' ' || line.back() == '\t')) {
-                line.pop_back();
-            }
-            const size_t first = line.find_first_not_of(" \t");
-            if (first == std::string::npos || line[first] == '#') {
-                continue;
-            }
-            line = line.substr(first);
-            Custom w;
-            bool ok = line.size() <= 40; // (about as long as the game's longest, in its box)
-            for (const char c : line) {
-                Key k;
-                ok = ok && KeyOf(c, k);
-                if (ok) {
-                    w.codes += static_cast<char>(k.code);
-                    w.cost += k.cost;
-                }
-            }
-            if (!ok) {
-                skipped++;
-                continue;
-            }
-            w.text = line;
-            out.push_back(std::move(w));
-        }
-        std::stable_sort(out.begin(), out.end(), [](const Custom &a, const Custom &b) { return a.cost < b.cost; });
-        if (skipped) {
-            fprintf(stderr, "totd-words.txt: %d lines left out (over 40 characters, or a character the game has no key for)\n", skipped);
-        }
-        return out;
-    }
-
     // A list's entries: (the number, the text shown, the keys); empty if `d` does not read as a list
     struct Entry {
         uint32_t n;
@@ -304,50 +174,110 @@ namespace {
         return d;
     }
 
-    // Each entry's words the player's: the one of theirs nearest its cost (within a quarter, the least used of those),
-    // so the stages keep their short words first and long ones last. A quiz (an entry flagged above its cost: the
-    // answers) is left as it is
-    bool UseCustom(std::vector<Entry> &entries, std::vector<Custom> &words) {
+    // The word nearest `want` in what it takes to type: within a quarter, the least used of those; none so near, the
+    // nearest. Of those with at most `text` characters and `codes` keys; nullptr if there is none
+    Word *Nearest(std::vector<Word> &words, uint32_t want, size_t text = SIZE_MAX, size_t codes = SIZE_MAX) {
+        const auto off = [&](const Word &w) { return w.cost > want ? w.cost - want : want - w.cost; };
+        const uint32_t slack = std::max<uint32_t>(3, want / 4);
+        Word *best = nullptr, *nearest = nullptr;
+        for (Word &w : words) {
+            if (w.text.size() > text || w.codes.size() > codes) {
+                continue;
+            }
+            if (!nearest || off(w) < off(*nearest)) {
+                nearest = &w;
+            }
+            if (off(w) <= slack && (!best || w.uses < best->uses || (w.uses == best->uses && off(w) < off(*best)))) {
+                best = &w;
+            }
+        }
+        return best ? best : nearest;
+    }
+
+    // Each entry's words the player's, so the stages keep their short words first and long ones last. A quiz (an entry
+    // flagged above its cost: the answers) is left as it is
+    bool UseOwn(std::vector<Entry> &entries, std::vector<Word> &words) {
         for (const Entry &e : entries) {
             if (e.n > 0xFFFF) {
                 return false;
             }
         }
         for (Entry &e : entries) {
-            const uint32_t want = e.n, slack = std::max<uint32_t>(3, want / 4);
-            Custom *best = nullptr;
-            for (Custom &w : words) {
-                const uint32_t off = w.cost > want ? w.cost - want : want - w.cost;
-                if (off > slack) {
-                    continue;
-                }
-                const uint32_t bestOff = best ? (best->cost > want ? best->cost - want : want - best->cost) : 0;
-                if (!best || w.uses < best->uses || (w.uses == best->uses && off < bestOff)) {
-                    best = &w;
-                }
-            }
-            if (!best) {
-                for (Custom &w : words) { // (none near: the nearest)
-                    const uint32_t off = w.cost > want ? w.cost - want : want - w.cost;
-                    if (!best || off < (best->cost > want ? best->cost - want : want - best->cost)) {
-                        best = &w;
-                    }
-                }
-            }
-            best->uses++;
-            e = {best->cost, best->text, best->codes};
+            Word *w = Nearest(words, e.n);
+            w->uses++;
+            e = {w->cost, w->text, w->codes};
         }
         return true;
+    }
+
+    // The first stage's opening words, in no file: two tables in the program itself (copied as it is from the cart's
+    // start to 0x0C020000), entries as a list's but with addresses for offsets. The first has one kana an entry (its
+    // 27th to 66th; letters before and after, then the makers' names), the second two to four (60). Each is changed
+    // where it is, so a word has to fit the room its string had: three letters mostly.
+    constexpr uint32_t kProgram = 0x0C020000;
+    struct Opening {
+        uint32_t table;
+        int first, last;
+    };
+    constexpr Opening kOpening[] = {{0x0C142630, 27, 66}, {0x0C142BC4, 0, 59}};
+    constexpr uint32_t kStringsFrom = 0x0C142EC4, kStringsTo = 0x0C144000;
+
+    int PutOpening(std::vector<uint8_t> &rom, std::vector<Word> &words) {
+        int put = 0;
+        for (const Opening &o : kOpening) {
+            for (int i = o.first; i <= o.last; i++) {
+                uint8_t *e = &rom[o.table - kProgram + static_cast<size_t>(i) * 12];
+                const uint32_t text = Le32(e + 4), codes = Le32(e + 8);
+                if (text < kStringsFrom || codes <= text || codes + 4 > kStringsTo || codes - text > 16) {
+                    continue; // (not the program known)
+                }
+                // (the text's room ends where its keys begin; theirs is their own length, to a multiple of four)
+                char *const textAt = reinterpret_cast<char *>(&rom[text - kProgram]), *const codesAt = reinterpret_cast<char *>(&rom[codes - kProgram]);
+                const size_t textRoom = codes - text, codesRoom = (strnlen(codesAt, 15) / 4 + 1) * 4;
+                Word *w = Nearest(words, Le32(e), textRoom - 1, codesRoom - 1);
+                if (!w) {
+                    continue;
+                }
+                w->uses++;
+                std::memset(textAt, 0, textRoom);
+                std::memset(codesAt, 0, codesRoom);
+                std::memcpy(textAt, w->text.data(), w->text.size());
+                std::memcpy(codesAt, w->codes.data(), w->codes.size());
+                for (int b = 0; b < 4; b++) {
+                    e[b] = static_cast<uint8_t>(w->cost >> (8 * b));
+                }
+                put++;
+            }
+        }
+        return put;
     }
 
 } // namespace
 
 void TotdEnglish(std::vector<uint8_t> &rom, const std::string &folder) {
-    std::string image;
-    const std::vector<std::vector<uint8_t>> dc = rom.size() >= kFreeEnd ? DcLists(folder, image) : std::vector<std::vector<uint8_t>>();
-    const std::filesystem::path words = dc.empty() ? WordsFolder(folder) : std::filesystem::path();
-    std::vector<Custom> custom = CustomWords(folder);
-    if ((dc.empty() && words.empty() && custom.empty()) || rom.size() < kFreeEnd) {
+    if (rom.size() < kFreeEnd) {
+        return;
+    }
+    const totd::Choice choice = totd::ReadChoice(std::filesystem::path(playerFiles) / "words.ini");
+    if (choice.words == "japanese") {
+        return;
+    }
+    const std::filesystem::path set = std::filesystem::path(folder);
+    const totd::English source = totd::FindEnglish(set, choice.english);
+    if (!source.error.empty()) {
+        fprintf(stderr, "totd: no English words: %s\n", source.error.c_str());
+    }
+    totd::WordList list;
+    if (choice.words != "english") {
+        const std::filesystem::path file = choice.words == "own" ? choice.list : totd::ListBeside(set);
+        list = totd::ReadWords(file);
+        if (!list.skipped.empty()) {
+            fprintf(stderr, "totd: %s: %zu lines left out (over 40 characters, or a character the game has no key for)\n",
+                    file.filename().string().c_str(), list.skipped.size());
+        }
+    }
+    std::vector<Word> &custom = list.words;
+    if (!source.found() && custom.empty()) {
         return;
     }
     uint8_t *pvd = &rom[kIso + 16 * kSector];
@@ -367,44 +297,52 @@ void TotdEnglish(std::vector<uint8_t> &rom, const std::string &folder) {
         }
         const std::string name(reinterpret_cast<const char *>(&rom[p + 33]), rom[p + 32]);
         const size_t at = kIso + static_cast<size_t>(Le32(&rom[p + 2])) * kSector, size = Le32(&rom[p + 10]);
-        std::vector<uint8_t> list;
-        if (name[0] == 'S' && name.rfind("SB", 0) != 0 && !dc.empty()) {
+        std::vector<uint8_t> bytes;
+        if (name[0] == 'S' && name.rfind("SB", 0) != 0 && !source.disc.empty()) {
             const int index = DcIndex(name);
             if (index >= 0) {
-                list = Checked(dc[index]);
+                bytes = Checked(source.disc[index]);
             }
-            english += !list.empty();
-        } else if (name[0] == 'S' && name.rfind("SB", 0) != 0 && !words.empty()) {
-            list = PcList(words, name);
-            english += !list.empty();
+            english += !bytes.empty();
+        } else if (name[0] == 'S' && name.rfind("SB", 0) != 0 && !source.folder.empty()) {
+            bytes = PcList(source.folder, name);
+            english += !bytes.empty();
         }
         if (name[0] == 'S' && !custom.empty() && at + size <= rom.size()) {
-            std::vector<Entry> entries = list.empty() ? ReadList(&rom[at], size) : ReadList(list.data(), list.size());
-            if (!entries.empty() && UseCustom(entries, custom)) {
-                list = WriteList(entries);
+            std::vector<Entry> entries = bytes.empty() ? ReadList(&rom[at], size) : ReadList(bytes.data(), bytes.size());
+            if (!entries.empty() && UseOwn(entries, custom)) {
+                bytes = WriteList(entries);
                 own++;
             }
         }
-        if (!list.empty() && free + list.size() <= kFreeEnd) {
-            std::memcpy(&rom[free], list.data(), list.size());
+        if (!bytes.empty() && free + bytes.size() <= kFreeEnd) {
+            std::memcpy(&rom[free], bytes.data(), bytes.size());
             Both32(&rom[p + 2], static_cast<uint32_t>((free - kIso) / kSector));
-            Both32(&rom[p + 10], static_cast<uint32_t>(list.size()));
-            free = kIso + ((free - kIso + list.size() + kSector - 1) / kSector) * kSector;
-        } else if (!list.empty()) {
+            Both32(&rom[p + 10], static_cast<uint32_t>(bytes.size()));
+            free = kIso + ((free - kIso + bytes.size() + kSector - 1) / kSector) * kSector;
+        } else if (!bytes.empty()) {
             fprintf(stderr, "totd: no room for %s\n", name.c_str());
         }
         p += length;
     }
     Both32(pvd + 80, static_cast<uint32_t>((free - kIso) / kSector));
+    // (the opening: the player's words, else the shortest of the English ones)
+    if (custom.empty()) {
+        std::vector<uint8_t> shortest = !source.disc.empty() ? Checked(source.disc[0]) : PcList(source.folder, "S000L010.BIN");
+        std::vector<Word> words;
+        for (const Entry &e : ReadList(shortest.data(), shortest.size())) {
+            words.push_back({e.text, e.codes, e.n});
+        }
+        PutOpening(rom, words);
+    } else {
+        PutOpening(rom, custom);
+    }
     if (english) {
-        fprintf(stderr, "totd: %d word lists in English from %s\n", english, dc.empty() ? words.string().c_str() : image.c_str());
+        fprintf(stderr, "totd: %d word lists in English from %s\n", english, source.from.string().c_str());
     }
     if (own) {
-        int used = 0;
-        for (const Custom &w : custom) {
-            used += w.uses > 0;
-        }
-        fprintf(stderr, "totd: %d word lists from totd-words.txt (%d of its %zu words used)\n", own, used, custom.size());
+        const auto used = std::count_if(custom.begin(), custom.end(), [](const Word &w) { return w.uses > 0; });
+        fprintf(stderr, "totd: %d word lists from the player's own (%d of its %zu words used)\n", own, static_cast<int>(used), custom.size());
     }
 }
 

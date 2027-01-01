@@ -520,6 +520,8 @@ int main(int argc, char **argv) {
     // being typed, the first word the game is waiting for (a record of two pointers, to the text shown and its codes,
     // then the romaji or English to type as capitals) is typed as player 1
     bool autoType = false;
+    std::string autoLast;
+    int autoSame = 0;
     struct Poke {
         uint64_t from, count;
         uint32_t address;
@@ -640,6 +642,8 @@ int main(int argc, char **argv) {
             }
             typings.push_back({strtoull(v.substr(0, one).c_str(), nullptr, 0), atoi(v.substr(one + 1, two - one - 1).c_str()) == 2 ? 1 : 0,
                                v.substr(two + 1)});
+        } else if (a == "--player-files") {
+            playerFiles = next(); // (the game's own folder: runtime/romset.h)
         } else if (a == "--auto-type") {
             autoType = true;
         } else if (a == "--press") {
@@ -1211,7 +1215,11 @@ int main(int argc, char **argv) {
                     text += c == ' ' ? '_' : c;
                 }
                 if (!text.empty() && k < o + 72 && !ram[k]) {
-                    typings.push_back({f + 1, 0, text});
+                    // (the same word again and again: another word, begun by a key too many, holds the keyboard. Every
+                    // letter in turn ends it)
+                    autoSame = text == autoLast ? autoSame + 1 : 0;
+                    autoLast = text;
+                    typings.push_back({f + 1, 0, autoSame % 6 == 5 ? "abcdefghijklmnopqrstuvwxyz" : text});
                     printf("auto-type %llu %s\n", static_cast<unsigned long long>(f), text.c_str());
                     busy = true;
                 }
