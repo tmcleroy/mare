@@ -2809,6 +2809,17 @@ struct FrontView {
                 }
             }
         }
+        // (the one the CRT launcher was left on, recomp-common's crt_launcher.cpp: chosen here too)
+        if (const std::string id = std::exchange(app.crt_.left_on, std::string()); !id.empty()) {
+            for (size_t which = 0; which < app.slots_.size(); which++) {
+                if (app.slots_[which]->id == id && own_card(which)) {
+                    choose(which);
+                }
+            }
+        }
+        if (pick != SIZE_MAX && app.prefs_.get("big_picture", "game") != app.slots_[pick]->id) {
+            app.prefs_.set("big_picture", "game", app.slots_[pick]->id); // (the one the CRT launcher opens on)
+        }
     }
     // (a screenshot's are still, unless MARE_SHAPES_MOVE is set, for checks: then a thirtieth of a second goes by each frame)
     void backdrop(ImVec2 at, ImVec2 whole) {
