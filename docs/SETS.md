@@ -5,6 +5,7 @@ MARE has no game in it: you need your own copy of each game's set. They are the 
 
 - **Board's set**: needed too when the game's set doesn't have the board's own files in it (a "split" or "merged" collection has them
   apart). Put it in the same folder.
+- **Merged collections**: a game kept inside another version's set is found there too (Bloody Roar in `beastrzr.zip`, say).
 - **Disc or card**: a `.chd`, in a folder named after the set beside the zip, as MAME has it: `ikaruga.zip` and `ikaruga/gdl-0010.chd`.
 - Capcom's ZN games (board's set `coh1000c` or `coh3002c`) use `qsound.zip` beside them for the sound's true stereo. They play without it.
 - Another version of the same game is another set, and is refused: the launcher says so on the game's page.
@@ -15,7 +16,7 @@ This page is made by `tools/set_list.py` from the games' settings.
 | Game | Version | Set | Board's set | Disc or card |
 |---|---|---|---|---|
 | Akatsuki Blitzkampf | Akatsuki Blitzkampf Ausf. Achse (Japan) | `ausfache` |  |  |
-| Bloody Roar | Bloody Roar (Japan, Jun 21 1997) | `bldyroar` | `coh1002e` |  |
+| Bloody Roar | Bloody Roar (Japan, Jun 21 1997) | `bldyroar` | `beastrzr` and `coh1002e` |  |
 | Bloody Roar 2 | Bloody Roar 2 (World) | `bldyror2` | `coh1002e` |  |
 | Border Down | Border Down (Rev. A) (GDL-0023A) | `bdrdown` |  | `bdrdown/gdl-0023a.chd` |
 | Brave Blade | Brave Blade (World) | `brvblade` | `coh1002m` |  |
@@ -29,12 +30,12 @@ This page is made by `tools/set_list.py` from the games' settings.
 | Dead or Alive 2 Millennium | Dead or Alive 2 Millennium | `doa2m` |  |  |
 | Dolphin Blue | Dolphin Blue (Atomiswave) | `dolphin` |  |  |
 | Ehrgeiz | Ehrgeiz (World, EG2/VER.A) | `ehrgeiz` |  |  |
-| Fighters' Impact | Fighters' Impact (Ver 2.02O) | `ftimpact` | `coh1000t` |  |
+| Fighters' Impact | Fighters' Impact (Ver 2.02O) | `ftimpact` | `ftimpcta` and `coh1000t` |  |
 | Fighting Layer | Fighting Layer (Asia, FTL3/VER.A) | `fgtlayer` |  |  |
 | Final Fight Revenge | Final Fight Revenge (JUET 990930 V1.100) | `ffreveng` | `stvbios` |  |
 | Fist of the North Star | Fist of the North Star / Hokuto no Ken (Atomiswave) | `fotns` |  |  |
 | Flame Gunner | Flame Gunner (Export) | `flamegun` | `coh1002m` |  |
-| G-Darius | G-Darius (Ver 2.02O) | `gdarius` | `coh1000t` |  |
+| G-Darius | G-Darius (Ver 2.02O) | `gdarius` | `gdarius2` and `coh1000t` |  |
 | Groove on Fight | Groove on Fight: Gouketsuji Ichizoku 3 (Japan 970416 V1.001) | `groovef` | `stvbios` |  |
 | Guilty Gear Isuka | Guilty Gear Isuka (Atomiswave) | `ggisuka` |  |  |
 | Guilty Gear XX | Guilty Gear XX (GDL-0011) | `ggxx` |  | `ggxx/gdl-0011.chd` |

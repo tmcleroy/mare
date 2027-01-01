@@ -9,6 +9,7 @@
 
 #include "../recomp-common/archive.h"
 
+#include <algorithm>
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -308,6 +309,18 @@ bool LoadNaomiSet(const std::string &where, const GameConfig &config, Naomi &nao
     if (files.archives.empty()) {
         error = "no " + get("rom_set") + ".zip or .7z in " + folder + needed;
         return false;
+    }
+    // (NAOMICOMP_NO_BIOS=1, for checks: the BIOS sets' files left out, as for a player who has only the game's own set.
+    // A full set holds them too, and hides what goes wrong without them)
+    if (getenv("NAOMICOMP_NO_BIOS")) {
+        std::vector<uint32_t> left{kMieFirmware, 0xfea29cbbu, 0x3ea24b6au, 0xd3e80a9fu, 0x719b2b0bu};
+        left.insert(left.end(), std::begin(kHotd2Bioses), std::end(kHotd2Bioses));
+        left.insert(left.end(), std::begin(kBioses), std::end(kBioses));
+        for (recomp::Archive &archive : files.archives) {
+            std::erase_if(archive.entries, [&](const recomp::Archive::Entry &e) {
+                return e.hasCrc && std::find(left.begin(), left.end(), e.crc) != left.end();
+            });
+        }
     }
     std::vector<uint8_t> data;
     if (atomiswave) {

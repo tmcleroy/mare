@@ -489,10 +489,10 @@ void Elan::Light(const Transform &t, LitVertices &v, uint32_t count) {
                     }
                 }
                 if (spot) {
-                    // (the light's own direction is the opposite of `direction`)
+                    // (`dir` and `direction` both point back towards the light: the same way along the middle of its cone)
                     const float angleA = l.angleA, angleB = l.angleB, d0 = l.direction[0], d1 = l.direction[1], d2 = l.direction[2];
                     for (uint32_t i = 0; i < n; i++) {
-                        const float along = -(dir[0][i] * d0 + dir[1][i] * d1 + dir[2][i] * d2);
+                        const float along = dir[0][i] * d0 + dir[1][i] * d1 + dir[2][i] * d2;
                         const float cosine = 1.f - (along > 0.f ? along : 0.f);
                         const float x = cosine * angleB + angleA, low = x > 0.f ? x : 0.f;
                         scale[i] = low < 1.f ? low : 1.f;

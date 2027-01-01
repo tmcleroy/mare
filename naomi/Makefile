@@ -38,7 +38,7 @@ CCACHE_ARGS := -UCMAKE_C_COMPILER_LAUNCHER -UCMAKE_CXX_COMPILER_LAUNCHER
 endif
 export CCACHE_ARGS
 GAMES := $(notdir $(patsubst %/game.cfg,%,$(wildcard games/*/game.cfg)))
-TESTS := sh4_test replay_head_test state_file_test mie_reply_test socd_test maple_keys_test netplay_test first_to_test online_taps_test game_speed_test frame_data_test frame_data_lines_test held_at_start_test first_picture_test auto_picture_test sound_beside_test hud_cover_test dummy_menu_test gun_sight_test light_gun_test kept_tiles_test see_through_order_test ta_passes_test
+TESTS := sh4_test replay_head_test state_file_test mie_reply_test socd_test maple_keys_test netplay_test first_to_test online_taps_test game_speed_test frame_data_test frame_data_lines_test held_at_start_test first_picture_test auto_picture_test sound_beside_test hud_cover_test dummy_menu_test gun_sight_test light_gun_test kept_tiles_test see_through_order_test ta_passes_test cone_light_test
 
 .PHONY: all game games launcher collection app check check-rewrites check-online check-sound-back check-common check-catalog audit tests
 
