@@ -50,6 +50,7 @@ What a player notices, newest first.
 - **Import from another app** (Settings > Backups): copies ROM locations, settings, saves, replays, scenes and your own covers from CPS-2 Recomp, SF3comp,
   Neogecomp or Spelunkomp, for the games MARE has. That app's files stay as they are, and a backup is made first.
 - **Backups**: with no backup yet, Settings says when one is made, in place of a greyed Choose button. A backup copied into the folder shows up at once.
+- **CRT output with an LCD beside the CRT** (Windows): games no longer open on the LCD.
 
 ## 0.1.0-alpha.1: the first alpha
 
