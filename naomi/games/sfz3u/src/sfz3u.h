@@ -152,9 +152,13 @@ inline constexpr const char *kButtonNames[6] = {"LP", "MP", "HP", "LK", "MK", "H
 
 } // namespace naomicomp::sfz3u
 
+namespace naomicomp::colours {
+struct Description;
+}
 namespace naomicomp::model {
 struct Description;
 }
 namespace naomicomp::sfz3u {
-const model::Description &Viewer(); // the model viewer's facts (model.cpp)
+const model::Description &Viewer();     // the model viewer's facts (model.cpp)
+const colours::Description &Colours();  // the colour editor's facts (model.cpp)
 }

@@ -13,11 +13,13 @@
 // 20; the HUD and the credits are at 15 and nearer (a vertex's z), the fighters at 4 to 14, their shadows just over 4, black;
 // the stage is 8-bit textures.
 #include "../../../machine/naomi.h"
+#include "../../../runtime/colours.h"
 #include "../../../runtime/model.h"
 #include "kofxi.h"
 #include "records.h"
 
 #include <algorithm>
+#include <array>
 #include <cstring>
 #include <iterator>
 #include <utility>
@@ -212,6 +214,35 @@ namespace {
             y = static_cast<float>(Get<int16_t>(naomi, object + kDown) - Get<int16_t>(naomi, kViewTop));
         }
     }
+
+    // Cached 4-set (A/B/C/D) row-0 ARGB1555 palettes per character, captured when the game's palette loader
+    // (0x8C0CF258) copies a character's freshly loaded palette file into the active slot buffer (0x8C3654BC).
+    constexpr uint32_t kPaletteCopy = 0x8C0CF258u;
+    constexpr uint32_t kActivePalettes = 0x8C3654BCu; // 6 slots x 0x200 bytes (16 rows x 16 ARGB1555 colors)
+    constexpr uint32_t kMemberColour = 0x05;          // member record byte: 0..3 (A, B, C, D)
+    std::array<std::array<uint16_t, 4 * colours::kInRow>, kCharacters> g_palettes{};
+    std::array<bool, kCharacters> g_hasPalette{};
+
+    bool AtPaletteCopy(SH4 &c, void *context) {
+        auto &naomi = *static_cast<Naomi *>(context);
+        const uint32_t buf = c.R[4];
+        const uint32_t slot = c.R[5] & 0xFFu;
+        if (slot < 6 && InRam(buf) && InRam(buf + 4 * 0x200u - 2)) {
+            const int side = static_cast<int>(slot / 3);
+            const int member = static_cast<int>(slot % 3);
+            const uint8_t ch = Get<uint8_t>(naomi, Team(side) + kMembers + static_cast<uint32_t>(member) * kMemberSize + kCharacter);
+            if (ch < kCharacters) {
+                for (int set = 0; set < 4; set++) {
+                    for (int i = 0; i < colours::kInRow; i++) {
+                        g_palettes[ch][static_cast<size_t>(set * colours::kInRow + i)] =
+                            Get<uint16_t>(naomi, buf + static_cast<uint32_t>(set * 0x200 + i * 2));
+                    }
+                }
+                g_hasPalette[ch] = true;
+            }
+        }
+        return false;
+    }
 } // namespace
 
 const model::Description &Viewer() {
@@ -234,6 +265,67 @@ const model::Description &Viewer() {
         m.part = Part;
         m.anchor = Anchor;
         return m;
+    }();
+    return d;
+}
+
+void OnBoardColours(Naomi &naomi) {
+    naomi.cpu.SetNativeCall(kPaletteCopy, AtPaletteCopy, &naomi);
+}
+
+const colours::Description &Colours() {
+    static const colours::Description d = [] {
+        colours::Description c;
+        c.sets = {"A", "B", "C", "D"};
+        c.format = colours::Format::Argb1555;
+        c.rows = 0x01; // 1 row of 16 colors per fighter (PVR rows 2, 8, 14 for P1; 20, 26, 32 for P2)
+        c.slots = [](Naomi &naomi) {
+            std::vector<colours::Description::Slot> out;
+            if (Get<uint8_t>(naomi, kKind) != kKindGame || Get<uint8_t>(naomi, kScene) != kSceneMatch ||
+                Get<uint8_t>(naomi, kSettingUp) != 0) {
+                return out;
+            }
+            for (int side = 0; side < 2; side++) {
+                for (int member = 0; member < kMembersEach; member++) {
+                    const uint32_t rec = Team(side) + kMembers + static_cast<uint32_t>(member) * kMemberSize;
+                    const int ch = Get<uint8_t>(naomi, rec + kCharacter);
+                    const int col = Get<uint8_t>(naomi, rec + kMemberColour);
+                    const int slot = side * kMembersEach + member;
+                    if (ch < kCharacters && col < 4) {
+                        out.push_back({side, ch, col, 2 + slot * 6, 0});
+                    }
+                }
+            }
+            return out;
+        };
+        c.palette = [](Naomi &naomi, int character, int set, int row, uint32_t out[colours::kInRow]) {
+            if (character < 0 || character >= kCharacters || set < 0 || set >= 4 || row != 0) {
+                return false;
+            }
+            if (g_hasPalette[static_cast<size_t>(character)]) {
+                for (int i = 0; i < colours::kInRow; i++) {
+                    out[i] = colours::Unpack(g_palettes[static_cast<size_t>(character)][static_cast<size_t>(set * colours::kInRow + i)],
+                                             colours::Format::Argb1555);
+                }
+                return true;
+            }
+            // Fallback (e.g. mid-fight state loaded before kPaletteCopy ran for this character): read active slot buffer.
+            for (int side = 0; side < 2; side++) {
+                for (int member = 0; member < kMembersEach; member++) {
+                    const uint32_t rec = Team(side) + kMembers + static_cast<uint32_t>(member) * kMemberSize;
+                    if (Get<uint8_t>(naomi, rec + kCharacter) == character && Get<uint8_t>(naomi, rec + kMemberColour) == set) {
+                        const int slot = side * kMembersEach + member;
+                        const uint32_t at = kActivePalettes + static_cast<uint32_t>(slot * 0x200);
+                        for (int i = 0; i < colours::kInRow; i++) {
+                            out[i] = colours::Unpack(Get<uint16_t>(naomi, at + static_cast<uint32_t>(i * 2)), colours::Format::Argb1555);
+                        }
+                        return true;
+                    }
+                }
+            }
+            return false;
+        };
+        return c;
     }();
     return d;
 }

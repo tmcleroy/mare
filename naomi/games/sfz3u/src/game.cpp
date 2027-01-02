@@ -536,6 +536,7 @@ const Game &ThisGame() {
         g.afterFrame = AfterFrame;
         g.session = &Session();
         g.model = &sf::Viewer();
+        g.colours = &sf::Colours();
         g.matchResult = MatchResult;
         g.versus = Versus;
         // (a replay's side the computer plays, taken over: its controls the player's, runtime/game.h)

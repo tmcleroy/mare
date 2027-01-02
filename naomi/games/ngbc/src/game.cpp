@@ -196,6 +196,7 @@ namespace {
     }
     void OnBoard(Naomi &naomi) {
         naomi.cpu.SetNativeCall(nb::kTestedDone, AtTestedDone, &naomi);
+        nb::OnBoardColours(naomi);
     }
     bool AttackOut(Naomi &naomi, uint32_t object) {
         bool out = false;
@@ -755,6 +756,7 @@ const Game &ThisGame() {
         g.onBoard = OnBoard;
         g.session = &Session();
         g.model = &nb::Viewer();
+        g.colours = &nb::Colours();
         g.matchResult = MatchResult;
         g.versus = Versus;
         // (a replay's side the computer plays, taken over: its controls the player's, runtime/game.h)

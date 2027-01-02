@@ -220,9 +220,17 @@ inline constexpr const char *kButtonNames[6] = {"A", "C", "E", "B", "D", ""};
 
 } // namespace naomicomp::ngbc
 
+namespace naomicomp {
+class Naomi;
+}
+namespace naomicomp::colours {
+struct Description;
+}
 namespace naomicomp::model {
 struct Description;
 }
 namespace naomicomp::ngbc {
-const model::Description &Viewer(); // the model viewer's facts (model.cpp)
+const model::Description &Viewer();     // the model viewer's facts (model.cpp)
+const colours::Description &Colours();  // the colour editor's facts (model.cpp)
+void OnBoardColours(Naomi &naomi);      // hooks the palette loader to cache all 4 sets (model.cpp)
 }
