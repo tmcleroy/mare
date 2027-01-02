@@ -296,21 +296,24 @@ void pictures_part(float width) {
 #endif
     if (a->collection_->scene_viewer && !recomp::scenes::Shipped(a->program_folder_, a->collection_->scene_viewer).empty()) {
         ui::gap(28);
-        a->saved_look();
-        const std::string game = std::exchange(a->saved_game_, ""); // (every game's here: the one game is the Recordings page's)
-        a->scenes_card(width, [&] {
+        layout::section("3D SCENES"); // (those saved are on the Captures page)
+        ui::gap(10);
+        layout::Card card(width);
+        bool any = false;
 #ifndef __ANDROID__
-            if (viewer) {
-                layout::inset_separator(width);
-                a->tool_row(*viewer, width);
-            }
+        if (viewer) {
+            a->tool_row(*viewer, width);
+            any = true;
+        }
 #endif
-            for (const App::FeatureRow &row : game_rows({"scene_clip_length"})) {
+        for (const App::FeatureRow &row : game_rows({"scene_clip_length"})) {
+            if (any) {
                 layout::inset_separator(width);
-                draw_game_row(width, row);
             }
-        });
-        a->saved_game_ = game;
+            any = true;
+            draw_game_row(width, row);
+        }
+        card.end();
     }
 }
 

@@ -13,6 +13,10 @@ What a player notices, newest first.
 - **Games is the launcher's one page of games**: Home, My Games and Catalog are now one. What you played last is at the top, and "more available" shows
   the games you haven't installed. Search looks through all of them.
 - **Groups**: Favorites, Recently played, and your collections and saved views in one place. Any of them can be pinned to the left menu. What you had is kept.
+- **Drag groups into your own order**, in the left menu or on the Groups page. Both show the same order.
+- **Full screen or a window, beside Play**: the Full screen switch is in a game's details too, not only in Settings > Games. It is one for every game.
+- **Captures**, where Recordings was in the left menu: your recordings, 3D scenes and clips, videos, and screenshots, GIFs and folders of exported pictures,
+  from every game or from one. Press one to open it, or show it in its folder. The saved scenes were in Settings > Pictures.
 - **Tags**: press a heading of By genre, By series and the others to see only those games, then Save as a group. In a game's details the players and the
   extras (Online play, Training mode...) can be pressed too, as the genre and developer could.
 - **Clearer cards**: a game that isn't installed is faded and has an Install program button; one without its ROM set is dimmed.
@@ -23,6 +27,7 @@ What a player notices, newest first.
 - **The Typing of the Dead: choose your words** on its page in MARE: Japanese, English from your US Dreamcast disc, or lists of your own. It says whether
   the disc was found, how many of your words the game can use, and which lines it skips.
 - **The Typing of the Dead**: the first stage's opening words are in English too, or from your own list.
+- **The Typing of the Dead** has Console features and Translation among its extras, for its English words from the Dreamcast disc.
 - **Install only the games you play**: the new starter package is the launcher alone. **Install program** on a game gets MARE's program for it, a few MB
   (ROM not included), and **Remove program…** takes it away again, keeping saves and settings. Updates leave out the games you haven't installed.
   The full package is still there.

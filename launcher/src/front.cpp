@@ -8,6 +8,7 @@
 //
 //   Games      the installed ones, what was played last over them; a search or the Status filter has every game
 //   Groups     Favorites, Recently played and the player's own (lists.inc), each of which can be pinned to the left menu
+//   Captures   the recordings, 3D scenes, videos and pictures the games saved (captures.inc)
 //   the pane   the game chosen: its picture, version, controls, extras, ROM set; Play and Stop
 //
 // Kept in launcher.ini [mare]: look (dark, light, system), shapes (rising, falling, bouncing, still, off), open (games), size, view (list), pick, details,
@@ -34,6 +35,7 @@
 #include <utility>
 
 #include "backups.h"
+#include "captures.h"
 #include "covers.h"
 #include "front_draw.h"
 #include "game_mode.h"
@@ -1760,6 +1762,28 @@ struct FrontView {
         }
     }
 
+    // How Play starts it: full screen or in a window (Settings > Games has the same switch, one for every game)
+    void full_screen_row(App::Slot &slot, ImVec2 &p, float wide) {
+        const auto &display = slot.about->display;
+        const auto full = std::find_if(display.begin(), display.end(), [](const launcher::Toggle &one) { return std::strcmp(one.key, "fullscreen") == 0; });
+        if (!slot.has_program() || full == display.end()) {
+            return;
+        }
+        const bool on = a->toggle_on(slot, *full);
+        const float tall = px(42);
+        const Hit h = hit("##fullscreen", p, ImVec2(wide, tall), 13);
+        d->AddRectFilled(p, p + ImVec2(wide, tall), h.hovered ? c.btn : c.tile, px(13));
+        text(d, Face::Medium, 14.5f, p + ImVec2(px(14), px(12)), c.ink, fitted(Face::Medium, 14.5f, Tr(full->title), wide - px(80)));
+        const ImVec2 knob(px(40), px(22)), at = p + ImVec2(wide - px(12) - knob.x, (tall - knob.y) / 2);
+        d->AddRectFilled(at, at + knob, on ? c.hot : c.line, knob.y / 2);
+        d->AddCircleFilled(at + ImVec2(on ? knob.x - knob.y / 2 : knob.y / 2, knob.y / 2), px(8), on ? c.onhot : c.soft);
+        hint(h, Tr("For every game. F11 switches while you play."));
+        if (h.pressed) {
+            a->set_toggle(slot, *full, !on);
+        }
+        p.y += tall + px(12);
+    }
+
     void details(ImVec2 at, ImVec2 box) {
         d->AddRectFilled(at, at + box, c.pane, px(20));
         random_button(at + ImVec2(px(16), px(12)));
@@ -1872,6 +1896,7 @@ struct FrontView {
             p.y += px(30 + 18);
         }
         play_row(base, which, p, wide);
+        full_screen_row(slot, p, wide);
         const auto note = [&](const std::string &words, ImU32 ink) {
             const float tall = measure(Face::Regular, 14, words, wide - px(28)).y + px(24);
             d->AddRectFilled(p, p + ImVec2(wide, tall), c.tile, px(15));
@@ -1926,6 +1951,8 @@ struct FrontView {
             }
             if (page_link("##recordings", rec_label, x, p.y, true)) {
                 a->saved_game_ = kept ? slot.id : "";
+                saved_tab = Saved::Recordings;
+                saved_tab_chosen = true;
                 go(Place::Replays);
             }
             p.y += px(36 + 12);
@@ -2052,61 +2079,6 @@ struct FrontView {
         a->prefs_.save();
     }
 
-    float replays_wide = 0; // (its list's, as last drawn: less where it has a scroll bar)
-    void replays(ImVec2 at, ImVec2 box) {
-        // (the row that turns the pages stays at the foot, the list scrolls over it)
-        const float room = replays_wide > 0 ? std::min(replays_wide, box.x - px(56)) : std::min(box.x - px(56), px(900)), row = ui::pages_height(a->replays_total_, room);
-        const float foot = row > 0 ? row + px(26) : 0;
-        const ImVec2 below = at + ImVec2(0, box.y - foot);
-        const auto pages = [&] {
-            if (foot > 0) {
-                d->AddLine(below + ImVec2(px(28), 0), below + ImVec2(px(28) + room, 0), ui::palette().separator, px(1));
-                inside("##replays-foot", below, ImVec2(box.x, foot), ImVec2(px(28), px(13)), ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
-                a->replays_pages(room);
-                outside();
-            }
-        };
-        inside("##replays", at, box - ImVec2(0, foot), ImVec2(px(28), px(22)));
-        a->saved_look();
-        const ImVec2 p = ImGui::GetCursorScreenPos();
-        const float wide = std::min(ImGui::GetContentRegionAvail().x, px(900));
-        text(d, Face::Bold, 27, p, c.ink, Tr("Recordings"));
-        ImGui::SetCursorScreenPos(p + ImVec2(0, px(46)));
-        if (a->saved_known_ && std::none_of(a->saved_.replays.begin(), a->saved_.replays.end(), [&](const auto &one) { return a->saved_shown(one.slot); })) {
-            a->replays_total_ = 0;
-            const ImVec2 middle = at + box / 2 - ImVec2(0, px(40));
-            icon(d, mare::kReplay, middle, px(56), c.dim, 1.6f);
-            const char *head = Tr("No recordings yet");
-            const char *under = Tr("Turn on Save all recordings in a game's menu, under Recordings.");
-            const float room = box.x - px(56);
-            text(d, Face::Bold, 20, middle + ImVec2(-measure(Face::Bold, 20, head).x / 2, px(46)), c.ink, head);
-            const ImVec2 line = measure(Face::Regular, 15, under, room);
-            text(d, Face::Regular, 15, middle + ImVec2(-line.x / 2, px(78)), c.soft, under, room);
-            focus_replays = false;
-            outside();
-            return;
-        }
-        if (focus_replays) { // (Right, from the rail)
-            ImGui::SetScrollY(0);
-            ui::focus_next_item();
-            focus_replays = false;
-        }
-        layout::sections().untitled = Tr("Recordings"); // (App's own heading, left out: the page has its title)
-        replays_wide = wide;
-        a->replays_card(wide, false);
-        layout::sections().untitled.clear();
-        layout::sections().all.clear();
-        if (!a->saved_game_.empty()) {
-            const ImVec2 under = ImGui::GetCursorScreenPos() + ImVec2(0, px(14));
-            if (link("##every", Tr("Show every game's"), under)) {
-                a->saved_game_.clear();
-            }
-            room_to(under.y + px(30));
-        }
-        outside();
-        pages();
-    }
-
     bool focus_replays = false;
     std::string ring_rail; // (the rail's place the ring is on: ring_log)
     // From what is to its right, the ring comes to the rail at the place shown, not at the one level with it
@@ -2125,17 +2097,14 @@ struct FrontView {
     std::vector<Way> rail_ways() const {
         std::vector<Way> ways = {{"##mine", Tr("Games"), &mare::kPad, Place::Mine, Page::Library, ""},
                                  {"##collections", Tr("Groups"), &mare::kStack, Place::Collections, Page::Library, ""}};
-        for (const Built &one : kBuilt) {
-            if (built_pinned(one)) {
-                ways.push_back({std::string("##") + one.key, Tr(one.name), &mare::kStack, one.place, Page::Library, one.id});
+        for (const Group &one : groups()) {
+            if (one.built && built_pinned(*one.built)) {
+                ways.push_back({std::string("##") + one.built->key, Tr(one.built->name), &mare::kStack, one.built->place, Page::Library, one.id});
+            } else if (one.list && one.list->rail) {
+                ways.push_back({"##" + one.id, one.list->name, &mare::kStack, Place::List, Page::Library, one.id});
             }
         }
-        for (const List &one : kept.all) {
-            if (one.rail) {
-                ways.push_back({"##" + one.id, one.name, &mare::kStack, Place::List, Page::Library, one.id});
-            }
-        }
-        ways.push_back({"##replays", Tr("Recordings"), &mare::kReplay, Place::Replays, Page::Library, ""});
+        ways.push_back({"##replays", Tr("Captures"), &mare::kPicture, Place::Replays, Page::Library, ""});
         ways.push_back({"##online", Tr("Online"), &mare::kNet, Place::Mine, Page::Online, ""});
         ways.push_back({"##settings", Tr("Settings"), &mare::kCog, Place::Mine, Page::Features, ""});
         return ways;
@@ -2195,6 +2164,11 @@ struct FrontView {
         const auto place_of = [&](const Way &one, const ImVec2 b, const ImVec2 area) {
             const bool on = shown_now(one) || (!pinned && page == Page::Library && group_open() && one.to == Place::Collections);
             const Hit h = hit(one.id.c_str(), b, area, 17, on || !coming);
+            const bool moved = !one.list.empty() && drag_group(one.list, true, b);
+            if (!one.list.empty() && dragging(true)) {
+                drag_past(one.list, b, area);
+            }
+            const int first_drawn = d->VtxBuffer.Size;
             if (h.nav) {
                 ring_rail = one.id.substr(2);
             }
@@ -2222,6 +2196,10 @@ struct FrontView {
             } else {
                 icon(d, *one.what, b + area / 2, std::min(px(24), area.x * .7f), on ? c.hot : h.hovered ? c.ink : c.soft);
             }
+            if (moved) {
+                faint(first_drawn);
+                return;
+            }
             const ImVec2 beside = b + ImVec2(area.x + px(12), area.y / 2); // (not over the next tab)
             hint(h, one.name.c_str(), &beside);
             if (h.pressed) {
@@ -2231,9 +2209,13 @@ struct FrontView {
         int top_n = 0, low_n = 0;
         const int pins = static_cast<int>(ways.size()) - count, low = count - kRailTop;
         bool strip = false;
+        std::map<std::string, ImVec2> pins_at;
         for (const Way &one : ways) {
             if (one.list.empty()) {
                 if (strip) {
+                    if (dragging(true)) {
+                        drag_scroll();
+                    }
                     outside();
                     strip = false;
                 }
@@ -2248,9 +2230,32 @@ struct FrontView {
                 }
                 const ImVec2 from = ImGui::GetCursorScreenPos();
                 place_of(one, from, ImVec2(box.x - px(18), pin_h - px(6)));
+                pins_at[one.list] = from;
                 ImGui::SetCursorScreenPos(from + ImVec2(0, pin_h));
                 focus_part = false;
             }
+        }
+        if (dragging(true)) {
+            const float pin_w = box.x - px(18);
+            const auto held = std::find_if(ways.begin(), ways.end(), [&](const Way &one) { return one.list == dragged.id; });
+            if (held != ways.end()) {
+                ImDrawList *under = std::exchange(d, ImGui::GetForegroundDrawList());
+                const ImVec2 b = ImGui::GetIO().MousePos - dragged.held, area(pin_w, pin_h - px(6));
+                d->AddRectFilled(b, b + area, c.btn, px(17));
+                d->AddRect(b, b + area, c.hot, px(17), px(2));
+                pile(held->to == Place::List ? games_of(held->list) : built_games(held->to), b + ImVec2(px(9), px(7)), ImVec2(area.x - px(18), px(36)));
+                const std::string words = fitted(Face::Medium, 11, held->name, area.x - px(8));
+                text(d, Face::Medium, 11, b + ImVec2((area.x - measure(Face::Medium, 11, words).x) / 2, px(47)), c.ink, words);
+                d = under;
+            }
+            // (over the one held, which covers most of the menu's width)
+            const auto mark = pins_at.find(dragged.other);
+            if (mark != pins_at.end() && dragged.other != dragged.id) {
+                // (an end scrolled out of sight is where it will be scrolled to)
+                const float y = std::clamp(mark->second.y + (dragged.after ? pin_h - px(3) : -px(3)), middle_y + px(3), middle_y + middle_h);
+                ImGui::GetForegroundDrawList()->AddRectFilled(ImVec2(mark->second.x, y - px(1.5f)), ImVec2(mark->second.x + pin_w, y + px(1.5f)), c.hot, px(2));
+            }
+            drag_end(true);
         }
         focus_rail = false;
     }
@@ -2865,6 +2870,7 @@ struct FrontView {
     // ---- Big Picture
 
 #include "lists.inc"
+#include "captures.inc"
 #include "front_big.inc"
 #include "lists_big.inc"
 #include "cover_chooser.inc"
@@ -3046,7 +3052,7 @@ struct FrontView {
                     d = ImGui::GetWindowDrawList();
                 }
             } else {
-                place == Place::Replays ? replays(main_at, main) : place == Place::Collections ? collections(main_at, main) : games(main_at, main);
+                place == Place::Replays ? captures_page(main_at, main) : place == Place::Collections ? collections(main_at, main) : games(main_at, main);
                 app.browser(); // (a gamepad's file browser, which App's own pages draw for themselves)
                 if (app.room_url()) {
                     app.follow_room(false);
