@@ -227,7 +227,8 @@ public:
     std::function<bool(const Pvr &, std::vector<uint32_t> &)> onScene;
     // Custom colors (runtime/colours.h): overlays the player's colors onto PVR palette RAM (regs[0x400..0x7FF]) only
     // while a frame is drawn, restored right after so nothing of the board's state changes (false: nothing changed)
-    std::function<bool(Naomi &, Pvr &)> onPalette;
+    // The last two arguments are the original palette and an optional replacement list for drawing only.
+    std::function<bool(Naomi &, Pvr &, const uint32_t *, std::vector<uint32_t> &)> onPalette;
     bool readPicture = true;
     // Whether a render into a texture (FB_W_SOF1's bit 24) is drawn by DrawSoft even with onRender set: a frontend whose
     // renderer keeps its pictures to itself (the GPU's) needs it in video memory, where the game's next scene reads it

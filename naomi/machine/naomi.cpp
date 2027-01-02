@@ -970,7 +970,8 @@ void Naomi::Write(uint32_t a, uint64_t v, unsigned size) {
                     bool paletteSwapped = false;
                     if (onPalette && !(source.regs[0x060 >> 2] & 0x01000000u)) {
                         std::copy_n(&source.regs[0x400], 1024, savedPalette.begin());
-                        if (onPalette(*this, source)) {
+                        m_sceneKept.clear();
+                        if (onPalette(*this, source, savedPalette.data(), m_sceneKept)) {
                             paletteSwapped = true;
                             if (!std::equal(&source.regs[0x400], &source.regs[0x400] + 1024, m_recolourLast.begin())) {
                                 std::copy_n(&source.regs[0x400], 1024, m_recolourLast.begin());
@@ -986,6 +987,13 @@ void Naomi::Write(uint32_t a, uint64_t v, unsigned size) {
                             m_sceneOf = &source;
                         }
                     }
+                    // When a portrait needs a different texture header, time the original lists. Both vectors
+                    // stay in place until ReleaseScene joins the timing worker and the renderer.
+                    const bool portraits = paletteSwapped && !onScene && !m_sceneKept.empty();
+                    if (portraits) {
+                        source.renderData.swap(m_sceneKept);
+                        m_sceneOf = &source;
+                    }
                     // The time is worked out beside the game, from the registers and the region array as they are now
                     // and the parameters (left alone until it is known: RenderKnown before the next STARTRENDER and a
                     // state). Unless it is fixed (NAOMICOMP_RENDER_FIXED: 4 ms whatever the scene, as it was before: to
@@ -994,7 +1002,7 @@ void Naomi::Write(uint32_t a, uint64_t v, unsigned size) {
                     const bool fixed = fixedHere || renderTimeFixed || slowdownOff;
                     if (!fixed) {
                         m_renderTime.Begin(source.regs, source.vram);
-                        m_renderTime.Launch(source.renderData, std::fegetround());
+                        m_renderTime.Launch(portraits ? m_sceneKept : source.renderData, std::fegetround());
                         m_renderPending = true;
                         m_renderStart = cpu.cycles, m_renderFrame = frame, m_renderLine = m_line;
                     }

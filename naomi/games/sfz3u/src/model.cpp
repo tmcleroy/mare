@@ -141,10 +141,16 @@ namespace {
     void Look(Naomi &) {
         g_shadow = 0;
     }
+    // Both faces beside the bars use the fighter's own row. Their tiles lie on a fixed grid in the top corners.
+    bool Portrait(const video::ModelPoly &p) {
+        constexpr float kPiece = 640.0f / 24;
+        const float tile = std::round(p.left / kPiece);
+        return p.Palette() < 10 * 16 && (p.right < 81 || p.left > 559) && p.bottom < 73 &&
+               std::abs(p.left - tile * kPiece) < 0.7f && (std::abs(p.top - 8) < 0.02f || std::abs(p.top - 40) < 0.02f);
+    }
     video::ModelPart Part(const video::ModelPoly &p) {
         using video::ModelPart;
         constexpr float kFront = 0.0099f, kEdges = 0.5f; // the players', shadows' and panel's depths; the picture's black edges
-        constexpr float kPiece = 640.0f / 24;
         constexpr uint32_t kPanelFrom = 0xBDD800, kPanelTo = 0xC3D800;
         constexpr unsigned k16Colours = 5, kSetsEach = 5, kShadows = 32, kPanelSets = 0x13;
         if (p.nearest < kFront || p.nearest > kEdges) {
@@ -156,11 +162,7 @@ namespace {
         }
         const unsigned set = p.Palette() / 16;
         if (set < kSetsEach) {
-            // (the face beside the bar: pieces of 26 2/3 x 32 from the corner on, where a fighter's are only by chance)
-            const float across = p.left / kPiece, down = (p.top - 8) / 32;
-            const bool corner = p.right < 81 && p.bottom < 73;
-            const bool onGrid = std::abs(across - std::round(across)) < 0.02f && std::abs(down - std::round(down)) < 0.02f;
-            return corner && onGrid ? ModelPart::Hidden : ModelPart::Model;
+            return Portrait(p) ? ModelPart::Hidden : ModelPart::Model;
         }
         if (set == kShadows) {
             g_shadow = g_shadow > 0 ? g_shadow : p.nearest;
@@ -218,6 +220,7 @@ const colours::Description &Colours() {
         constexpr uint32_t kPaletteTable = 0x0C446EC4; // P1's loaded 6-set x 5-row ARGB1555 table pointer; P2's at +4
         constexpr uint32_t kColourIndex = 0x168;       // player record byte: 0..5 (LP, LK, MP, MK, HP, HK)
         colours::Description c;
+        c.portrait = Portrait;
         c.sets = {"LP", "LK", "MP", "MK", "HP", "HK"};
         c.format = colours::Format::Argb1555;
         c.rows = 0x1F; // 5 rows of 16 colors per fighter (P1: 0..4, P2: 5..9)

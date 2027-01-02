@@ -42,6 +42,10 @@ struct ModelPoly {
     }
 };
 
+// Keep the original colors on portraits sharing a 4-bit palette with an edited fighter.
+void KeepPortraits(const std::vector<uint32_t> &data, std::vector<uint32_t> &out, const uint32_t *original,
+                   uint32_t *palette, bool (*portrait)(const ModelPoly &));
+
 struct ModelView {
     // What each polygon is (its order: as they come in the lists)
     std::function<ModelPart(const ModelPoly &)> part;

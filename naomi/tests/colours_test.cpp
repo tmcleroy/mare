@@ -4,6 +4,8 @@
 // RepaintRow (exact match, glow preservation, fade/flash scaling, alpha preservation).
 #include "../runtime/colours.h"
 
+#include "../video/model_view.h"
+
 #include <cstdio>
 #include <cstdlib>
 
@@ -33,6 +35,25 @@ void TestRoundTrips() {
         const uint32_t back = FromLevels(Level(q, fmt, 0), Level(q, fmt, 1), Level(q, fmt, 2), fmt);
         Check(back == q, "Level/FromLevels round-trip");
     }
+}
+
+void TestPortraits() {
+    using namespace naomicomp::video;
+    // Two 4-bit pieces sharing row zero and an 8-bit texture occupying the last sixteen rows.
+    std::vector<uint32_t> data(48), out;
+    for (unsigned i : {0u, 16u, 32u}) {
+        data[i] = 0x80000008u;
+        data[i + 3] = i == 32 ? (6u << 27) | (48u << 21) : 5u << 27;
+        data[i + 8] = 0xF0000000u;
+    }
+    Set original{}, palette{};
+    original[1] = 123;
+    palette[1] = 456;
+    KeepPortraits(data, out, original.data(), palette.data(), [](const ModelPoly &p) { return p.index == 1; });
+    Check(out.size() == data.size() && out[3] == data[3] && out[35] == data[35], "fighter and stage unchanged");
+    const unsigned spare = (out[19] >> 21) & 63;
+    Check(spare > 0 && spare < 48 && palette[spare * 16 + 1] == 123, "portrait borrows a free row");
+    Check(palette[1] == 456 && data[19] == data[3], "edited row and original list preserved");
 }
 
 void TestRepaint() {
@@ -85,6 +106,7 @@ void TestRepaint() {
 int main() {
     TestRoundTrips();
     TestRepaint();
+    TestPortraits();
     printf("colours_test: ok\n");
     return 0;
 }

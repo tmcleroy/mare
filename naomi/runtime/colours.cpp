@@ -4,6 +4,7 @@
 
 #include "../machine/naomi.h"
 #include "../machine/pvr.h"
+#include "../video/model_view.h"
 #include "../video/ta_scene.h"
 #include "game.h"
 #include "model.h"
@@ -464,7 +465,15 @@ bool RemovePreset(int character, const std::string &name) {
 
 void Attach(Naomi &naomi) {
     if (HasColours()) {
-        naomi.onPalette = [](Naomi &n, Pvr &pvr) { return ApplyPalette(n, pvr); };
+        naomi.onPalette = [](Naomi &n, Pvr &pvr, const uint32_t *original, std::vector<uint32_t> &lists) {
+            if (!ApplyPalette(n, pvr)) {
+                return false;
+            }
+            if (const auto portrait = TheDescription().portrait; portrait && !n.onScene) {
+                video::KeepPortraits(pvr.renderData, lists, original, &pvr.regs[ta::kPalette >> 2], portrait);
+            }
+            return true;
+        };
     } else {
         naomi.onPalette = nullptr;
     }

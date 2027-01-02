@@ -171,6 +171,50 @@ namespace {
     }
 } // namespace
 
+void KeepPortraits(const std::vector<uint32_t> &data, std::vector<uint32_t> &out, const uint32_t *original,
+                   uint32_t *palette, bool (*portrait)(const ModelPoly &)) {
+    // Only borrow rows no texture in this picture uses. Leave the original list alone for the board and its clock.
+    uint64_t freeRows = ~uint64_t{0};
+    std::vector<size_t> headers;
+    for (Reader r(data); r.Next();) {
+        if (r.what != Reader::Poly) {
+            r.list = -1;
+            continue;
+        }
+        const ModelPoly p = r.Make();
+        if (!p.Textured()) {
+            continue;
+        }
+        if (p.Format() == 6) {
+            freeRows &= ~(uint64_t{0xFFFF} << (p.Palette() / 16));
+        } else if (p.Format() == 5) {
+            const unsigned at = p.Palette();
+            freeRows &= ~(uint64_t{1} << (at / 16));
+            if (portrait(p) && !std::equal(original + at, original + at + 16, palette + at)) {
+                headers.push_back(r.header + 3);
+            }
+        }
+    }
+    if (headers.empty() || !freeRows) {
+        return;
+    }
+    out = data;
+    unsigned remap[64] = {};
+    for (size_t header : headers) {
+        const unsigned row = (data[header] >> 21) & 63;
+        if (!remap[row]) {
+            if (!freeRows) {
+                continue;
+            }
+            const unsigned spare = 63u - static_cast<unsigned>(std::countl_zero(freeRows));
+            freeRows &= ~(uint64_t{1} << spare);
+            std::copy_n(original + row * 16, 16, palette + spare * 16);
+            remap[row] = spare + 1;
+        }
+        out[header] = (data[header] & ~(63u << 21)) | ((remap[row] - 1) << 21);
+    }
+}
+
 std::vector<uint32_t> ModelScene(const std::vector<uint32_t> &data, const ModelView &view, int &seen) {
     seen = 0;
     // What each polygon is, and how deep the stage and the character are

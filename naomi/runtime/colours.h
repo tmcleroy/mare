@@ -26,6 +26,7 @@ namespace naomicomp {
 
 class Naomi;
 class Pvr;
+namespace video { struct ModelPoly; }
 
 namespace colours {
 
@@ -133,6 +134,8 @@ struct Description {
         int16_t animation;
     };
     std::vector<Part> (*parts)(Naomi &naomi, int character) = nullptr;
+    // HUD pieces drawn with a fighter's own palette.
+    bool (*portrait)(const video::ModelPoly &) = nullptr;
 };
 
 // Whether the current game supports custom colors / color editor
