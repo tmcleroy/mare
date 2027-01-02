@@ -855,6 +855,30 @@ uint64_t Naomi::Read(uint32_t a, unsigned size) {
     return 0;
 }
 
+// (the two places most of a 3D game's go, taken whole; the same as Write's eight)
+void Naomi::WriteLine(uint32_t address, const uint32_t *words) {
+    const uint32_t a = address & 0x1FFFFFE0u;
+    if (naomi2 && a >= 0x0A000000u && a < 0x0C000000u) { // (the Elan's RAM)
+        const uint32_t offset = a & (Elan::kRamSize - 1);
+        elan.BeforeRamWrite(offset);
+        std::memcpy(&elan.ram[offset], words, 32);
+        elan.ramPages.Mark(offset);
+        return;
+    }
+    const uint32_t path = a & 0x03FFFFFFu;
+    if (a >> 26 == 4 && (path < 0x00800000u || (path >= 0x02000000u && path < 0x02800000u)) && !m_taHave) { // (the TA's polygon path)
+        for (int i = 0; i < 8 && !m_inCh2Dma; i++) {
+            VideoCensus("ta polygon words (CPU)", cpu.PC, cpu.PR);
+        }
+        std::memcpy(m_taPacket, words, 32);
+        TaInput(m_taPacket);
+        return;
+    }
+    for (uint32_t i = 0; i < 8; i++) {
+        Naomi::Write(address + 4 * i, words[i], 4);
+    }
+}
+
 void Naomi::Write(uint32_t a, uint64_t v, unsigned size) {
     a &= 0x1FFFFFFFu;
     const unsigned area = a >> 26;

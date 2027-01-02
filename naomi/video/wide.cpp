@@ -11,6 +11,7 @@
 #include <cstdlib>
 #include <cstdio>
 #include <cstring>
+#include <limits>
 
 namespace naomicomp::video {
 
@@ -77,8 +78,27 @@ static void EachPiece(const std::vector<uint32_t> &words, uint32_t first, uint32
                 piece.box.Add(f(d[10]), f(d[11]));
                 ends = true;
             } else if (!modVolume) {
-                piece.box.Add(f(d[1]), f(d[2]));
-                ends = (d[0] & (1u << 28)) != 0; // (the strip's last vertex)
+                // (the strip's vertices one after another, as Box::Add takes them: a NAOMI 2 picture has a hundred thousand)
+                constexpr float kInfinity = std::numeric_limits<float>::infinity();
+                Box &box = piece.box;
+                float left = box.empty ? kInfinity : box.left, right = box.empty ? -kInfinity : box.right;
+                float top = box.empty ? kInfinity : box.top, bottom = box.empty ? -kInfinity : box.bottom;
+                for (;;) {
+                    d = &words[at];
+                    const float x = f(d[1]), y = f(d[2]);
+                    if (std::fabs(x) <= 1e5f && std::fabs(y) <= 1e5f) {
+                        left = x < left ? x : left, right = right < x ? x : right;
+                        top = y < top ? y : top, bottom = bottom < y ? y : bottom;
+                    }
+                    ends = (d[0] & (1u << 28)) != 0; // (the strip's last vertex)
+                    if (ends || at + 2 * size > end || words[at + size] >> 29 != 7) {
+                        break;
+                    }
+                    at += size;
+                }
+                if (left <= right) {
+                    box.left = left, box.right = right, box.top = top, box.bottom = bottom, box.empty = false;
+                }
             }
         } else if (type == 0) {
             ends = true; // (a list's end)
