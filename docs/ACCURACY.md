@@ -69,6 +69,7 @@ What each game was measured against; how it came out is under each game.
 | [Heavy Unit](#heavy-unit) | kaneko-z80 | Real board | Real board | Real board\* | 17 |
 | [Ikaruga](#ikaruga) | naomi-gd | Console, same chips\* | Console, same chips\* | Console, same chips\* | 10 |
 | [Initial D](#initial-d) | naomi-gd | Nothing yet | Console, same chips\* | Console, same chips\* | 10 |
+| [Lupin the Third: The Shooting](#lupin-the-third-the-shooting) | naomi-gd | Console, same chips\* | Console, same chips\* | Console, same chips\* | 10 |
 | [Marvel vs. Capcom 2](#marvel-vs-capcom-2) | naomi | Console, same chips | Console, same chips | Console, same chips\* | 10 |
 | [Melty Blood Actress Again](#melty-blood-actress-again) | naomi | Console, same chips\* | Console, same chips\* | Console, same chips\* | 10 |
 | [Metal Slug 6](#metal-slug-6) | atomiswave | Console, same chips\* | Console, same chips\* | Console, same chips\* | 10 |
@@ -161,12 +162,12 @@ What each game was measured against; how it came out is under each game.
 | Sprites and background (`kaneko-picture`) | 1 | **partly** | The same capture | Written from MAME's description of the board. The title and the scenes of the attract show look the same side by side |  |
 | When the sprites are shown (`kaneko-lag`) | 1 | **fitted** | Ten title screens in the same capture: the letters are sprites, the fade behind them is the palette | The sprites come two frames later than MAME has them, which puts the letters on the same two steps of the fade as on the board: red or green | tools/reference/kaneko/capture.py |
 | The YM2203 (`kaneko-sound`) | 1 | **partly** | The same capture's sound | The same sounds in the same order. The chip is ymfm's |  |
-| The graphics chip's picture, at 1x on the CPU (`naomi-picture`) | 33 | **same** | A real Dreamcast's frame buffer (skmp's polly2-rtl-data) | 594 of 600 scenes never seen before the same in every pixel; all 786 after the other six were put right | naomi/tests (board_pixels) |
+| The graphics chip's picture, at 1x on the CPU (`naomi-picture`) | 34 | **same** | A real Dreamcast's frame buffer (skmp's polly2-rtl-data) | 594 of 600 scenes never seen before the same in every pixel; all 786 after the other six were put right | naomi/tests (board_pixels) |
 | The NAOMI 2's picture, drawn by the graphics card (`naomi2-picture`) | 2 | **different** | Nothing: its geometry chip was read from Flycast's description of the commands | Not compared |  |
-| Processor, caches and bus (`naomi-cpu`) | 35 | **measured** | A real Dreamcast's times (skmp), and shrike4-rtl's timing unit, simulated | 16 timed loops 0.9 % apart on average; 436,102 of 436,212 of a game's block times the same as the unit's | naomi/tests (cpu_time) |
-| How long drawing takes (`naomi-draw-time`) | 34 | **measured** | A real Dreamcast's times over 63 scenes (skmp) | 13 % apart on average | naomi/tests (render_time_scenes) |
+| Processor, caches and bus (`naomi-cpu`) | 36 | **measured** | A real Dreamcast's times (skmp), and shrike4-rtl's timing unit, simulated | 16 timed loops 0.9 % apart on average; 436,102 of 436,212 of a game's block times the same as the unit's | naomi/tests (cpu_time) |
+| How long drawing takes (`naomi-draw-time`) | 35 | **measured** | A real Dreamcast's times over 63 scenes (skmp) | 13 % apart on average | naomi/tests (render_time_scenes) |
 | How long drawing takes (`naomi-draw-time-fixed`) | 1 | **different** | Nothing | Taken as 4 ms whatever the scene holds |  |
-| Sound chip (AICA) (`naomi-sound`) | 35 | **measured** | A real Dreamcast's captures of 85 programs (skmp's caique) | Its envelopes, filters and effects unit the same in every sample where a program can be lined up with the console's | naomi/tests/aica |
+| Sound chip (AICA) (`naomi-sound`) | 36 | **measured** | A real Dreamcast's captures of 85 programs (skmp's caique) | Its envelopes, filters and effects unit the same in every sample where a program can be lined up with the console's | naomi/tests/aica |
 
 Their gaps:
 
@@ -691,6 +692,20 @@ Known gaps of its own:
 | Speed | **unproven** | Nothing of this game | The board's speed rests on the shared parts |  |
 
 Shared: `naomi2-picture` (different), `naomi-cpu` (measured), `naomi-draw-time` (measured), `naomi-sound` (measured).
+
+Known gaps of its own:
+
+- No scene of the game has been held against a board's or a console's.
+- No capture of a real board has been held against it.
+
+### Lupin the Third: The Shooting
+
+| | Level | Held against | Result | Tool |
+|---|---|---|---|---|
+| Picture | **unproven** | Nothing of this game | Its picture rests on the shared parts |  |
+| Speed | **unproven** | Nothing of this game | The board's speed rests on the shared parts |  |
+
+Shared: `naomi-picture` (same), `naomi-cpu` (measured), `naomi-draw-time` (measured), `naomi-sound` (measured).
 
 Known gaps of its own:
 

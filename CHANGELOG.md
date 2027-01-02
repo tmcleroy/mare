@@ -4,6 +4,8 @@ What a player notices, newest first.
 
 ## Unreleased
 
+- **Lupin the Third: The Shooting** (2001), the light-gun shooter for one or two on Sega NAOMI, in Japanese: aim with a mouse, a stick, a gyro or a touch
+  screen, with a crosshair for each player, widescreen, infinite hearts and bullets, and online play. Its set is `lupinsho`, with its disc.
 - **Guardian Force** (1998), Success's tank shooter for two on Sega's ST-V board: with practice tools (the practice stage and each of its seven stages,
   out of harm, tanks, bombs and full power), hit boxes, a custom soundtrack and online play. Its set is `grdforce`.
 - **Heavy Unit** (1988), Kaneko and Taito's shooter, on a board new to MARE: with practice tools (any scene from 1-2 to 5-5, out of harm, endless ships, full
@@ -11,11 +13,11 @@ What a player notices, newest first.
 - **Cotton 2 and Cotton Boomerang: hit boxes of big enemies** are drawn in their real shape, not as a circle at each corner. Cotton 2's hit boxes also
   follow the picture when it moves up and down: they were up to 17 pixels off.
 - **Puyo Puyo Sun** (1996), Compile's puzzle game for two on Sega's ST-V board: start at any stage of its three courses, choose the next pair, no nuisance
-  Puyo, and online play, now in the 74 games for two players. Its set is `puyosun`.
+  Puyo, and online play, now in the 75 games for two players. Its set is `puyosun`.
 - **Cotton Boomerang** (1998), Success's shooter for two on Sega's ST-V board: with practice tools (each of its seven stages, out of harm, characters,
   crystals and full power), hit boxes, a custom soundtrack and online play. Its set is `cottonbm`.
 - **Soukyugurentai** (Terra Diver, 1996), Raizing's shooter for two on Sega's ST-V board: with practice tools (each of its six stages, out of harm, ships,
-  bombs and full power), hit boxes, a custom soundtrack and online play, now in the 74 games for two players. Its set is `sokyugrt`.
+  bombs and full power), hit boxes, a custom soundtrack and online play, now in the 75 games for two players. Its set is `sokyugrt`.
 - **Cotton 2 and Cotton Boomerang: two frames less input lag** with Newest controls, in the in-game menu. Both games hold every press for two
   frames before they use it.
 - **Games is the launcher's one page of games**: Home, My Games and Catalog are now one. What you played last is at the top, and "more available" shows

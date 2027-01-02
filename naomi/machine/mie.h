@@ -46,7 +46,7 @@ struct JvsInputs {
     // A light-gun game's guns (game.cfg's light_guns): where each player's gun points, in the board's picture's pixels
     // (0-639 across, 0-479 down; outside them, as a gun pointed away from the screen), set each frame by the port (the
     // mouse or a touch for player 1, each player's pad's stick or direction keys moving a sight: port/light_gun.h) or a
-    // check's --aim. The game's own code turns them into what its I/O board sends (games/hotd2)
+    // check's --aim. The game's own code turns them into what its I/O board sends (games/hotd2, games/lupinsho)
     int16_t aim[2][2] = {{320, 240}, {320, 240}};
     // (aim's x for a gun pointing at the world shown past the board's picture, widescreen: no shot there, and not off
     // the screen either)

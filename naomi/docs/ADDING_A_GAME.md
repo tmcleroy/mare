@@ -87,7 +87,7 @@ Atomiswave games:
   The Atomiswave BIOS is not needed either.
 
 Other board facts, each used by the games that need it: `naomi2 = yes` and `card_reader = sanwa` (`games/initdexp`),
-`light_guns = 2` (`games/hotd2`), `maple_keyboards` (`games/totd`), `rotate = 270` (a game shown upright,
+`light_guns = 2` (`games/hotd2`, `games/lupinsho`), `maple_keyboards` (`games/totd`), `rotate = 270` (a game shown upright,
 `games/ikaruga`), `pad_rewind` (`games/crzytaxi`) and `soundtrack = yes` (a custom soundtrack, `games/ikaruga`).
 
 `tools/romdat.py` writes `dat/naomicomp.dat`, the list of every set and file for a ROM manager, from the games'

@@ -2,7 +2,8 @@
 // Copyright (C) 2026 Tommy McLeroy. Part of naomicomp.
 // The I/O board's reply to a poll (machine/mie_native.cpp), for every way either player's buttons can be held: as many bytes
 // whatever is held, each as it is (an E0 or a D0 among them is not escaped: buttons 3, 4 and 5, or 3, 4 and 6), and put to
-// newer controls (Refresh, the Newest controls feature) the same as a poll made with those.
+// newer controls (Refresh, the Newest controls feature) the same as a poll made with those. And a 0x33 poll's own message
+// (the lamps', Lupin the Third: The Shooting) goes to the board with the frame's question, answered by the one reply.
 #include "../machine/mie_native.h"
 
 #include <cstdio>
@@ -83,6 +84,22 @@ int main() {
             compared++;
             if (ram != want) {
                 differs(words ? "put to newer controls, not as a poll made with them" : "not put to newer controls", held, now);
+            }
+        }
+    }
+    // (0x33: byte 6 the board, byte 7 the count, then the message: here 32 01 00, a byte of lamps. Its report comes before the
+    // switches' in the next poll's reply; without a message of its own the reply is the question's alone)
+    for (const unsigned held : {0u, 0x8000u, 0x0200u, 0xE0D0u}) {
+        inputs.player[0] = static_cast<uint16_t>(held);
+        for (const bool lamps : {false, true}) {
+            Ask(lamps ? std::vector<uint8_t>{0x33, 0, 0, 0, 0, 0, 1, 3, 0x32, 1, 0} : std::vector<uint8_t>{0x33, 0, 0, 0, 0, 0, 0, 0});
+            Ask({0x15});
+            const uint8_t *bytes = reinterpret_cast<const uint8_t *>(reply.data() + 6);
+            const unsigned more = lamps ? 1 : 0; // (the lamps' report)
+            compared++;
+            if (reply.size() < 10 || bytes[1] != 11 + more || bytes[6] != 1 || bytes[6 + more] != 1 || bytes[8 + more] != held >> 8 ||
+                bytes[9 + more] != (held & 0xFF)) {
+                differs(lamps ? "a 0x33 with the lamps' message" : "a 0x33 with no message", held, held);
             }
         }
     }

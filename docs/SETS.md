@@ -45,6 +45,7 @@ This page is made by `tools/set_list.py` from the games' settings.
 | Heavy Unit | Heavy Unit (World) | `hvyunit` |  |  |
 | Ikaruga | Ikaruga (Japan) (GDL-0010) | `ikaruga` |  | `ikaruga/gdl-0010.chd` |
 | Initial D | Initial D Arcade Stage (Export) (GDS-0025A) | `initdexp` |  | `initdexp/gds-0025a.chd` |
+| Lupin the Third: The Shooting | Lupin The Third - The Shooting (Rev A) (GDS-0018A) | `lupinsho` |  | `lupinsho/gds-0018a.chd` |
 | Marvel vs. Capcom 2 | Marvel Vs. Capcom 2: New Age of Heroes (Rev A; the region is the NAOMI BIOS's: USA) | `mvsc2` |  |  |
 | Melty Blood Actress Again | Melty Blood Actress Again Version A (Japan, Rev A) | `mbaa` |  |  |
 | Metal Slug 6 | Metal Slug 6 (Atomiswave) | `mslug6` |  |  |

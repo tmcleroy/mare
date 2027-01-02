@@ -36,6 +36,7 @@
 {"initdexp", {false, "", true}, {false, "console", false}, {false, "console", false}},
 {"kofnw", {false, "console", false}, {false, "console", false}, {false, "console", false}},
 {"kofxi", {false, "console", false}, {false, "console", false}, {false, "console", false}},
+{"lupinsho", {false, "console", false}, {false, "console", false}, {false, "console", false}},
 {"mbaa", {false, "console", false}, {false, "console", false}, {false, "console", false}},
 {"mslug6", {false, "console", false}, {false, "console", false}, {false, "console", false}},
 {"mvsc2", {true, "console", false}, {true, "console", false}, {false, "console", false}},
