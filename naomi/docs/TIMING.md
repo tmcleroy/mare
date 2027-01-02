@@ -88,3 +88,34 @@ of more than 6 frames are left out, taken to be the games' own pauses.
 ## What is left before this can be called the board's time
 
 A measurement on a NAOMI. Everything above is a Dreamcast's, with the board's own settings where they differ.
+
+## Waits passed over
+
+A game waits for the next frame, or for a drawing's end, by going round a loop until an interrupt changes a word: half of the board's
+time and more in many games. The board's time stays as it is, but a computer need not run each round (`runtime/dispatch.cpp`, IdleVisit).
+Any loop of up to 128 blocks is looked at as it runs, and is a wait when it comes back to the same block with
+
+- the registers, the caches and the way the block is come to the same, and the bus done with,
+- no device read or written since, and no C++ in the game's place,
+- RAM as the round found it (the stores of one round are noted, and compared), and
+- the same cycles as the round before.
+
+Nothing can change then before the next event, so whole rounds are passed over up to one short of it. Three loops of the maker's library
+also count a word down (its wait in two versions, and its delay): they are known by a hash of their code, and the count is moved on.
+
+`NAOMICOMP_NO_IDLE_SKIP=1` runs every round. The two must give the same frames: compare `naomi-headless ... --frame-hash` with it and
+without. The House of the Dead 2 and The Typing of the Dead wait with a count in a register, which is not passed over.
+
+In the game's window on the Steam Machine (2027-01-01; 2,570 frames of one recorded fight or race, two runs each, the picture at 4x with One frame less and Newest
+controls), frames over 16.7 ms, before and after this and the Exact picture's change:
+
+| | Before | After |
+| --- | --- | --- |
+| Dead or Alive 2, no Run-ahead | 89, 51 | 51, 52 |
+| Dead or Alive 2, Run-ahead 1 | 390, 410 | 292, 286 |
+| Dead or Alive 2, Run-ahead 3 | 384, 442 | 366, 345 |
+| Initial D, no Run-ahead | 17, 7 | 10, 7 |
+| Initial D, Run-ahead 1 | 1147, 1152 | 1139, 1141 |
+| Initial D, Run-ahead 3 | 1364, 1362 | 1349, 1349 |
+
+Initial D's own loop was passed over before too. In a fight less of the time is a wait than over a whole session, so the gain is smaller than the processor's alone.
