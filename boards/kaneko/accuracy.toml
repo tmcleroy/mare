@@ -1,0 +1,59 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# How near the parts the games of Kaneko's three-Z80 board share are to the board (tools/accuracy.py makes docs/ACCURACY.md of this and the
+# games' own). docs/KANEKO.md has the comparisons.
+
+[part.kaneko-time]
+about = "speed"
+title = "The board's time"
+level = "fitted"
+against = "A capture of a real board's attract show at 60 pictures a second, a minute of it timed"
+basis = "board"
+result = "57.123 pictures a second, where the capture shows 57.11. 342 dots and 273 lines were chosen to agree with it, and give the line rate the board is known for (15.59 kHz)"
+gaps = [
+  "The dot clock (16/3 MHz) is inferred, not measured",
+  "Where in the frame the game Z80's second interrupt comes is not known; here it is MAME's line, counted from the blank",
+  "No waits are made for RAM two processors share, or for the sprite chip's: whether the board has any is not known",
+  "No slowdown has been timed on a board",
+]
+tool = "tools/reference/kaneko/capture.py"
+
+[part.kaneko-picture]
+about = "picture"
+title = "Sprites and background"
+level = "partly"
+against = "The same capture"
+basis = "board"
+result = "Written from MAME's description of the board. The title and the scenes of the attract show look the same side by side"
+gaps = [
+  "Looked at only: not a pixel has been compared",
+  "The colours are the 4-bit values spread evenly; the board's own curve is not known",
+]
+tool = ""
+
+[part.kaneko-lag]
+about = "picture"
+title = "When the sprites are shown"
+level = "fitted"
+against = "Ten title screens in the same capture: the letters are sprites, the fade behind them is the palette"
+basis = "board"
+result = "The sprites come two frames later than MAME has them, which puts the letters on the same two steps of the fade as on the board: red or green"
+gaps = [
+  "The red step comes more often on the board (8 of 10 showings, here 14 of 32): by chance, or for a reason not known",
+  "Where in the board the two frames come from is not known",
+  "Only sprites against the palette were seen: a delay of the whole picture would not show",
+  "No button was timed on a board",
+]
+tool = "tools/reference/kaneko/capture.py"
+
+[part.kaneko-sound]
+about = "sound"
+title = "The YM2203"
+level = "partly"
+against = "The same capture's sound"
+basis = "board"
+result = "The same sounds in the same order. The chip is ymfm's"
+gaps = [
+  "How loud the FM voices are beside the square waves is not proven: the capture has much less bass, perhaps from how it was recorded",
+  "Nobody has listened to it",
+]
+tool = ""

@@ -9,6 +9,8 @@ machine, and compiled into the game's program. Interpreters are for finding the 
 | R3000A (every board) | `translators/r3000/`, `cpus/r3000/native.h` | translated; by game: `make check-native` |
 | ARM7 (NAOMI's and Atomiswave's sound) | `naomi/tools/translate_arm.py`, `naomi/machine/arm7_ops.h` | translated in every game (`naomi/tools/check_sound.sh`), or the C++ driver: `naomi/docs/SOUND.md` |
 | Z80 (QSound; Taito FX-1A) | `translators/z80/`, `cpus/z80/native_z80.h` | translated; by game: `make check-native` |
+| Z80 with its program in banks (Kaneko) | `translators/z80/banked.py`, `cpus/z80/native_z80.h` | translated; `make check-native GAME=hvyunit` |
+| 8751 (Kaneko's Mermaid) | `translators/mcs51/`, `translators/ops/`, `cpus/ops.h` | translated; `make check-native GAME=hvyunit` |
 | 68000 (Eighting/Raizing) | `translators/ops/`, `cpus/ops.h` | translated; by game: `make check-native` |
 | MN10200 (Taito's Zoom boards, G-Net) | `translators/ops/`, `cpus/ops.h` | translated; by game: `make check-native` |
 | H8/3002 (System 12) | `translators/ops/`, `cpus/ops.h` | translated; by game: `make check-native` |

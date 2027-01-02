@@ -28,6 +28,11 @@ Taito's G-Net (`boards/zn/gnet.h`, `gnet.cpp`) is after `src/mame/sony/taitogn.c
 `ataflash.cpp`, `atastorage.cpp` (smf) and `intelfsh.cpp` (Aaron Giles). The card images (`runtime/chd.*`) are read as
 `src/lib/util/chd.cpp`, `chdcodec.cpp` and `huffman.cpp` (Aaron Giles) lay them out.
 
+Kaneko's board of three Z80s (`boards/kaneko/`) was written with `src/mame/kaneko/hvyunit.cpp` (Angelo Salese, Tomasz Slanina, David Haywood;
+LGPL-2.1+) and `kan_pand.cpp` (David Haywood, Luca Elia) read for how it is wired and what its sprite chip does; none of their code is here. Its 8751
+(`cpus/mcs51/`) was written with `src/devices/cpu/mcs51/` (Steve Ellenoff, Manuel Abadia, Couriersud) beside it. Two of the board's times were also looked up
+in the FPGA core [rm-KanekoPandora](https://github.com/rmonic79/rm-KanekoPandora_MiSTer) (GPL-3.0-or-later), of which nothing is here either.
+
 Namco's System 12 (`boards/zn/namco12.h`, `namco12.cpp`) is after `src/mame/namco/namcos12.cpp` (smf, R. Belmont and others), with
 its clock after `src/devices/machine/rtc4543.cpp` (R. Belmont); the H8/3002 (`cpus/h8/h83002.h`, `h83002.cpp`) was written with
 `src/devices/cpu/h8/` (Olivier Galibert) beside it, and the C352 (`chips/c352.*`) follows `src/devices/sound/c352.cpp` (R. Belmont,
@@ -73,6 +78,7 @@ These files are MAME's own code, changed to stand alone, and stay under the BSD-
 
 `ymfm.*`, `ymfm_adpcm.*`, `ymfm_fm.*`, `ymfm_opn.*` and `ymfm_ssg.*` in `third_party/` are the part of Aaron Giles' ymfm (github.com/aaronsgiles/ymfm) that makes the YM2610 family.
 Copyright (c) 2021, Aaron Giles. All rights reserved. Its licence is the one just above, and at the top of each file.
+MARE added one function to `ymfm_opn.*`: `ym2203::fm_of`.
 
 ## psx-spx
 

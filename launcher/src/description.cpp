@@ -300,7 +300,7 @@ const launcher::Collection &launcher::describe_collection() {
             one.added = added.empty() ? nullptr : words.emplace_back(added).c_str();
             const std::string board = mare::GameConfigValueIn(game.config, "board");
             // (a board missing here shows its own key rather than a wrong name)
-            one.hardware = board == "zn1" ? "Sony ZN-1" : board == "zn2" ? "Sony ZN-2" : board == "system12" ? "Namco System 12" : board == "stv" ? "Sega ST-V" : board == "model2a" ? "Sega Model 2" : board == "system11" ? "Namco System 11" : words.emplace_back(board).c_str();
+            one.hardware = board == "zn1" ? "Sony ZN-1" : board == "zn2" ? "Sony ZN-2" : board == "system12" ? "Namco System 12" : board == "stv" ? "Sega ST-V" : board == "model2a" ? "Sega Model 2" : board == "system11" ? "Namco System 11" : board == "kaneko" ? "Kaneko Z80" : words.emplace_back(board).c_str();
             // (the Screen filter: Tate, the monitor stood on its side, or Yoko, as game.cfg's rotate says)
             const std::string rotate = mare::GameConfigValueIn(game.config, "rotate");
             one.orientation = rotate == "90" || rotate == "270" ? "Tate" : "Yoko";

@@ -35,7 +35,7 @@ def roots(game):
         folders = ["machine", "runtime", "port", "video", "recomp-common", "third_party"]
     else:
         board = re.search(r"^board *= *(\w+)", config, re.M)[1]
-        folders = ["boards/" + ("stv" if board == "stv" else "model2" if board == "model2a" else "zn"), "runtime", "runtime/fight"]
+        folders = ["boards/" + ("stv" if board == "stv" else "model2" if board == "model2a" else "kaneko" if board == "kaneko" else "zn"), "runtime", "runtime/fight"]
     found = [file for folder in folders for file in sorted((top / folder).glob("*")) if file.suffix in CODE and not APART.search(file.relative_to(ROOT).as_posix())]
     if not naomi:
         found += [ROOT / "frontend/main.cpp", ROOT / "frontend/netplay.cpp"]

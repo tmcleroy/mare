@@ -79,10 +79,12 @@ class Mn10200;
 class H83002;
 class M37702;
 class M68K;
+class Mcs51;
 extern const Program<Mn10200> kMn10200Program;
 extern const Program<H83002> kH83002Program;
 extern const Program<M37702> kM37702Program;
 extern const Program<M68K> kM68kProgram;
+extern const Program<Mcs51> kMcs51Program;
 
 #ifdef R3000_WATCH // (mare-zn-explore: what ran, and what came after it)
 struct FoundOne {

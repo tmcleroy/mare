@@ -379,6 +379,25 @@ bool Z80::BlockCompare(int step, bool repeat) {
     return repeat && BC() && result != 0;
 }
 
+void Z80::InFlags(uint8_t value) {
+    f = static_cast<uint8_t>((f & kC) | kFlags.szp[value]);
+}
+bool Z80::BlockIn(int step) {
+    Wr(HL(), bus.In(BC()));
+    SetHL(static_cast<uint16_t>(HL() + step));
+    r[0]--;
+    f = static_cast<uint8_t>((f & kC) | kN | (r[0] == 0 ? kZ : 0));
+    return r[0];
+}
+bool Z80::BlockOut(int step) {
+    const uint8_t value = Rd(HL());
+    r[0]--;
+    bus.Out(BC(), value);
+    SetHL(static_cast<uint16_t>(HL() + step));
+    f = static_cast<uint8_t>((f & kC) | kN | (r[0] == 0 ? kZ : 0));
+    return r[0];
+}
+
 // --- running ---
 
 // Takes the interrupt if the line is up and interrupts are on; the cycles that took (0: none taken)
@@ -403,7 +422,7 @@ unsigned Z80::TakeInterrupt() {
     refresh++;
     Push(pc);
     if (mode == 2) {
-        pc = Read16(static_cast<uint16_t>((i << 8) | 0xFF));
+        pc = Read16(static_cast<uint16_t>((i << 8) | vector));
         return 19;
     }
     pc = 0x0038; // (modes 0 and 1: nothing drives the bus, which reads as RST 38h)
@@ -429,17 +448,18 @@ std::vector<uint8_t> z80Ran;
 #endif
 
 void Z80::Run(uint64_t until) {
+    void (*const translation)(Z80 &) = program ? program : kZ80Program;
     do {
         const uint64_t from = cycles;
         if (const unsigned taken = TakeInterrupt()) { // (the chip's own doing, no instruction: counted as neither)
             cycles += taken;
             continue;
         }
-        if (kZ80Program && !halted) {
+        if (translation && !halted) {
             const bool one = m_afterEI; // (behind an ei one instruction is run before an interrupt is looked for)
             budget = one ? cycles + 1 : until;
             m_afterEI = false;
-            kZ80Program(*this);
+            translation(*this);
             if (cycles != from) {
                 translated += cycles - from;
                 continue;
@@ -453,6 +473,9 @@ void Z80::Run(uint64_t until) {
         z80Ran[pc] |= !halted;
 #endif
         const bool waits = halted;
+        if (ran && !halted) {
+            ran[RanAt()] = 1;
+        }
         cycles += Step();
         if (!waits) {
             interpreted += cycles - from;
@@ -736,7 +759,7 @@ void Z80::ExecuteED() {
             if (y != 6) {
                 r[y] = value;
             }
-            f = static_cast<uint8_t>((f & kC) | kFlags.szp[value]);
+            InFlags(value);
             m_cycles += 4;
             return;
         }
@@ -818,29 +841,18 @@ void Z80::ExecuteED() {
                 m_cycles += 5;
             }
             return;
-        case 2: { // ini ind inir indr
-            Wr(HL(), bus.In(BC()));
-            SetHL(static_cast<uint16_t>(HL() + step));
-            r[0]--;
-            f = static_cast<uint8_t>((f & kC) | kN | (r[0] == 0 ? kZ : 0));
-            if (repeat && r[0]) {
+        case 2: // ini ind inir indr
+            if (BlockIn(step) && repeat) {
                 pc -= 2;
                 m_cycles += 5;
             }
             return;
-        }
-        default: { // outi outd otir otdr
-            const uint8_t value = Rd(HL());
-            r[0]--;
-            bus.Out(BC(), value);
-            SetHL(static_cast<uint16_t>(HL() + step));
-            f = static_cast<uint8_t>((f & kC) | kN | (r[0] == 0 ? kZ : 0));
-            if (repeat && r[0]) {
+        default: // outi outd otir otdr
+            if (BlockOut(step) && repeat) {
                 pc -= 2;
                 m_cycles += 5;
             }
             return;
-        }
         }
     }
     // (anything else does nothing)
