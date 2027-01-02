@@ -526,7 +526,7 @@ float board(ImDrawList *list, const std::string &key, ImVec2 at, float height, I
 
 ImU32 system_colour(const std::string &family) {
     static const std::map<std::string, unsigned> known = {{"sega-naomi", 0xc8501e}, {"sony-zn", 0x4b5563}, {"namco", 0xb0304f}, {"sega-stv", 0x2f62b5}, {"sega-model2", 0x2a7f9e},
-                                                          {"taito", 0x19708f}, {"capcom-cps", 0x1f5fbf}, {"snk-neogeo", 0xb3261e}, {"cave", 0x7a3fa8}};
+                                                          {"taito", 0x19708f}, {"capcom-cps", 0x1f5fbf}, {"snk-neogeo", 0xb3261e}, {"cave", 0x7a3fa8}, {"kaneko", 0x2f7d4a}};
     const auto it = known.find(family);
     return rgb(it == known.end() ? 0x3b4657 : it->second);
 }

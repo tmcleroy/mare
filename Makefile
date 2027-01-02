@@ -15,10 +15,12 @@ BUILD ?= build
 ROMS ?= ../zn-roms
 STV_ROMS ?= ../stv-roms
 MODEL2_ROMS ?= ../model2-roms
+KANEKO_ROMS ?= ../kaneko-roms
 CMAKE_FLAGS ?=
 JOBS ?=
-# (Model 2's have an explorer and a native check of their own: docs/MODEL2.md)
+# (Model 2's and Kaneko's have an explorer and a native check of their own: docs/MODEL2.md, docs/KANEKO.md)
 MODEL2 := $(patsubst games/%/game.cfg,%,$(shell grep -l '^board = model2' games/*/game.cfg))
+KANEKO := $(patsubst games/%/game.cfg,%,$(shell grep -l '^board = kaneko' games/*/game.cfg))
 GAMES := $(notdir $(patsubst %/game.cfg,%,$(wildcard games/*/game.cfg)))
 CCACHE := $(if $(NO_CCACHE),,$(if $(shell command -v ccache 2>/dev/null),-DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache))
 ifneq ($(CCACHE),)
@@ -43,10 +45,17 @@ explore: configure
 check-native: configure
 	cmake --build $(BUILD) $(if $(JOBS),-j$(JOBS)) --target $(GAME)-headless mare-model2-headless
 	boards/model2/checks/native.sh $(BUILD) $(GAME) $(MODEL2_ROMS)
+else ifneq ($(filter $(GAME),$(KANEKO)),)
+explore: configure
+	cmake --build $(BUILD) $(if $(JOBS),-j$(JOBS)) --target mare-kaneko-headless
+	JOBS=$(or $(JOBS),4) tools/explore_kaneko.sh $(BUILD) $(KANEKO_ROMS) $(GAME)
+check-native: configure
+	cmake --build $(BUILD) $(if $(JOBS),-j$(JOBS)) --target $(GAME)-headless mare-kaneko-headless
+	boards/kaneko/checks/native.sh $(BUILD) $(GAME) $(KANEKO_ROMS)
 else
 explore: configure
 	cmake --build $(BUILD) $(if $(JOBS),-j$(JOBS)) --target mare-zn-explore mare-stv-explore
-	STV_ROMS=$(STV_ROMS) JOBS=$(or $(JOBS),4) tools/explore.sh $(BUILD) $(ROMS) $(if $(filter command line,$(origin GAME)),$(GAME),$(filter-out $(MODEL2),$(GAMES)))
+	STV_ROMS=$(STV_ROMS) JOBS=$(or $(JOBS),4) tools/explore.sh $(BUILD) $(ROMS) $(if $(filter command line,$(origin GAME)),$(GAME),$(filter-out $(MODEL2) $(KANEKO),$(GAMES)))
 check-native: configure
 	cmake --build $(BUILD) $(if $(JOBS),-j$(JOBS)) --target $(GAME)-headless mare-zn-headless mare-stv-headless
 	boards/zn/checks/native.sh $(BUILD) $(GAME) $(GAME_ROMS)
@@ -54,13 +63,13 @@ endif
 app:
 	JOBS=$(JOBS) tools/make_app.sh
 check: audit check-common check-dummy-compiles check-pages check-lists check-captures check-programs check-online-build check-backups check-import check-kept check-moments check-pads check-tools check-catalog check-covers check-sharp check-sharp-follow check-perf-log check-accuracy check-sets check-i18n check-online-service
-GAME_ROMS = $(if $(filter $(GAME),$(MODEL2)),$(MODEL2_ROMS),$(if $(shell grep '^board = stv' games/$(GAME)/game.cfg),$(STV_ROMS),$(ROMS)))
+GAME_ROMS = $(if $(filter $(GAME),$(KANEKO)),$(KANEKO_ROMS),$(if $(filter $(GAME),$(MODEL2)),$(MODEL2_ROMS),$(if $(shell grep '^board = stv' games/$(GAME)/game.cfg),$(STV_ROMS),$(ROMS))))
 check-game: check-native
 	boards/zn/checks/state.sh $(BUILD) $(GAME) $(GAME_ROMS)
 	boards/zn/checks/rollback.sh $(BUILD) $(GAME) $(GAME_ROMS)
 	boards/zn/checks/title.sh $(BUILD) $(GAME) $(GAME_ROMS)
 	@# (a play kept, then watched: the game's own program, so not with a board's that isn't the ZN's)
-	@if ! grep -qE '^board = (stv|model2)' games/$(GAME)/game.cfg; then cmake --build $(BUILD) $(if $(JOBS),-j$(JOBS)) --target $(GAME) > /dev/null && python3 boards/zn/checks/replays.py $(BUILD) $(GAME) $(GAME_ROMS) 6000 plain; fi
+	@if ! grep -qE '^board = (stv|model2|kaneko)' games/$(GAME)/game.cfg; then cmake --build $(BUILD) $(if $(JOBS),-j$(JOBS)) --target $(GAME) > /dev/null && python3 boards/zn/checks/replays.py $(BUILD) $(GAME) $(GAME_ROMS) 6000 plain; fi
 	$(if $(filter $(GAME),$(MODEL2)),boards/model2/checks/shown.sh $(BUILD) $(GAME) $(GAME_ROMS))
 	@grep -q '^players = 1$$' games/$(GAME)/game.cfg || boards/zn/checks/online.sh $(BUILD) $(GAME) $(GAME_ROMS)
 	@if grep -q fight:: games/$(GAME)/src/features.cpp; then $(MAKE) check-dummy GAME=$(GAME); fi

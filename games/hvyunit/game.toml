@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Its catalog entry: recomp-common/launcher/catalog/README.md
+schema = 1
+id = "hvyunit"
+title = "Heavy Unit"
+released = "1988"
+developer = ["Kaneko"]
+publisher = ["Taito"]
+board = "kaneko-z80"
+genre = "shmup"
+subgenre = ["horizontal"]
+players = { max = 2, simultaneous = false, coop = false, versus = false }
+orientation = "horizontal"
+controls = { stick = "8-way", buttons = 2 }
+status = "experimental"
+features = ["crt", "save-states", "hit-boxes", "side-art", "replays", "stages", "training"]

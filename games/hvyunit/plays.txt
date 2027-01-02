@@ -1,0 +1,15 @@
+show --frames 40000
+deep24 --frames 80000 --play 24:900 --keep 1E014:3 --keep 1E015:3 --keep D959:9
+deep25 --frames 80000 --play 25:900 --keep 1E014:3 --keep 1E015:3 --keep D959:9
+deep26 --frames 80000 --play 26:900 --keep 1E014:3 --keep 1E015:3 --keep D959:9
+deep27 --frames 80000 --play 27:900 --keep 1E014:3 --keep 1E015:3 --keep D959:9
+deep28 --frames 80000 --play 28:900 --keep 1E014:3 --keep 1E015:3 --keep D959:9
+deep30 --frames 80000 --play 30:900 --keep 1E014:3 --keep 1E015:3 --keep D959:9
+deep31 --frames 80000 --play 31:900 --keep 1E014:3 --keep 1E015:3 --keep D959:9
+deep32 --frames 80000 --play 32:900 --keep 1E014:3 --keep 1E015:3 --keep D959:9
+testmode --frames 4000 --hold a:0:99999:0x04 --play 7:600
+hardest --frames 40000 --play 34:900 --hold b:0:99999:0x33 --keep D959:9
+easiest --frames 30000 --play 35:900 --hold b:0:99999:0x45
+ending24 --frames 20000 --hold s:300:305:0x04 --hold s:400:405:1 --keep F0AA:5:700:700 --keep E030:80:700:700 --keep 1E014:4:700:700 --keep E008:15:700:700 --keep 1E014:3:701 --keep D959:9 --play 24:1000
+ending26 --frames 20000 --hold s:300:305:0x04 --hold s:400:405:1 --keep F0AA:5:700:700 --keep E030:80:700:700 --keep 1E014:4:700:700 --keep E008:15:700:700 --keep 1E014:3:701 --keep D959:9 --play 26:1000
+ending30 --frames 20000 --hold s:300:305:0x04 --hold s:400:405:1 --keep F0AA:5:700:700 --keep E030:80:700:700 --keep 1E014:4:700:700 --keep E008:15:700:700 --keep 1E014:3:701 --keep D959:9 --play 30:1000

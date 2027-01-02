@@ -40,6 +40,6 @@ for path in sorted(glob.glob('games/*/game.cfg')) + sorted(glob.glob('naomi/game
         else:
             play.append(f'--press {f}:{n}:{rnd.choice((0, 1, 2, 4, 8)) + 16 * rnd.randint(0, 7)}')
         f += n
-    folder = 'naomi' if naomi else 'stv' if cfg.get('board') == 'stv' else 'model2' if cfg.get('board', '').startswith('model2') else 'zn'
+    folder = 'naomi' if naomi else 'stv' if cfg.get('board') == 'stv' else 'model2' if cfg.get('board', '').startswith('model2') else 'kaneko' if cfg.get('board') == 'kaneko' else 'zn'
     name = cfg['rom_set']
     print('|'.join((game, f'{roms}\\{folder}\\{name}', '60', str(first), ' '.join(play))))

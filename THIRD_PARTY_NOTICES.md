@@ -71,6 +71,7 @@ These files are MAME's own code, changed to stand alone, and stay under the BSD-
 
 ## ymfm (BSD-3-Clause)
 
+(MARE added one function to `ymfm_opn.*`: `ym2203::fm_of`.)
 `ymfm.*`, `ymfm_adpcm.*`, `ymfm_fm.*`, `ymfm_opn.*` and `ymfm_ssg.*` in `third_party/` are the part of Aaron Giles' ymfm (github.com/aaronsgiles/ymfm) that makes the YM2610 family.
 Copyright (c) 2021, Aaron Giles. All rights reserved. Its licence is the one just above, and at the top of each file.
 

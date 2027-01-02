@@ -14,6 +14,7 @@ CPUS = {
     'h8': ('H83002', 'h8/ops.h', 'kH83002Program'),
     'c76': ('M37702', 'm37702/ops.h', 'kM37702Program'),
     'm68k': ('M68K', 'm68k/ops.h', 'kM68kProgram'),
+    'mcs51': ('Mcs51', 'mcs51/ops.h', 'kMcs51Program'),
 }
 # Where a processor runs code from RAM: put there while it runs, and perhaps changed
 RAM = {'c76': (0x4000, 0xC000)}
