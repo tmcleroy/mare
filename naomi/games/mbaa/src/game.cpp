@@ -442,8 +442,10 @@ const Game &ThisGame() {
         g.pictureWaits = g.listsWait = true;
         g.controlsWait = 2;
         g.afterFrame = AfterFrame;
+        g.onBoard = mbaa::OnBoardColours;
         g.session = &Session();
         g.model = &mbaa::Viewer();
+        g.colours = &mbaa::Colours();
         g.matchResult = MatchResult;
         g.versus = Versus;
         // (a replay's side the computer plays, taken over: its controls the player's, runtime/game.h)
