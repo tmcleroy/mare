@@ -239,7 +239,7 @@ public:
                 all.push_back(std::move(one));
             }
         }
-        std::sort(all.begin(), all.end(), [](const List &x, const List &y) { return x.order != y.order ? x.order < y.order : x.id < y.id; });
+        sort();
     }
     List *find(const std::string &id) {
         const auto one = std::find_if(all.begin(), all.end(), [&](const List &it) { return it.id == id; });
@@ -305,6 +305,19 @@ public:
         all.erase(std::remove_if(all.begin(), all.end(), [&](const List &it) { return it.id == id; }), all.end());
         return true;
     }
+    // Each of those named given that place among them all; only what changed is written
+    bool arrange(const std::map<std::string, double> &places) {
+        bool good = true;
+        for (List &one : all) {
+            const auto place = places.find(one.id);
+            if (place != places.end() && one.order != place->second) {
+                one.order = place->second;
+                good = save(one) && good;
+            }
+        }
+        sort();
+        return good;
+    }
     // The one of the same kind before it, or after it; "" at the end
     std::string beside(const std::string &id, int way) {
         const List *one = find(id);
@@ -337,6 +350,9 @@ public:
 
 private:
     fs::path folder_;
+    void sort() {
+        std::sort(all.begin(), all.end(), [](const List &x, const List &y) { return x.order != y.order ? x.order < y.order : x.id < y.id; });
+    }
     fs::path file_of(const std::string &id) const { return folder_ / fs::u8path(id + ".json"); }
 };
 

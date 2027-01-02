@@ -1788,6 +1788,7 @@ inline constexpr recomp::i18n::Entry kKorean[] = {
     {"Pure", "순정"},
     {"Esc or F1", "Esc 또는 F1"},
     {"Exact: like the arcade. Fast: for slower computers.", "정확: 아케이드 그대로. 빠름: 느린 컴퓨터용."},
+    {"For every game. F11 switches while you play.", "모든 게임에 적용됩니다. 플레이 중에는 F11로 바꿉니다."},
     {"F11 switches while you play.", "플레이 중에는 F11로 바꿉니다."},
     {"Fills the sides of the screen. About a minute per game.", "화면 양옆을 채웁니다. 게임당 약 1분."},
     {"For games made for an upright monitor. Auto: fits your screen.", "세로 모니터용 게임에 적용됩니다. 자동: 화면에 맞춥니다."},
