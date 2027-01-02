@@ -17,7 +17,7 @@ https://github.com/user-attachments/assets/75391af7-2e33-4e59-88df-8c1f702f409a
 
 
 
-- **Online play with rollback netcode** in the 72 two-player games, with a lobby and spectators.
+- **Online play with rollback netcode** in the 73 two-player games, with a lobby and spectators.
 - **Training mode** in every fighting game: hit boxes, frame data, a frame meter, and a dummy that records and replays.
 - **Practice options** in the shooters, such as stage select and infinite lives. All but one have hit boxes.
 - **Save states, rewind and free play** in every game.
