@@ -23,6 +23,7 @@
 **Games**
 - The Typing of the Dead: choose your own words, or English from your US Dreamcast disc. English words have boxes one line tall.
 - Cotton 2 and Cotton Boomerang: two frames less input lag with Newest controls.
+- NAOMI and Atomiswave games need less processor: Virtua Tennis 2 and Crazy Taxi run faster on a Steam Deck.
 - Rotate screen in the in-game menu, for vertical games.
 - The King of Fighters XI: hidden characters with or without Shion and Magaki.
 
