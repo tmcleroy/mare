@@ -212,6 +212,7 @@ check-perf-log:
 check-catalog:
 	python3 recomp-common/launcher/catalog/check_manifest.py --require .
 	python3 tools/check_online_games.py
+	python3 tools/check_added.py
 # every game has a cover, and the launcher's choice of covers knows it
 check-covers:
 	python3 tools/check_covers.py
