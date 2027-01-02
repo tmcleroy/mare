@@ -9,6 +9,8 @@
 
 **The launcher**
 - All games are on one page, with Groups for favorites, collections and saved views.
+- Drag groups into your own order, and switch Full screen beside Play.
+- Captures: your recordings, 3D scenes, videos, pictures and GIFs on one page.
 - The new starter package has no games' programs in it: install only the ones you play. ROMs are never included.
 - Import settings, saves, replays and ROM locations from CPS-2 Recomp, SF3comp, Neogecomp or Spelunkomp.
 - CRT launcher: a simple 240p list of your games on a 15 kHz screen.
