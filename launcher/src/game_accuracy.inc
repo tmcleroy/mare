@@ -46,6 +46,7 @@
 {"psyvar2", {false, "console", false}, {false, "console", false}, {false, "console", false}},
 {"psyvaria", {true, "fpga", false}, {false, "console", false}, {false, "board fpga", true}},
 {"psyvarrv", {true, "fpga", false}, {true, "board", false}, {false, "board fpga", true}},
+{"puyosun", {false, "", true}, {false, "fpga", false}, {false, "", true}},
 {"raycris", {true, "fpga", false}, {true, "board", false}, {false, "board fpga", true}},
 {"raystorm", {true, "fpga", false}, {true, "board", false}, {true, "board fpga", true}},
 {"rsgun", {true, "fpga", false}, {true, "fpga", false}, {true, "other", true}},

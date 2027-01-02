@@ -4,10 +4,12 @@ What a player notices, newest first.
 
 ## Unreleased
 
+- **Puyo Puyo Sun** (1996), Compile's puzzle game for two on Sega's ST-V board: start at any stage of its three courses, choose the next pair, no nuisance
+  Puyo, and online play, now in the 73 games for two players. Its set is `puyosun`.
 - **Cotton Boomerang** (1998), Success's shooter for two on Sega's ST-V board: with practice tools (each of its seven stages, out of harm, characters,
   crystals and full power), hit boxes, a custom soundtrack and online play. Its set is `cottonbm`.
 - **Soukyugurentai** (Terra Diver, 1996), Raizing's shooter for two on Sega's ST-V board: with practice tools (each of its six stages, out of harm, ships,
-  bombs and full power), hit boxes, a custom soundtrack and online play, now in the 72 games for two players. Its set is `sokyugrt`.
+  bombs and full power), hit boxes, a custom soundtrack and online play, now in the 73 games for two players. Its set is `sokyugrt`.
 - **Games is the launcher's one page of games**: Home, My Games and Catalog are now one. What you played last is at the top, and "more available" shows
   the games you haven't installed. Search looks through all of them.
 - **Groups**: Favorites, Recently played, and your collections and saved views in one place. Any of them can be pinned to the left menu. What you had is kept.

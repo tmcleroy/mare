@@ -51,7 +51,7 @@ https://github.com/user-attachments/assets/75391af7-2e33-4e59-88df-8c1f702f409a
 | **Sega NAOMI** (23) | Akatsuki Blitzkampf, Border Down, Cannon Spike, Capcom vs. SNK 2, Capcom vs. SNK 2 (Japan), Crazy Taxi, Dead or Alive 2 Millennium, Guilty Gear XX, Guilty Gear XX Accent Core, Ikaruga, Marvel vs. Capcom 2, Melty Blood Actress Again, Power Stone 2, Project Justice, Psyvariar 2, Senko no Ronde, Street Fighter Zero 3 Upper, The House of the Dead 2, The Typing of the Dead, Trizeal, Under Defeat, Virtua Tennis 2, Zombie Revenge |
 | **Sega NAOMI 2** (2) | Initial D, Virtua Fighter 4 Final Tuned |
 | **Atomiswave** (10) | Dolphin Blue, Fist of the North Star, Guilty Gear Isuka, Metal Slug 6, NeoGeo Battle Coliseum, Samurai Shodown VI, The King of Fighters Neowave, The King of Fighters XI, The Rumble Fish, The Rumble Fish 2 |
-| **Sega ST-V** (7) | Cotton 2, Cotton Boomerang, Final Fight Revenge, Groove on Fight, Radiant Silvergun, Shienryu, Soukyugurentai |
+| **Sega ST-V** (8) | Cotton 2, Cotton Boomerang, Final Fight Revenge, Groove on Fight, Puyo Puyo Sun, Radiant Silvergun, Shienryu, Soukyugurentai |
 | **Sega Model 2** (1) | Virtua Fighter 2 |
 | **Sony ZN-1** (12) | Bloody Roar, Bloody Roar 2, Brave Blade, Dead or Alive ++, Fighters' Impact, Flame Gunner, G-Darius, Psychic Force, RayStorm, Sonic Wings Limited, Star Gladiator, Street Fighter EX Plus |
 | **Sony ZN-2** (6) | Plasma Sword, Rival Schools, Street Fighter EX2 Plus, Strider 2, Tech Romancer, Tetris: The Grand Master |
