@@ -58,9 +58,10 @@ first SH-2's were; after them, in two more by hands not seen, 99.970 and 99.983 
 (95,000 frames each); after them, in two more by hands not seen, 99.9775 % (all seven stages and the ending) and 99.9832 %
 (over in stage 3) of the first SH-2's, and all of the other two's.
 Puyo Puyo Sun has two: its courses won one after another, and a long play. Over four plays by hands not seen (25,000 frames each, every course to its
-ending) 99.990 to 99.994 % of the first SH-2's are translated, 99.9999 % of the second's, and all of the sound CPU's. Guardian Force has four: two
-from the practice stage on (75,000 frames each), and its last two stages played to their ends. Before the last two, 99.61 % of the first SH-2's were
-translated in stage 7 with its boss and the ending; after them, by hands not seen, 99.998 % there and in stage 6, and all of the other two CPUs'. Two faults of the translator came to
+ending) 99.990 to 99.994 % of the first SH-2's are translated, 99.9999 % of the second's, and all of the sound CPU's. Guardian Force has five: three
+from the practice stage on (75,000 frames each), and its last two stages played to their ends. One routine alone, met by one of the long plays, had kept
+that play at 99.75 % of the first SH-2's; after them, by hands not seen, 99.997 % over two whole plays and 99.998 % in stage 7 with its boss and the
+ending, and all of the other two CPUs'. Two faults of the translator came to
 light there, for games translated before 27 December 2026 too, until they are translated again: a word that is data and changes, guessed to
 be the start of a routine, kept the whole routine from ever being the right one; and a word that two programs loaded at one place have in
 common was missing from the second.
