@@ -509,7 +509,7 @@ int main(int argc, char **argv) {
     std::vector<Aim> aims;
     FILE *analogLog = nullptr;
     // --type FRAME:PLAYER:TEXT: text typed on a player's maple keyboard from FRAME, each character held 3 frames and
-    // let go 3 ('_' a space, '/' Enter; letters, digits, '-', '.', ',' and '\'' as themselves)
+    // let go 3 ('_' a space, '/' Enter, '<' and '>' the arrows; letters, digits, '-', '.', ',' and '\'' as themselves)
     struct Typing {
         uint64_t from;
         int player;
@@ -1261,6 +1261,8 @@ int main(int argc, char **argv) {
                 code = 54;
             } else if (c == '\'') {
                 code = 52;
+            } else if (c == '>' || c == '<') {
+                code = c == '>' ? 0x4F : 0x50;
             }
             const port::JpKey jp = port::UsToJp(code, shift);
             naomi->mie.inputs.keys[t.player][0] = jp.code;

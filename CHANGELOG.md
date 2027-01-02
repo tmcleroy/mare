@@ -27,6 +27,7 @@ What a player notices, newest first.
 - **The Typing of the Dead: choose your words** on its page in MARE: Japanese, English from your US Dreamcast disc, or lists of your own. It says whether
   the disc was found, how many of your words the game can use, and which lines it skips.
 - **The Typing of the Dead**: the first stage's opening words are in English too, or from your own list.
+- **The Typing of the Dead**: English words and your own are in a box one line tall. It had an empty line on top, where the Japanese goes.
 - **The Typing of the Dead** has Console features and Translation among its extras, for its English words from the Dreamcast disc.
 - **Install only the games you play**: the new starter package is the launcher alone. **Install program** on a game gets MARE's program for it, a few MB
   (ROM not included), and **Remove program…** takes it away again, keeping saves and settings. Updates leave out the games you haven't installed.
