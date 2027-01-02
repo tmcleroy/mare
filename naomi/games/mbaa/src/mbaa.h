@@ -116,10 +116,18 @@ constexpr int kOffScreen = 500;
 
 } // namespace naomicomp::mbaa
 
+namespace naomicomp {
+class Naomi;
+}
+namespace naomicomp::colours {
+struct Description;
+}
 namespace naomicomp::model {
 struct Description;
 }
 
 namespace naomicomp::mbaa {
-const model::Description &Viewer(); // the model viewer's facts (model.cpp)
+const model::Description &Viewer();     // the model viewer's facts (model.cpp)
+const colours::Description &Colours();  // the colour editor's facts (model.cpp)
+void OnBoardColours(Naomi &naomi);      // hooks PVPL upload to cache all 31 color sets (model.cpp)
 } // namespace naomicomp::mbaa
