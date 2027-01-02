@@ -2,7 +2,7 @@
 
 What a player notices, newest first.
 
-## Unreleased
+## 0.2.0-alpha.1: six more games, and a simpler launcher
 
 - **Lupin the Third: The Shooting** (2001), the light-gun shooter for one or two on Sega NAOMI, in Japanese: aim with a mouse, a stick, a gyro or a touch
   screen, with a crosshair for each player, widescreen, infinite hearts and bullets, and online play. Its set is `lupinsho`, with its disc.
@@ -32,7 +32,7 @@ What a player notices, newest first.
 - **Tags**: press a heading of By genre, By series and the others to see only those games, then Save as a group. In a game's details the players and the
   extras (Online play, Training mode...) can be pressed too, as the genre and developer could.
 - **Clearer cards**: a game that isn't installed is faded and has an Install program button; one without its ROM set is dimmed.
-- **Side art in every game**: Settings > Pictures > Make side art now makes a title picture for all 79 games, up from 30.
+- **Side art in every game**: Settings > Pictures > Make side art now makes a title picture for all 81 games, up from 30.
 - **Side art** no longer depends on what you have saved: a game already played could get a picture of another scene.
 - **Rotate screen** in the in-game menu (Display): turn a vertical game right or left while you play, its menu with it. It was
   Vertical games, in the launcher alone.
@@ -49,6 +49,7 @@ What a player notices, newest first.
 - **Windows: Save a problem report shows the file it saved.** Explorer opened Documents instead, and the file, in Downloads, looked lost.
 - **ROM folder**: Bloody Roar, Fighters' Impact and G-Darius are found in a merged MAME collection too.
 - **Samurai Shodown VI**: on some graphics cards the fighters, the bars and most of the stage were missing, with only the far scenery left.
+  This should put them back; it has not been tried on a card that had the fault.
 - **Guilty Gear XX** and **Accent Core**: the fighters are no longer invisible or striped without the NAOMI BIOS files.
 - **Capcom vs. SNK 2**, both versions: starts without the NAOMI BIOS files, in place of stopping at "This boot ROM is not a regular ROM".
 - **Virtua Fighter 4 Final Tuned**: no more walls and posts standing in the ring or floating behind it on the stages with a mirroring floor or water
