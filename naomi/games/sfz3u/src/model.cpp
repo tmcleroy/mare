@@ -12,6 +12,7 @@
 // The picture: a player's pieces are 16-colour textures in its own palettes, player 1's from 0, player 2's from 5, five
 // each, as on the CPS-2; the stage is behind depth 0.01, and what is drawn from there on is numbered in order.
 #include "../../../machine/naomi.h"
+#include "../../../runtime/colours.h"
 #include "../../../runtime/model.h"
 #include "sfz3u.h"
 
@@ -172,6 +173,17 @@ namespace {
         x = static_cast<float>(Get<int16_t>(naomi, Player(0) + kX) - Get<int16_t>(naomi, kCameraX)) * 640 / 384;
         y = static_cast<float>(239 - (Get<int16_t>(naomi, Player(0) + kY) - Get<int16_t>(naomi, kCameraY))) * 2 + 8;
     }
+    int FighterIndex(uint8_t number) {
+        if (number == 0x13) {
+            number = 0x11; // Gen's alternate stance
+        }
+        for (int i = 0; i < static_cast<int>(std::size(kFighters)); i++) {
+            if (kFighters[i].number == number) {
+                return i;
+            }
+        }
+        return -1;
+    }
 } // namespace
 
 const model::Description &Viewer() {
@@ -197,6 +209,57 @@ const model::Description &Viewer() {
         m.anchor = Anchor;
         m.behind = 3;
         return m;
+    }();
+    return d;
+}
+
+const colours::Description &Colours() {
+    static const colours::Description d = [] {
+        constexpr uint32_t kPaletteTable = 0x0C446EC4; // P1's loaded 6-set x 5-row ARGB1555 table pointer; P2's at +4
+        constexpr uint32_t kColourIndex = 0x168;       // player record byte: 0..5 (LP, LK, MP, MK, HP, HK)
+        colours::Description c;
+        c.sets = {"LP", "LK", "MP", "MK", "HP", "HK"};
+        c.format = colours::Format::Argb1555;
+        c.rows = 0x1F; // 5 rows of 16 colors per fighter (P1: 0..4, P2: 5..9)
+        c.slots = [](Naomi &naomi) {
+            std::vector<colours::Description::Slot> out;
+            if (Get<uint8_t>(naomi, kGameStep) != kGameMatch) {
+                return out;
+            }
+            for (int side = 0; side < 2; side++) {
+                const uint32_t ptbl = Get<uint32_t>(naomi, kPaletteTable + static_cast<uint32_t>(side) * 4);
+                const int ch = FighterIndex(Get<uint8_t>(naomi, Player(side) + kCharacter));
+                const int col = Get<uint8_t>(naomi, Player(side) + kColourIndex);
+                if (ch >= 0 && col < 6 && InRam(ptbl)) {
+                    out.push_back({side, ch, col, side * 5, 0});
+                }
+            }
+            return out;
+        };
+        c.palette = [](Naomi &naomi, int character, int set, int row, uint32_t out[colours::kInRow]) {
+            if (character < 0 || character >= static_cast<int>(std::size(kFighters)) || set < 0 || set >= 6 || row < 0 || row >= 5) {
+                return false;
+            }
+            for (int side = 0; side < 2; side++) {
+                if (FighterIndex(Get<uint8_t>(naomi, Player(side) + kCharacter)) != character) {
+                    continue;
+                }
+                const uint32_t ptbl = Get<uint32_t>(naomi, kPaletteTable + static_cast<uint32_t>(side) * 4);
+                if (!InRam(ptbl)) {
+                    continue;
+                }
+                const uint32_t at = ptbl + static_cast<uint32_t>((set * 5 + row) * 32);
+                if (!InRam(at) || !InRam(at + 30)) {
+                    continue;
+                }
+                for (int i = 0; i < colours::kInRow; i++) {
+                    out[i] = colours::Unpack(Get<uint16_t>(naomi, at + static_cast<uint32_t>(i * 2)), colours::Format::Argb1555);
+                }
+                return true;
+            }
+            return false;
+        };
+        return c;
     }();
     return d;
 }
