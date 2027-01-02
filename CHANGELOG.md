@@ -4,12 +4,32 @@ What a player notices, newest first.
 
 ## Unreleased
 
+- **Cotton Boomerang** (1998), Success's shooter for two on Sega's ST-V board: with practice tools (each of its seven stages, out of harm, characters,
+  crystals and full power), hit boxes, a custom soundtrack and online play. Its set is `cottonbm`.
+- **Soukyugurentai** (Terra Diver, 1996), Raizing's shooter for two on Sega's ST-V board: with practice tools (each of its six stages, out of harm, ships,
+  bombs and full power), hit boxes, a custom soundtrack and online play, now in the 72 games for two players. Its set is `sokyugrt`.
+- **Games is the launcher's one page of games**: Home, My Games and Catalog are now one. What you played last is at the top, and "more available" shows
+  the games you haven't installed. Search looks through all of them.
+- **Groups**: Favorites, Recently played, and your collections and saved views in one place. Any of them can be pinned to the left menu. What you had is kept.
+- **Tags**: press a heading of By genre, By series and the others to see only those games, then Save as a group. In a game's details the players and the
+  extras (Online play, Training mode...) can be pressed too, as the genre and developer could.
+- **Clearer cards**: a game that isn't installed is faded and has an Install program button; one without its ROM set is dimmed.
+- **Side art in every game**: Settings > Pictures > Make side art now makes a title picture for all 77 games, up from 30.
+- **Side art** no longer depends on what you have saved: a game already played could get a picture of another scene.
 - **Rotate screen** in the in-game menu (Display): turn a vertical game right or left while you play, its menu with it. It was
   Vertical games, in the launcher alone.
 - **The Typing of the Dead: choose your words** on its page in MARE: Japanese, English from your US Dreamcast disc, or lists of your own. It says whether
   the disc was found, how many of your words the game can use, and which lines it skips.
 - **The Typing of the Dead**: the first stage's opening words are in English too, or from your own list.
+- **Install only the games you play**: the new starter package is the launcher alone. **Install program** on a game gets MARE's program for it, a few MB
+  (ROM not included), and **Remove program…** takes it away again, keeping saves and settings. Updates leave out the games you haven't installed.
+  The full package is still there.
+- **Online play between releases**: two players need the same program for the game, not the same version of MARE. A release that leaves a game alone
+  leaves its players together. MARE 0.1.0-alpha.1 still plays only with itself.
+- **Windows: Save a problem report shows the file it saved.** Explorer opened Documents instead, and the file, in Downloads, looked lost.
 - **ROM folder**: Bloody Roar, Fighters' Impact and G-Darius are found in a merged MAME collection too.
+- **Samurai Shodown VI**: on some graphics cards the fighters, the bars and most of the stage were missing, with only the far scenery left.
+- **Guilty Gear XX** and **Accent Core**: the fighters are no longer invisible or striped without the NAOMI BIOS files.
 - **Capcom vs. SNK 2**, both versions: starts without the NAOMI BIOS files, in place of stopping at "This boot ROM is not a regular ROM".
 - **Virtua Fighter 4 Final Tuned**: no more walls and posts standing in the ring or floating behind it on the stages with a mirroring floor or water
   (Shun Di's, Aoi's and the harbor).
@@ -19,6 +39,9 @@ What a player notices, newest first.
 - **Virtua Fighter 4 Final Tuned**: a fence or a pole between the camera and the fighters turns see-through, as the game means it to.
 - **Initial D Arcade Stage**: headlights light the road in front of the car, not the car's own front.
 - **Join Discord can be hidden**: a switch in Settings > General.
+- **The King of Fighters XI**: Hidden characters can now leave out Shion and Magaki, or bring in only them. It stays at All if you had it on.
+- **Import from another app** (Settings > Backups): copies ROM locations, settings, saves, replays, scenes and your own covers from CPS-2 Recomp, SF3comp,
+  Neogecomp or Spelunkomp, for the games MARE has. That app's files stay as they are, and a backup is made first.
 - **Backups**: with no backup yet, Settings says when one is made, in place of a greyed Choose button. A backup copied into the folder shows up at once.
 
 ## 0.1.0-alpha.1: the first alpha

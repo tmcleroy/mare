@@ -12,9 +12,15 @@
 #include "front.h"
 #include "game_mode.h"
 #include "layout.h"
+#include "player_import.h"
+#include "launcher.h"
+#ifdef LAUNCHER_UPDATE_REPO
+#include "program_install.h"
+#endif
 #include "ui.h"
 
 #include <cstdlib>
+#include <mutex>
 #include <set>
 
 using recomp::Tr;
@@ -39,6 +45,16 @@ struct State {
     uint64_t looked = 0; // (when for a game run by another program)
     bool played = false;
     int what = 0;
+    // The import's (player_import.h)
+    mare::import::Done imported;
+    std::vector<mare::import::Game> games;
+    std::vector<std::filesystem::path> places; // (where the apps' folders are looked for)
+    std::vector<mare::import::Source> apps;
+    bool apps_known = false;
+    std::filesystem::path apps_in;    // (a folder the player chose, in place of those)
+    std::string armed_app, app_problem;
+    std::mutex picking;
+    std::string picked; // (by the system's dialog, on a thread of its own)
 };
 State &the() {
     static State state;
@@ -60,6 +76,22 @@ std::string when_of(const backup::Kept &one) { // ("2026-12-27 18:20")
     std::string text = one.when.substr(0, 16);
     std::replace(text.begin(), text.end(), '.', ':');
     return text;
+}
+
+// The system's folder for apps' things, in which each app has its own (named without asking SDL, which would make one)
+std::filesystem::path apps_folder() {
+    const auto of = [](const char *name) {
+        const char *value = std::getenv(name);
+        return std::filesystem::u8path(value ? value : "");
+    };
+#if defined(_WIN32)
+    const wchar_t *roaming = _wgetenv(L"APPDATA");
+    return roaming ? std::filesystem::path(roaming) : std::filesystem::path();
+#elif defined(__APPLE__)
+    return of("HOME") / "Library" / "Application Support";
+#else
+    return of("XDG_DATA_HOME").empty() ? of("HOME") / ".local/share" : of("XDG_DATA_HOME");
+#endif
 }
 
 // (MARE_TRY_RESTORE: tools/release/try_backup.sh presses Restore in the mode for pictures, where buttons that leave it do nothing)
@@ -95,6 +127,13 @@ float backup_strip(App &, float width, const std::function<float(const std::stri
         detail = s.restored.ok            ? TrFormat("As they were on {}. What was there before is a backup too: Settings, Backups.", {s.restored.from.substr(0, 10)})
                  : s.restored.undo.empty() ? TrFormat("The reason: {}. Nothing was changed.", {why})
                                            : TrFormat("The reason: {}. What was there before is a backup too: Settings, Backups.", {why});
+    } else if (s.imported.asked) {
+        title = TrFormat(s.imported.ok ? "Imported from {}" : "{} could not be imported", {s.imported.name});
+        detail = !s.imported.ok ? TrFormat("The reason: {}.", {backup::Said(s.imported.problem, s.imported.about)})
+                                : TrFormat("Games: {}. Files copied: {}.", {std::to_string(s.imported.games), std::to_string(s.imported.files)});
+        if (s.imported.ok && s.imported.kept) {
+            detail += " " + TrFormat("Games you have played in MARE kept their settings: {}.", {std::to_string(s.imported.kept)});
+        }
     } else if (s.made.Failed()) {
         title = Tr("Your settings and saves could not be backed up");
         detail = TrFormat("The reason: {}. You can play as always; it is tried again at the next start.", {backup::Said(s.made.problem, s.made.about)});
@@ -123,11 +162,32 @@ void Front::before_folders(const std::filesystem::path &home, const std::vector<
         s.where.shared["CRT"] = backup::CrtFile();
     }
     backup::Stamp(s.where, program);
+#ifdef LAUNCHER_UPDATE_REPO
+    mare::programs::begin(home, program, LAUNCHER_VERSION);
+#endif
     {
         backup::Window window(home, shown);
         s.made = backup::BeforeStart(s.where, [&](uint64_t done, uint64_t all) { window(done, all); });
     }
     s.restored = backup::TakeRestored(home);
+    const char *test_home = std::getenv(LAUNCHER_HOME_ENV);
+    const bool test = test_home && *test_home;
+    for (const CollectionGame &game : describe_collection().games) {
+        const std::string folder = recomp::FolderName(game.folder && *game.folder ? game.folder : game.name);
+        s.games.push_back({game.id, folder, test ? home / game.id : home / "Games" / std::filesystem::u8path(folder)});
+    }
+    s.places = {recomp::NoEndSlash(home).parent_path()};
+    if (!test) {
+        s.places.push_back(apps_folder());
+    }
+    if (s.made.Failed()) { // (nothing is changed without one; it is for the player to ask again)
+        std::error_code error;
+        std::filesystem::remove(home / backup::kFolder / "import.txt", error);
+    } else {
+        backup::Window window(home, shown);
+        mare::import::Run(s.where, s.games, [&](uint64_t done, uint64_t all) { window(done, all); });
+        s.imported = mare::import::Take(home);
+    }
     if (s.made.Failed()) {
         recomp::FoldersStay() = true;
         std::fprintf(stderr, "backup: none could be made: %s\n", recomp::i18n::Format(s.made.problem, {s.made.about}).c_str());
@@ -140,14 +200,122 @@ void Front::before_folders(const std::filesystem::path &home, const std::vector<
     }
 }
 
+void Front::updates(Updater &updater) {
+#ifdef LAUNCHER_UPDATE_REPO
+    std::vector<std::string> exes;
+    for (const CollectionGame &game : describe_collection().games) {
+        exes.push_back(game.exe);
+    }
+    mare::programs::set_updater(updater, LAUNCHER_UPDATE_REPO, std::move(exes));
+#else
+    (void)updater;
+#endif
+}
+
 std::string Front::before_update() {
     const backup::Result result = backup::BeforeUpdate(the().where);
-    return result.Failed() ? TrFormat("your settings and saves could not be backed up first: {}.", {backup::Said(result.problem, result.about)}) : "";
+    if (result.Failed()) {
+        return TrFormat("your settings and saves could not be backed up first: {}.", {backup::Said(result.problem, result.about)});
+    }
+#ifdef LAUNCHER_UPDATE_REPO
+    return mare::programs::before_update();
+#else
+    return "";
+#endif
+}
+
+// A card for the apps MARE's games come from
+// (`busy`: why none can be made now, or nullptr. `may`: not in pictures for a test)
+static void import_card(float width, const char *busy, bool may, SDL_Window *window, const std::filesystem::path &program_folder) {
+#ifndef __ANDROID__ // (there an app can't read another's files)
+    State &s = the();
+    {
+        const std::lock_guard<std::mutex> lock(s.picking);
+        if (!s.picked.empty()) {
+            s.apps_in = std::filesystem::u8path(std::exchange(s.picked, ""));
+            s.apps_known = false;
+            s.armed_app.clear();
+            s.app_problem.clear();
+        }
+    }
+    if (!s.apps_known) {
+        s.apps_known = true;
+        s.apps = s.apps_in.empty() ? mare::import::Find(s.places, s.games) : mare::import::Chosen(s.apps_in, s.games);
+    }
+    layout::section("IMPORT");
+    ui::gap(10);
+    layout::Card card(width);
+    for (const mare::import::Source &one : s.apps) {
+        const std::string key = one.folder.u8string();
+        const bool armed = s.armed_app == key;
+        ImGui::PushID(key.c_str());
+        std::string detail = !one.here ? Tr("None of its games are in MARE yet.")
+                             : one.not_yet ? TrFormat("Games: {}. Not in MARE yet: {}.", {std::to_string(one.here), std::to_string(one.not_yet)})
+                                           : TrFormat("Games: {}.", {std::to_string(one.here)});
+        if (armed) {
+            detail = !s.app_problem.empty() ? s.app_problem
+                     : busy                 ? Tr(busy)
+                                            : Tr("Your current settings and saves are backed up first. MARE restarts.");
+        }
+        layout::row(width, one.name.c_str(), detail.c_str(), one.here ? 140.0f : 0.0f, 36.0f, [&] {
+            if (one.here && ui::button(armed ? "Press again###import" : "Import###import", armed ? Kind::Primary : Kind::Secondary, 140.0f, !armed || !busy)) {
+                if (!armed) {
+                    s.armed_app = key;
+                    s.app_problem.clear();
+                } else if (may || std::getenv("MARE_TRY_RESTORE")) {
+                    if (mare::import::Ask(s.where.home, one.folder)) {
+                        start_again(program_folder);
+                        s.app_problem = Tr("The launcher could not be started again. Nothing was changed.");
+                    } else {
+                        s.app_problem = TrFormat("MARE can't write to {}", {(s.where.home / backup::kFolder).u8string()});
+                    }
+                    std::error_code error; // (nothing is asked for)
+                    std::filesystem::remove(s.where.home / backup::kFolder / "import.txt", error);
+                }
+            }
+        });
+        layout::inset_separator(width);
+        ImGui::PopID();
+    }
+    const bool none = !s.apps_in.empty() && s.apps.empty();
+    layout::row(width, s.apps.empty() && !none ? "Import from another app" : "Another folder",
+                Tr(none ? "No app to import from there." : "Settings, saves, replays, scenes, covers and ROM locations from CPS-2 Recomp, SF3comp, Neogecomp or Spelunkomp."), 130.0f, 36.0f, [&] {
+                    if (ui::button("Choose…##import", Kind::Secondary, 130.0f) && may) {
+                        SDL_ShowOpenFolderDialog(
+                            [](void *, const char *const *files, int) {
+                                if (files && files[0]) {
+                                    State &state = the();
+                                    {
+                                        const std::lock_guard<std::mutex> lock(state.picking);
+                                        state.picked = files[0];
+                                    }
+                                    SDL_Event event{};
+                                    event.type = SDL_EVENT_USER;
+                                    SDL_PushEvent(&event);
+                                }
+                            },
+                            nullptr, window, nullptr, false);
+                    }
+                });
+    card.end();
+#else
+    (void)width, (void)busy, (void)may, (void)window, (void)program_folder;
+#endif
 }
 
 void Front::tools_cards(App &app, float width) {
     State &s = the();
     backup::AddWords();
+    if (const uint64_t now = SDL_GetTicks(); !s.looked || now - s.looked > 1000) {
+        s.looked = now;
+        s.played = !backup::Playing().Alone(s.where.home);
+    }
+    const bool playing = s.played || std::any_of(app.slots_.begin(), app.slots_.end(), [](const auto &one) { return one->game.running(); });
+    bool updating = false; // (its files are being replaced, by a thread that must not be ended halfway)
+#ifdef LAUNCHER_UPDATE_REPO
+    const auto update = app.updater_->status().state;
+    updating = update == Updater::State::Installing || update == Updater::State::Installed;
+#endif
     // (with none, looked for again each second: one put in the folder by hand shows up)
     if (const uint64_t now = SDL_GetTicks(); !s.known || (s.list.empty() && now - s.listed > 1000)) {
         s.list = backup::List(s.where.home);
@@ -171,16 +339,6 @@ void Front::tools_cards(App &app, float width) {
         });
     }
     if (s.open) {
-        if (const uint64_t now = SDL_GetTicks(); !s.looked || now - s.looked > 1000) {
-            s.looked = now;
-            s.played = !backup::Playing().Alone(s.where.home);
-        }
-        const bool playing = s.played || std::any_of(app.slots_.begin(), app.slots_.end(), [](const auto &one) { return one->game.running(); });
-        bool updating = false; // (its files are being replaced, by a thread that must not be ended halfway)
-#ifdef LAUNCHER_UPDATE_REPO
-        const auto update = app.updater_->status().state;
-        updating = update == Updater::State::Installing || update == Updater::State::Installed;
-#endif
         for (const backup::Kept &one : s.list) {
             layout::inset_separator(width);
             ImGui::PushID(one.name.c_str());
@@ -254,6 +412,8 @@ void Front::tools_cards(App &app, float width) {
         }
     });
     card.end();
+    ui::gap(28);
+    import_card(width, playing ? "Quit the game that is running first." : updating ? "Wait until the update is done." : nullptr, app.interactive_, app.window_, app.program_folder_);
 }
 
 } // namespace launcher

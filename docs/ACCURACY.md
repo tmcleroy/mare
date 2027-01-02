@@ -49,6 +49,7 @@ What each game was measured against; how it came out is under each game.
 | [Capcom vs. SNK 2 (Japan)](#capcom-vs-snk-2-japan) | naomi-gd | Console, same chips\* | Console, same chips\* | Console, same chips\* | 10 |
 | [Chaos Heat](#chaos-heat) | zn2 | FPGA core | Console, same chips\* | Real board + FPGA core\* (not all) | 14 |
 | [Cotton 2](#cotton-2) | stv | Nothing yet | FPGA core\* | Other (not all) | 10 |
+| [Cotton Boomerang](#cotton-boomerang) | stv | Nothing yet | FPGA core\* | Nothing yet | 8 |
 | [Crazy Taxi](#crazy-taxi) | naomi | Console, same chips\* | Console, same chips\* | Console, same chips\* | 10 |
 | [Dead or Alive ++](#dead-or-alive-) | zn1 | FPGA core | Console, same chips\* | FPGA core | 9 |
 | [Dead or Alive 2 Millennium](#dead-or-alive-2-millennium) | naomi | Console, same chips\* | Console, same chips\* | Console, same chips\* | 10 |
@@ -87,6 +88,7 @@ What each game was measured against; how it came out is under each game.
 | [Shienryu](#shienryu) | stv | Nothing yet | FPGA core | Other (not all) | 10 |
 | [Shikigami no Shiro](#shikigami-no-shiro) | zn2 | FPGA core | Real board | Real board + FPGA core\* (not all) | 13 |
 | [Sonic Wings Limited](#sonic-wings-limited) | zn1 | FPGA core | Console, same chips\* | FPGA core | 9 |
+| [Soukyugurentai](#soukyugurentai) | stv | Nothing yet | FPGA core\* | Nothing yet | 8 |
 | [Soul Edge](#soul-edge) | system11 | FPGA core | Real board | Documents\* | 11 |
 | [Soulcalibur](#soulcalibur) | system12 | FPGA core | Real board | Documents\* | 8 |
 | [Space Invaders Anniversary](#space-invaders-anniversary) | zn2 | FPGA core | Console, same chips\* | Real board + FPGA core\* (not all) | 14 |
@@ -145,9 +147,9 @@ What each game was measured against; how it came out is under each game.
 | Movie decoder's speed (`mdec`) | 4 | **measured** | Five consoles' times (psx-spx), and a film of a real Tekken Tag Tournament board | The film keeps the board's pace | tools/reference/zn-video/beside.py |
 | Interlaced picture (`interlace`) | 4 | **partly** | A real console's status register (TimingGPUSTAT_Vsync480i) | The fields and lines come in the same order, fields of 262 and 263 lines | tools/reference/zn-cpu |
 | Size of the picture (`picture-size`) | 3 | **different** | What the program sets | One size a game, the one it is played in |  |
-| The CPUs' time: caches, waits for the bus, DMA, the divider (`stv-time`) | 5 | **measured** | MiSTer's ST-V core, simulated, with a timing program of our own in place of the BIOS | 270 of the program's 344 rows are within 3 % | tools/reference/stv (timing_rom.py) |
-| The start-up, and the SMPC's commands (`stv-start`) | 5 | **measured** | MiSTer's ST-V core, simulated | The BIOS's steps with Groove on Fight's cartridge come within 4 frames in 1,250 | tools/reference/stv (smpc_rom.py, --watch) |
-| The sound chip and its 68000 (`stv-sound`) | 5 | **unproven** | Nothing yet | Its samples have not been compared; the 68000 starts when the core's does |  |
+| The CPUs' time: caches, waits for the bus, DMA, the divider (`stv-time`) | 7 | **measured** | MiSTer's ST-V core, simulated, with a timing program of our own in place of the BIOS | 270 of the program's 344 rows are within 3 % | tools/reference/stv (timing_rom.py) |
+| The start-up, and the SMPC's commands (`stv-start`) | 7 | **measured** | MiSTer's ST-V core, simulated | The BIOS's steps with Groove on Fight's cartridge come within 4 frames in 1,250 | tools/reference/stv (smpc_rom.py, --watch) |
+| The sound chip and its 68000 (`stv-sound`) | 7 | **unproven** | Nothing yet | Its samples have not been compared; the 68000 starts when the core's does |  |
 | The processors' time (`model2-time`) | 1 | **fitted** | Captures of two real Model 2A boards showing Virtua Fighter 2, two loops of each | Within 5 frames in every loop, for 58 to 74 seconds, but for the title screens (up to 12). One figure, the data ROM's waits, is fitted to one of the four loops | tools/reference/model2 |
 | Polygons and tile maps (`model2-picture`) | 1 | **partly** | A capture of a real board's whole one-player game, eleven stages of Virtua Fighter 2 | Written from MAME's description of the board. Side by side, the same scenery, fighters, shadows and view on every stage; the capture is lighter | tools/reference/model2 |
 | When a picture is shown (`model2-lag`) | 1 | **measured** | Captures of two real Model 2A boards showing Virtua Fighter 2, the camera moving | The polygons come two frames after the frame that ends with their list, over the maps of their own blank: in step with the boards in 1,302 of 1,385 pictures (94 %). Before 2026-12-28 they came at once, and the backdrop was three frames behind | tools/reference/model2 |
@@ -382,6 +384,21 @@ Known gaps of its own:
 - It has not been run beside the FPGA core.
 - Not a capture of the arcade board, and that it is of a real Saturn is likely, not known.
 - The first stage's music only; its samples and the balance of its voices were not compared.
+- No capture of a real board has been held against it.
+
+### Cotton Boomerang
+
+| | Level | Held against | Result | Tool |
+|---|---|---|---|---|
+| Picture | **unproven** | Nothing yet | Looked at only |  |
+| Speed | **unproven** | Nothing yet | Played by itself only |  |
+
+Shared: `stv-time` (measured), `stv-start` (measured), `stv-sound` (unproven).
+
+Known gaps of its own:
+
+- No picture of it has been held against the core's.
+- It has not been run beside the FPGA core.
 - No capture of a real board has been held against it.
 
 ### Crazy Taxi
@@ -934,6 +951,21 @@ Known gaps of its own:
 
 - No capture of a real board has been held against it.
 - Its opening comes at frame 815 here; no board says whether that is right (MAME, which leaves the ROMs' waits out, has it at 405).
+
+### Soukyugurentai
+
+| | Level | Held against | Result | Tool |
+|---|---|---|---|---|
+| Picture | **unproven** | Nothing yet | Looked at only |  |
+| Speed | **unproven** | Nothing yet | Played by itself only |  |
+
+Shared: `stv-time` (measured), `stv-start` (measured), `stv-sound` (unproven).
+
+Known gaps of its own:
+
+- No picture of it has been held against the core's.
+- It has not been run beside the FPGA core.
+- No capture of a real board has been held against it.
 
 ### Soul Edge
 

@@ -39,6 +39,9 @@ cmake -S . -B "$BUILD" -G Ninja $CC $LZMA -DCMAKE_BUILD_TYPE=Release -DLAUNCHER=
 python3 tools/check_records.py "$BUILD" || true # (what it removes is made here)
 # shellcheck disable=SC2086
 cmake --build "$BUILD" -j"${JOBS:-3}" --target launcher $GAMES
+# (online play goes by what each program is made of: nothing in it may be left out of its number)
+# shellcheck disable=SC2086
+[ -z "$GAMES" ] || python3 tools/online_build.py $GAMES --check "$BUILD" > "$BUILD/online-build.txt"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Frameworks"
 cp "$BUILD/mare-launcher" "$APP/Contents/MacOS/"

@@ -1,9 +1,13 @@
 # MARE, for testers
 
-MARE plays 75 arcade games (Sega NAOMI, NAOMI 2, Atomiswave, ST-V and Model 2, Sony ZN-1 and ZN-2, Taito G-Net, Namco System 11 and 12)
+MARE plays 77 arcade games (Sega NAOMI, NAOMI 2, Atomiswave, ST-V and Model 2, Sony ZN-1 and ZN-2, Taito G-Net, Namco System 11 and 12)
 as native programs. This is an alpha: some things will be wrong, and your reports help fix them.
 
 **There is no game in it.** You need your own copy of each game's ROM set.
+
+There are two packages for each system. The full one has MARE's programs for all the games. The **starter** (`MARE-starter-...`) has the launcher and
+no programs: **Install program** on a game gets MARE's program for that one, a few MB. It is not the ROM. Updates bring only what you have installed.
+Both start the same way.
 
 ## Starting it on a Mac
 

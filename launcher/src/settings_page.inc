@@ -198,9 +198,9 @@ void general_part(float width) {
     });
     look.end();
     a->startup_card(width, [this, width] {
-        static constexpr const char *kFirst[] = {"home", "games", "favorites", "collections", "catalog", "online"};
+        static constexpr const char *kFirst[] = {"games", "recent", "favorites", "collections", "online"};
         const auto is = std::find(std::begin(kFirst), std::end(kFirst), pref("open"));
-        if (const int now = settings_choice(width, "##open", Tr("Start page"), "", {Tr("Home"), Tr("My Games"), Tr("Favorites"), Tr("Collections"), Tr("Catalog"), Tr("Online")},
+        if (const int now = settings_choice(width, "##open", Tr("Start page"), "", {Tr("Games"), Tr("Recently played"), Tr("Favorites"), Tr("Groups"), Tr("Online")},
                                             is == std::end(kFirst) ? 0 : static_cast<int>(is - std::begin(kFirst)));
             now >= 0) {
             keep("open", kFirst[now]);
@@ -357,7 +357,7 @@ void help_part(float width) {
     layout::section("Version");
     ui::gap(10);
     layout::Card version(width);
-    layout::row(width, (std::string("MARE ") + App::own_version()).c_str(), "", 0, 0, [] {});
+    layout::row(width, "MARE " LAUNCHER_VERSION, "", 0, 0, [] {});
     version.end();
 #endif
 }
@@ -407,6 +407,7 @@ std::vector<Entry2> settings_index() {
         {kPictures, "3D SCENES", "Open the 3D viewer", "Opens in your browser."},
         {kBackups, "BACKUPS", "Restore a backup", "Settings and saves."},
         {kBackups, "BACKUPS", "Backup folder", ""},
+        {kBackups, "IMPORT", "Import from another app", "Settings, saves, replays, scenes, covers and ROM locations from CPS-2 Recomp, SF3comp, Neogecomp or Spelunkomp."},
         {kBackups, "YOUR FILES", "Settings and saves folder", ""},
         {kHelp, "Help", "Save a problem report", "Attach it when you report a problem. No IP addresses or match codes."},
         {kHelp, "Help", "GitHub issues", "Report a problem or see what is known."},

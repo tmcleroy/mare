@@ -18,7 +18,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 PARTS = ["General", "Games", "Controls", "Pictures and scenes", "Backups", "Help"]
 SIZES = ["1280x800", "1920x1080"]
-COG = "......U..R..R..R..R..R..R..A......"  # (from My Games: two tabs on, Search, Filter, Sort, the cog)
+COG = "......U..R..R..R..R..R..A......"  # (from Games: a tab on, Search, Filter, Sort, the cog)
 SWITCH = "R...D..D..D..D..D..D..D..A....."  # (Live preview in Big Picture)
 DISCORD = "R...D..D..D..D..D..D..D..D..A....."  # (Join Discord button, the row after it)
 

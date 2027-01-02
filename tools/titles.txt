@@ -7,6 +7,7 @@ bldyror2 2200
 brvblade 2950
 chaoshea 3850
 cotton2 4760
+cottonbm 4200
 crzytaxi 1140
 cspike 3100
 cvs2 5400
@@ -57,6 +58,7 @@ shienryu 3150
 shikigam 3670
 sianniv 2048
 sncwgltd 2742
+sokyugrt 5000
 soulclbr 5553
 souledge 2095
 starglad 3380

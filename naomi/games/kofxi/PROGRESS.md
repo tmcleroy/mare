@@ -74,7 +74,7 @@ All in src/kofxi.h, each with how it was found. In short:
 | Board page | each row in the game's copy of its settings and back; the how-to-play screens gone with it off; English in the how-to-play screens and the winner's words |
 | Widescreen | matches 16:9 with both HUD modes: the entrance, READY, GO, a super's flash, the KO's darkening, WINNER; both ends of the Ruins (the picture stops where the stage does, still while the view moves); other stages only in the middle; the other screens 4:3. The frame hashes the same with it on and off |
 | Match replays | a two-player match kept and played back: 6,744 frames in step, and in step again after seeking and a side taken over and given back |
-| Hidden characters | left of Ash on the character select: Gai, Hayate, Adelheid, Silber, Jazu, Shion and Magaki; Gai and Magaki in a match |
+| Hidden characters | left of Ash on the character select: Gai, Hayate, Adelheid, Silber, Jazu, Shion and Magaki; Gai and Magaki in a match. The row's choices (All, Without Shion and Magaki, Only Shion and Magaki): the cursor taken through each one's page, and a team from it into a match |
 | Rollback | --rollback-test 4 the same hashes as a plain run: a match, and training sessions with the dummy guarding, answering, replaying and played by the game |
 
 ## The model viewer (src/model.cpp)

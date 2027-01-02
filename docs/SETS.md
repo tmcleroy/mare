@@ -25,6 +25,7 @@ This page is made by `tools/set_list.py` from the games' settings.
 | Capcom vs. SNK 2 (Japan) | Capcom Vs. SNK 2 Millionaire Fighting 2001 (Japan) (GDL-0007A) | `cvs2mf` | `cvs2` | `cvs2mf/gdl-0007a.chd` |
 | Chaos Heat | Chaos Heat (V2.09O) | `chaoshea` | `coh3002t` | `chaoshea/chaosheat.chd` |
 | Cotton 2 | Cotton 2 (JUET 970902 V1.000) | `cotton2` | `stvbios` |  |
+| Cotton Boomerang | Cotton Boomerang (JUET 980709 V1.000) | `cottonbm` | `stvbios` |  |
 | Crazy Taxi | Crazy Taxi | `crzytaxi` |  |  |
 | Dead or Alive ++ | Dead Or Alive ++ (Japan/USA/Export) | `doapp` | `coh1002m` |  |
 | Dead or Alive 2 Millennium | Dead or Alive 2 Millennium | `doa2m` |  |  |
@@ -63,6 +64,7 @@ This page is made by `tools/set_list.py` from the games' settings.
 | Shienryu | Shienryu (JUET 961226 V1.000) | `shienryu` | `stvbios` |  |
 | Shikigami no Shiro | Shikigami no Shiro (V2.03J) | `shikigam` | `coh3002t` | `shikigam/shikigam.chd` |
 | Sonic Wings Limited | Sonic Wings Limited (Japan) | `sncwgltd` | `aerofgts` and `coh1002v` |  |
+| Soukyugurentai | Soukyugurentai / Terra Diver (JUET 960821 V1.000) | `sokyugrt` | `stvbios` |  |
 | Soul Edge | Soul Edge Ver. II (Asia, SO4/VER.C) | `souledge` | `namcoc76` |  |
 | Soulcalibur | Soul Calibur (World, SOC12/VER.A2) | `soulclbr` |  |  |
 | Space Invaders Anniversary | Space Invaders Anniversary (V2.02J) | `sianniv` | `coh3002t` | `sianniv/sianniv.chd` |

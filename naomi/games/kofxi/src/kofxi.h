@@ -52,6 +52,11 @@ constexpr uint32_t kSettingUp = 0x8C27CB98u;
 // the screen is made (0x8C0676C0) beside the board's own word for them (0x8C18F09A, its time release setting)
 constexpr uint32_t kSwitchesThree = 0x8C35AB40u;
 constexpr uint32_t kSwitchHidden = 0x7F;
+// (the last two of them, the bosses no arcade player could choose)
+constexpr uint32_t kSwitchBosses = 0x60;
+// What the Hidden characters row's choices turn on: none, all seven (1, as the row was when it was only on or off: kept settings
+// and replays say so), those without the bosses, and the bosses alone
+constexpr uint32_t kHiddenChoices[] = {0, kSwitchHidden, kSwitchHidden & ~kSwitchBosses, kSwitchBosses};
 
 // The view (signed 16 bits): its left edge, across the stage; the same and its right edge (640 on) again; and the
 // limits the fighters are held in, 32 inside those. A match begins with the edge at 448; it goes to 0 on the left and

@@ -31,6 +31,7 @@
 #include "auto_ahead.h"
 #include "auto_early.h"
 #include "app_version.h"
+#include "../runtime/online_build.h"
 #include "log_later.h"
 #include "command_line.h"
 #include "early_frame.h"
@@ -371,8 +372,8 @@ std::filesystem::path BuiltInShaders() {
         return fs::path(folder);
     }
     std::error_code error;
-    const char *base = SDL_GetBasePath();
-    const fs::path program = base ? fs::path(base) : fs::path(".");
+    const std::string &base = port::AppBase();
+    const fs::path program = !base.empty() ? fs::path(base) : fs::path(".");
     for (const fs::path &at : {program / "shaders", program / ".." / "Resources" / "shaders"}) {
         if (fs::is_directory(at, error)) {
             return at;
@@ -888,7 +889,7 @@ int main(int argc, char **argv) {
         port::WarmProgram(); // (its code read from the disk now, not a piece at a time in play: frontend/warm_program.h)
     }
     // (before anything of the player's is read: a copy of it, when another build ran last)
-    const bool notBackedUp = !makesSideArt && mare::backup::GameStart(settingsPath, SDL_GetBasePath(), !hiddenWindow);
+    const bool notBackedUp = !makesSideArt && mare::backup::GameStart(settingsPath, port::AppBase().c_str(), !hiddenWindow);
     GameConfig config;
     std::string error;
     auto board = std::make_unique<Board>();
@@ -946,6 +947,7 @@ int main(int argc, char **argv) {
         }
     }
     if (!sideArtOut.empty()) {
+        savesFolder.clear(); // (a new board's run: what the player's has saved would put the moments at other frames)
         if (sideArtPlan.moments.empty()) {
             fprintf(stderr, "side art: none for this game (game.cfg has no side_art_1)\n");
             return 2;
@@ -4695,13 +4697,18 @@ int main(int argc, char **argv) {
     netGame.id = gameId;
     netGame.title = title;
     {
-        // (what both sides must have the same of: the game's config, which names the set's files by their checksums, and the
-        // board's state's layout and timing)
+        // (what both sides must have the same of: the sources and the translation this program is made of, whatever release it is from; the
+        // game's config, which names the set's files by their checksums; and the board's state's layout and timing)
+        const uint32_t made = mare::OnlineBuild();
         const char *cfg = BuiltInGameConfigText();
         uLong h = crc32(0, reinterpret_cast<const Bytef *>(cfg), static_cast<uInt>(strlen(cfg)));
         h = crc32(h, reinterpret_cast<const Bytef *>(stateHeader.data()), static_cast<uInt>(stateHeader.size()));
         const auto timing = static_cast<Bytef>(Board::kTiming);
         h = crc32(h, &timing, 1);
+        for (int at = 0; at < 4; at++) { // (the same order of bytes on every machine)
+            const auto byte = static_cast<Bytef>(made >> (8 * at));
+            h = crc32(h, &byte, 1);
+        }
         netGame.build = static_cast<uint32_t>(h);
     }
     netGame.frameSeconds = std::chrono::duration<double>(Hw::kFrameTime).count();

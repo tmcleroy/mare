@@ -72,8 +72,8 @@ int main() {
         }
     }
 
-    if (online_games != 70) {
-        std::fprintf(stderr, "launcher_rules_test: expected 70 online base games, got %d (of %d base games)\n",
+    if (online_games != 72) {
+        std::fprintf(stderr, "launcher_rules_test: expected 72 online base games, got %d (of %d base games)\n",
                      online_games, base_games);
         faults++;
     }
