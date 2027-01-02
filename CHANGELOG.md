@@ -64,6 +64,7 @@ What a player notices, newest first.
   Neogecomp or Spelunkomp, for the games MARE has. That app's files stay as they are, and a backup is made first.
 - **Backups**: with no backup yet, Settings says when one is made, in place of a greyed Choose button. A backup copied into the folder shows up at once.
 - **CRT output with an LCD beside the CRT** (Windows): games no longer open on the LCD.
+- **NAOMI and Atomiswave games ask less of the processor** while they wait for the next frame: Virtua Tennis 2 and Crazy Taxi run faster on a Steam Deck.
 
 ## 0.1.0-alpha.1: the first alpha
 

@@ -19,9 +19,6 @@ constexpr uint32_t kScene = 0x8C390F58u, kSceneNext = 0x8C390F64u, kSceneMoving 
 constexpr int kSceneBoot = 0, kSceneDimps = 2, kSceneOpening = 3, kSceneTitle = 8, kSceneHowTo = 9, kSceneSelect = 10,
               kSceneRound = 14, kSceneFight = 15, kSceneTimeUp = 17, kSceneOver = 18, kSceneWinner = 20;
 
-// Where the program waits for the next frame
-constexpr uint32_t kFrameWait = 0x8C1EE918u;
-
 // The game's own record (0x8C3A5950, handed out by 0x8C037DA2)
 constexpr uint32_t kGame = 0x8C3A5950u;
 // - who is in (32 bits: bit 0 player 1, bit 1 player 2)

@@ -360,22 +360,20 @@ public:
     }
 
     // --- blocks and translations (runtime/blocks.h, runtime/dispatch.cpp) ---
-    uint32 m_idleHead = 0xFFFFFFFFu;
-    struct IdleSeen {
-        unsigned times = 0;
-        uint64 cycles = 0, delta = 0, blocks = 0, interpreted = 0;
-        BlockEntry entry = BlockEntry::Jump;
-        uint32 regs[(sizeof(uint32) * (16 + 8 + 8 + 2 + 1 + 1 + 2 + 48)) / 4] = {};
-        uint64 changes = 0;            // (MemoryTime::changes then: the caches' tags and rows as they were since)
-        const MemoryTime *memory = nullptr;
-    };
-    std::unique_ptr<IdleSeen> m_idle;
-    void IdleVisit(uint64 stop);
+    struct Translation;
+    Translation *m_anchor = nullptr; // (the block a wait is looked for from)
+    void IdleVisit(uint64 stop, Translation *t);
+    void IdleLook(uint64 stop, Translation *t);
+    void IdleOver(uint64 stop);
+    bool CountedWait(unsigned kind, uint32 &counter) const;
     enum class Mode { Interpreter, Blocks, Native };
     Mode mode = Mode::Interpreter;
     static constexpr uint32 kPages = kRamSize >> 12;
     uint8 codeMark[kPages] = {};   // pages of RAM that hold translated code
     uint32 pageEpoch[kPages] = {}; // moved on by each write to such a page
+    // Moved on, never back, by whatever can make a block other than it was found: a page's epoch changed (a state put back too),
+    // a line in or out of the code cache, CCR, a native call added or taken away. A translation with this as its `seen` needs no look
+    uint64 codeNow = 1;
     // Main RAM's pages written (rollback's states copy only those: runtime/page_track.h). Every write to RAM sets its
     // page's byte: the CPU's here, DMA through NoteRamWrite, C++ through Naomi::RamWrite
     DirtyPages ramPages{kRamSize};
@@ -384,7 +382,7 @@ public:
         const uint32 page = (a & (kRamSize - 1)) >> 12;
         ramDirty[page] = 1;
         if (codeMark[page]) [[unlikely]] {
-            ++pageEpoch[page];
+            ++pageEpoch[page], ++codeNow;
         }
     }
     // Writes to RAM from outside the CPU (DMA)
@@ -405,12 +403,14 @@ public:
     void SaveInterpreted(const char *path);
     uint64 nativeBlocks = 0, interpretedBlocks = 0;
 
-    // A loop the game waits in (its head's address, a game's own): once it comes back to its head three times running
-    // with everything the CPU holds the same (registers, caches, how the block is come to) and the same cycles between,
-    // nothing can change before the next event, so whole times round it are passed over at once, stopping one short of
-    // the event: the same cycle the event is met at, every frame as it was
-    void SetIdleLoop(uint32 address) { m_idleHead = address; } // (as the game runs it: 0x0C... or 0x8C...)
+    // Waits passed over. A game waits for the next event (an interrupt, a DMA's end) by going round a loop. Once the CPU is back at a
+    // block with everything as it was (registers, caches, how the block is come to), the round between having read no device and left
+    // RAM as it found it, and the round before having taken the same cycles, nothing can change before that event: whole rounds are
+    // passed over at once, stopping one short of it. The same cycle the event is met at, every frame as it was. This looks for such
+    // rounds itself, in any game (runtime/dispatch.cpp, IdleVisit). Two of the library's loops that count a word down as they go are
+    // known by their code, and passed over with the count moved on (CountedWait)
     uint64 idleLoopsSkipped = 0;
+    uint64 deviceTouches = 0; // (every access outside RAM, and store queues sent: a round with one is no such wait)
     uint64 blockStop = 0; // (where RunBlocks stops: a translated block that loops to itself checks it as the dispatcher would)
 
     // PREF: a store queue flushed to memory when the address is in the store queue area
@@ -450,6 +450,18 @@ public:
         journal = j;
         watching = journal || watchHi;
     }
+    // (a wait being looked at: IdleVisit)
+    struct IdleSeen {
+        unsigned times = 0; // (visits to the anchor with all the same)
+        unsigned others = 0; // (and those with something not, since it was chosen)
+        bool visited = false, journaled = false;
+        unsigned failed = 0, rest = 0; // (looks in a row that found none, and how many are left out now: kept from stop to stop)
+        uint64 cycles = 0, delta = 0, blocks = 0, interpreted = 0, touches = 0, changes = 0;
+        BlockEntry entry = BlockEntry::Jump;
+        uint32 regs[(sizeof(uint32) * (16 + 8 + 8 + 2 + 1 + 1 + 2 + 48)) / 4] = {};
+        std::vector<Written> written; // (the last round's stores)
+    };
+    std::unique_ptr<IdleSeen> m_idle;
     // One block from PC, as the dispatcher runs it: C++ at the address first (unless `native` is false), then its
     // translation, else the interpreter (the rewrites' calls of the game's own routines: runtime/rewrite.h)
     void RunOneBlock(bool native = true);
@@ -464,6 +476,7 @@ public:
             m_nativePages.assign(kPages, 0);
         }
         m_nativePages[(phys & (kRamSize - 1)) >> 12] = 1;
+        ++codeNow;
     }
     bool HasNativeCall(uint32 address) const {
         return m_nativeCalls.count(address & 0x1FFFFFFFu) != 0;
@@ -517,6 +530,10 @@ public:
         // (the only translation listed at its address: the blocks run after it are kept, above)
         bool alone = false;
         uint8 nextSlot = 0;
+        // (0, or a wait was passed over from here before: looked at each time it is come to; or one of the two loops that count)
+        enum : uint8 { kNoWait, kWaited, kCountedWait, kCountedWaitTwo, kCountedDelay };
+        uint8 wait = kNoWait;
+        uint64 seen = 0; // (codeNow when it was last found good: valid, its lines in the code cache, no native call in its page)
         BlockTiming timing;
         const struct NativeBlock *block = nullptr;
         Translation *next = nullptr; // (the same RAM run at another segment's address)

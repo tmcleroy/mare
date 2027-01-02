@@ -106,7 +106,7 @@ All in src/rumblef.h. In short:
 | Frame data | Zen's standing strong punch: startup 6, active 4, recovery 21, -7 on hit |
 | Board page | 90 seconds and one round in a session; English on How To Play |
 | Widescreen | the Wharf 16:9 through a round's introduction, FIGHT, hits, a KO, 1P WIN and PERFECT, the winner's screen 4:3; both ends and the middle of all eight stages: the picture stops where the stage does, the skies of the Uptown and the Ruins (no wider than the board's picture) stretched across it, the Tunnel's back wall and pipes drawn out to its right edge. In a hidden window on the GPU renderer, with the hit boxes and every readout on: the same again. The frame hashes the same with it on and off over 5,000 frames |
-| Frame wait | passed over (SH4::SetIdleLoop) or run through, the same 3,000 frames: 102 frames a second against 83 on one core of an M4 busy with other work |
+| Frame wait | passed over (SH4::IdleVisit) or run through, the same 3,000 frames: 102 frames a second against 83 on one core of an M4 busy with other work |
 | Rollback | --rollback-test 4 the same hashes as a plain run: a match, and training sessions with the dummy guarding, answering, replaying and played by the game |
 
 ## Not there yet

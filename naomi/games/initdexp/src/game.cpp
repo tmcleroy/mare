@@ -161,10 +161,6 @@ namespace {
         }
         naomi.cpu.SetNativeCall(kFreeModel, AtFreeModel, nullptr);
         naomi.cpu.SetNativeCall(kRaceClock, AtRaceClock, nullptr);
-        // (the race's wait for the next frame: a call to an empty routine and a look at two counts, round and round)
-        if (!getenv("NAOMICOMP_NO_IDLE_SKIP")) {
-            naomi.cpu.SetIdleLoop(0x0C195314);
-        }
     }
 
     void BeforeFrame(Naomi &naomi, const std::vector<int> &values) {
