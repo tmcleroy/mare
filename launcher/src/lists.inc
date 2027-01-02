@@ -8,6 +8,7 @@
 //   one open      Place::List, drawn by games(): a view's search, filters and order are the ones the page has while it is open
 //   game menu     a game into its collections: from a card (its dots, right click, Y), the details and the game's page
 //   list menu     a group's name, the left menu, and Delete
+//   dragged       a group to another place, on the page or in the left menu: the one order is both's
 //
 // Big Picture's part is in lists_big.inc.
 
@@ -34,6 +35,109 @@ std::vector<size_t> built_games(Place where) const {
     }
     by_name(games);
     return games;
+}
+
+// ---- the order of them all, those built in among the player's own
+
+struct Group {
+    std::string id;
+    double order;
+    const Built *built; // (or)
+    const List *list;
+};
+std::vector<Group> groups() const {
+    std::vector<Group> all;
+    double first = -static_cast<double>(std::size(kBuilt)); // (before the player's own, until one is moved)
+    for (const Built &one : kBuilt) {
+        const std::string placed = pref((std::string("order_") + one.key).c_str());
+        all.push_back({one.id, placed.empty() ? first : std::atof(placed.c_str()), &one, nullptr});
+        first++;
+    }
+    for (const List &one : kept.all) {
+        all.push_back({one.id, one.order, nullptr, &one});
+    }
+    std::stable_sort(all.begin(), all.end(), [](const Group &x, const Group &y) { return x.order < y.order; });
+    return all;
+}
+// `id` put right before `other`, or right after it
+void place_group(const std::string &id, const std::string &other, bool after) {
+    std::vector<std::string> ids;
+    for (const Group &one : groups()) {
+        if (one.id != id) {
+            ids.push_back(one.id);
+        }
+    }
+    const auto to = std::find(ids.begin(), ids.end(), other);
+    if (to == ids.end()) {
+        return; // (itself, or one deleted meanwhile)
+    }
+    ids.insert(to + (after ? 1 : 0), id);
+    std::map<std::string, double> places;
+    for (const std::string &one : ids) {
+        const double place_now = static_cast<double>(places.size() + 1);
+        places[one] = place_now;
+    }
+    for (const Built &one : kBuilt) {
+        a->prefs_.set("mare", (std::string("order_") + one.key).c_str(), std::to_string(static_cast<int>(places[one.id])));
+    }
+    a->prefs_.save();
+    if (!kept.arrange(places)) {
+        say(Tr("Couldn't save. Is the disk full?"));
+    }
+}
+
+// ---- one dragged by the mouse
+
+struct Dragged {
+    std::string id; // ("": none)
+    bool rail = false;
+    ImVec2 held{};             // (where on it the pointer took it)
+    std::string other;         // (where it would go: beside this one)
+    bool after = false;
+    float nearest = 0;
+} dragged;
+// The last item, `id`'s: true while it is the one dragged (its press then opens nothing)
+bool drag_group(const std::string &id, bool in_rail, ImVec2 at) {
+    const ImGuiIO &io = ImGui::GetIO();
+    if (dragged.id.empty() && io.MouseSource != ImGuiMouseSource_TouchScreen && ImGui::IsItemActive() && ImGui::IsMouseDragging(ImGuiMouseButton_Left, px(6))) {
+        dragged = {};
+        dragged.id = id;
+        dragged.rail = in_rail;
+        dragged.held = io.MouseClickedPos[ImGuiMouseButton_Left] - at;
+    }
+    return dragged.rail == in_rail && dragged.id == id;
+}
+bool dragging(bool in_rail) const { return !dragged.id.empty() && dragged.rail == in_rail; }
+// Each place it could go to, in turn: the nearest to the pointer is taken
+void drag_past(const std::string &id, ImVec2 at, ImVec2 box) {
+    const ImVec2 mouse = ImGui::GetIO().MousePos, from = at + box / 2 - mouse;
+    const float far = from.x * from.x + from.y * from.y;
+    if (dragged.other.empty() || far < dragged.nearest) {
+        dragged.other = id;
+        dragged.nearest = far;
+        dragged.after = dragged.rail ? from.y < 0 : from.x < 0;
+    }
+}
+// Near an end of what scrolls, it scrolls
+void drag_scroll() {
+    const ImVec2 at = ImGui::GetWindowPos(), box = ImGui::GetWindowSize();
+    const float y = ImGui::GetIO().MousePos.y, edge = std::min(px(40), box.y / 4);
+    const float over = y < at.y + edge ? y - at.y - edge : y > at.y + box.y - edge ? y - at.y - box.y + edge : 0;
+    if (over != 0) {
+        ImGui::SetScrollY(std::clamp(ImGui::GetScrollY() + std::clamp(over / edge, -1.0f, 1.0f) * px(700) * ImGui::GetIO().DeltaTime, 0.0f, ImGui::GetScrollMaxY()));
+    }
+    ui::request_frames(2);
+}
+// Let go: there. (Escape: not at all)
+void drag_end(bool in_rail) {
+    if (!dragging(in_rail)) {
+        return;
+    }
+    ImGui::SetMouseCursor(ImGuiMouseCursor_ResizeAll);
+    if (ImGui::IsMouseReleased(ImGuiMouseButton_Left) && dragged.id != dragged.other) {
+        place_group(dragged.id, dragged.other, dragged.after);
+    }
+    dragged.other.clear();
 }
 bool group_open() const { return place == Place::List || place == Place::Favorites || place == Place::Recent; }
 
@@ -618,6 +722,11 @@ void list_windows() {
     name_window();
     delete_window();
     remove_window();
+    if (!dragged.id.empty() && (!ImGui::IsMouseDown(ImGuiMouseButton_Left) || ImGui::IsKeyPressed(ImGuiKey_Escape, false))) {
+        dragged = {};
+        ImGui::ClearActiveID(); // (nothing is pressed by letting go after Escape)
+        ui::request_frames(3);
+    }
 }
 
 // ---- the page
@@ -642,8 +751,15 @@ void pile(const std::vector<size_t> &games, ImVec2 at, ImVec2 box) {
         d->AddRect(from, from + size_now, ui::fade(c.ground, .7f), high * .09f, px(1.5f));
     }
 }
+// What was drawn since, seen through
+void faint(int first_drawn) {
+    for (int n = first_drawn; n < d->VtxBuffer.Size; n++) {
+        ImU32 &ink = d->VtxBuffer[n].col;
+        ink = (ink & ~IM_COL32_A_MASK) | (((ink >> IM_COL32_A_SHIFT) * 3 / 10) << IM_COL32_A_SHIFT);
+    }
+}
 ImGuiID card_ring = 0; // (the button of a card the ring was last on)
-// Every group as a card: the two built in, then the player's own in their order
+// Every group as a card, in the player's order
 void collections(ImVec2 at, ImVec2 box) {
     // (beside the title, over the cards: Down from it goes to them)
     const float after = text(d, Face::Bold, 27, at + ImVec2(px(20), px(19)), c.ink, Tr("Groups"));
@@ -658,12 +774,20 @@ void collections(ImVec2 at, ImVec2 box) {
     const int columns = std::max(1, static_cast<int>((wide + gap) / (px(230) + gap)));
     const float card = std::floor((wide - gap * static_cast<float>(columns - 1)) / static_cast<float>(columns)), high = px(252);
     int n = 0;
+    std::string held_name; // (the card dragged)
+    std::vector<size_t> held_games;
+    ImVec2 mark{}; // (the card it would go beside)
     std::function<void()> then; // (what was pressed, done after the cards: it may change them)
     const auto one_card = [&](const std::string &id, const std::string &name, const std::vector<size_t> &games_now, bool by_itself, std::function<void()> open_it) {
         const ImVec2 where = p + ImVec2((card + gap) * static_cast<float>(n % columns), (high + gap) * static_cast<float>(n / columns));
         n++;
         ImGui::PushID(id.c_str());
         const Hit h = hit("##card", where, ImVec2(card, high), 16, false, true); // (the mouse's: the ring goes to its two buttons)
+        const bool moved = drag_group(id, false, where);
+        if (dragging(false)) {
+            drag_past(id, where, ImVec2(card, high));
+        }
+        const int first_drawn = d->VtxBuffer.Size;
         const bool over = ImGui::IsWindowHovered() && ImGui::IsMouseHoveringRect(where, where + ImVec2(card, high));
         d->AddRectFilled(where, where + ImVec2(card, high), h.hovered ? c.btn : c.tile, px(16));
         pile(games_now, where + ImVec2(px(16), px(16)), ImVec2(std::min(card - px(32), px(190)), px(118)));
@@ -682,7 +806,11 @@ void collections(ImVec2 at, ImVec2 box) {
         }
         const bool wanted_menu = menu_pressed(v) || menu_pressed(m);
         ImGui::PopID();
-        if (m.pressed || wanted_menu) {
+        if (moved) { // (faint where it was; the one the pointer has is drawn after them all)
+            faint(first_drawn);
+            held_name = name;
+            held_games = games_now;
+        } else if (m.pressed || wanted_menu) {
             ask_list_menu(id, dots + ImVec2(0, px(46)));
         } else if (right_click(over)) {
             ask_list_menu(id, ImGui::GetIO().MousePos);
@@ -690,11 +818,30 @@ void collections(ImVec2 at, ImVec2 box) {
             then = std::move(open_it);
         }
     };
-    for (const Built &one : kBuilt) {
-        one_card(one.id, Tr(one.name), built_games(one.place), false, [this, to = one.place] { go(to); });
+    for (const Group &one : groups()) {
+        if (one.built) {
+            one_card(one.id, Tr(one.built->name), built_games(one.built->place), false, [this, to = one.built->place] { go(to); });
+        } else {
+            one_card(one.id, one.list->name, games_of(one.id), one.list->view, [this, id = one.id] { show_list(id); });
+        }
+        if (dragging(false) && dragged.other == one.id) {
+            mark = p + ImVec2((card + gap) * static_cast<float>((n - 1) % columns), (high + gap) * static_cast<float>((n - 1) / columns));
+        }
     }
-    for (const List &one : kept.all) {
-        one_card(one.id, one.name, games_of(one.id), one.view, [this, id = one.id] { show_list(id); });
+    if (dragging(false)) {
+        if (dragged.other != dragged.id) {
+            const float x = mark.x + (dragged.after ? card + gap / 2 : -gap / 2);
+            d->AddRectFilled(ImVec2(x - px(2), mark.y), ImVec2(x + px(2), mark.y + high), c.hot, px(2));
+        }
+        ImDrawList *over = ImGui::GetForegroundDrawList(), *under = std::exchange(d, over);
+        const ImVec2 held = ImGui::GetIO().MousePos - dragged.held, held_box(card, px(196));
+        d->AddRectFilled(held, held + held_box, c.btn, px(16));
+        d->AddRect(held, held + held_box, c.hot, px(16), px(2));
+        pile(held_games, held + ImVec2(px(16), px(16)), ImVec2(std::min(card - px(32), px(190)), px(118)));
+        text(d, Face::Medium, 15.5f, held + ImVec2(px(16), px(146)), c.ink, fitted(Face::Medium, 15.5f, held_name, card - px(32)));
+        d = under;
+        drag_scroll();
+        drag_end(false);
     }
     p.y += (high + gap) * std::ceil(static_cast<float>(n) / static_cast<float>(columns)) + px(4);
     if (kept.all.empty()) {

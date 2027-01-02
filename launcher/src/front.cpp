@@ -1760,6 +1760,28 @@ struct FrontView {
         }
     }
 
+    // How Play starts it: full screen or in a window (Settings > Games has the same switch, one for every game)
+    void full_screen_row(App::Slot &slot, ImVec2 &p, float wide) {
+        const auto &display = slot.about->display;
+        const auto full = std::find_if(display.begin(), display.end(), [](const launcher::Toggle &one) { return std::strcmp(one.key, "fullscreen") == 0; });
+        if (!slot.has_program() || full == display.end()) {
+            return;
+        }
+        const bool on = a->toggle_on(slot, *full);
+        const float tall = px(42);
+        const Hit h = hit("##fullscreen", p, ImVec2(wide, tall), 13);
+        d->AddRectFilled(p, p + ImVec2(wide, tall), h.hovered ? c.btn : c.tile, px(13));
+        text(d, Face::Medium, 14.5f, p + ImVec2(px(14), px(12)), c.ink, fitted(Face::Medium, 14.5f, Tr(full->title), wide - px(80)));
+        const ImVec2 knob(px(40), px(22)), at = p + ImVec2(wide - px(12) - knob.x, (tall - knob.y) / 2);
+        d->AddRectFilled(at, at + knob, on ? c.hot : c.line, knob.y / 2);
+        d->AddCircleFilled(at + ImVec2(on ? knob.x - knob.y / 2 : knob.y / 2, knob.y / 2), px(8), on ? c.onhot : c.soft);
+        hint(h, Tr("For every game. F11 switches while you play."));
+        if (h.pressed) {
+            a->set_toggle(slot, *full, !on);
+        }
+        p.y += tall + px(12);
+    }
+
     void details(ImVec2 at, ImVec2 box) {
         d->AddRectFilled(at, at + box, c.pane, px(20));
         random_button(at + ImVec2(px(16), px(12)));
@@ -1872,6 +1894,7 @@ struct FrontView {
             p.y += px(30 + 18);
         }
         play_row(base, which, p, wide);
+        full_screen_row(slot, p, wide);
         const auto note = [&](const std::string &words, ImU32 ink) {
             const float tall = measure(Face::Regular, 14, words, wide - px(28)).y + px(24);
             d->AddRectFilled(p, p + ImVec2(wide, tall), c.tile, px(15));
@@ -2125,14 +2148,11 @@ struct FrontView {
     std::vector<Way> rail_ways() const {
         std::vector<Way> ways = {{"##mine", Tr("Games"), &mare::kPad, Place::Mine, Page::Library, ""},
                                  {"##collections", Tr("Groups"), &mare::kStack, Place::Collections, Page::Library, ""}};
-        for (const Built &one : kBuilt) {
-            if (built_pinned(one)) {
-                ways.push_back({std::string("##") + one.key, Tr(one.name), &mare::kStack, one.place, Page::Library, one.id});
-            }
-        }
-        for (const List &one : kept.all) {
-            if (one.rail) {
-                ways.push_back({"##" + one.id, one.name, &mare::kStack, Place::List, Page::Library, one.id});
+        for (const Group &one : groups()) {
+            if (one.built && built_pinned(*one.built)) {
+                ways.push_back({std::string("##") + one.built->key, Tr(one.built->name), &mare::kStack, one.built->place, Page::Library, one.id});
+            } else if (one.list && one.list->rail) {
+                ways.push_back({"##" + one.id, one.list->name, &mare::kStack, Place::List, Page::Library, one.id});
             }
         }
         ways.push_back({"##replays", Tr("Recordings"), &mare::kReplay, Place::Replays, Page::Library, ""});
@@ -2195,6 +2215,11 @@ struct FrontView {
         const auto place_of = [&](const Way &one, const ImVec2 b, const ImVec2 area) {
             const bool on = shown_now(one) || (!pinned && page == Page::Library && group_open() && one.to == Place::Collections);
             const Hit h = hit(one.id.c_str(), b, area, 17, on || !coming);
+            const bool moved = !one.list.empty() && drag_group(one.list, true, b);
+            if (!one.list.empty() && dragging(true)) {
+                drag_past(one.list, b, area);
+            }
+            const int first_drawn = d->VtxBuffer.Size;
             if (h.nav) {
                 ring_rail = one.id.substr(2);
             }
@@ -2222,6 +2247,10 @@ struct FrontView {
             } else {
                 icon(d, *one.what, b + area / 2, std::min(px(24), area.x * .7f), on ? c.hot : h.hovered ? c.ink : c.soft);
             }
+            if (moved) {
+                faint(first_drawn);
+                return;
+            }
             const ImVec2 beside = b + ImVec2(area.x + px(12), area.y / 2); // (not over the next tab)
             hint(h, one.name.c_str(), &beside);
             if (h.pressed) {
@@ -2231,9 +2260,13 @@ struct FrontView {
         int top_n = 0, low_n = 0;
         const int pins = static_cast<int>(ways.size()) - count, low = count - kRailTop;
         bool strip = false;
+        std::map<std::string, ImVec2> pins_at;
         for (const Way &one : ways) {
             if (one.list.empty()) {
                 if (strip) {
+                    if (dragging(true)) {
+                        drag_scroll();
+                    }
                     outside();
                     strip = false;
                 }
@@ -2248,9 +2281,32 @@ struct FrontView {
                 }
                 const ImVec2 from = ImGui::GetCursorScreenPos();
                 place_of(one, from, ImVec2(box.x - px(18), pin_h - px(6)));
+                pins_at[one.list] = from;
                 ImGui::SetCursorScreenPos(from + ImVec2(0, pin_h));
                 focus_part = false;
             }
+        }
+        if (dragging(true)) {
+            const float pin_w = box.x - px(18);
+            const auto held = std::find_if(ways.begin(), ways.end(), [&](const Way &one) { return one.list == dragged.id; });
+            if (held != ways.end()) {
+                ImDrawList *under = std::exchange(d, ImGui::GetForegroundDrawList());
+                const ImVec2 b = ImGui::GetIO().MousePos - dragged.held, area(pin_w, pin_h - px(6));
+                d->AddRectFilled(b, b + area, c.btn, px(17));
+                d->AddRect(b, b + area, c.hot, px(17), px(2));
+                pile(held->to == Place::List ? games_of(held->list) : built_games(held->to), b + ImVec2(px(9), px(7)), ImVec2(area.x - px(18), px(36)));
+                const std::string words = fitted(Face::Medium, 11, held->name, area.x - px(8));
+                text(d, Face::Medium, 11, b + ImVec2((area.x - measure(Face::Medium, 11, words).x) / 2, px(47)), c.ink, words);
+                d = under;
+            }
+            // (over the one held, which covers most of the menu's width)
+            const auto mark = pins_at.find(dragged.other);
+            if (mark != pins_at.end() && dragged.other != dragged.id) {
+                // (an end scrolled out of sight is where it will be scrolled to)
+                const float y = std::clamp(mark->second.y + (dragged.after ? pin_h - px(3) : -px(3)), middle_y + px(3), middle_y + middle_h);
+                ImGui::GetForegroundDrawList()->AddRectFilled(ImVec2(mark->second.x, y - px(1.5f)), ImVec2(mark->second.x + pin_w, y + px(1.5f)), c.hot, px(2));
+            }
+            drag_end(true);
         }
         focus_rail = false;
     }

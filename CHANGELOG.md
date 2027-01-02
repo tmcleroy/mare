@@ -13,6 +13,8 @@ What a player notices, newest first.
 - **Games is the launcher's one page of games**: Home, My Games and Catalog are now one. What you played last is at the top, and "more available" shows
   the games you haven't installed. Search looks through all of them.
 - **Groups**: Favorites, Recently played, and your collections and saved views in one place. Any of them can be pinned to the left menu. What you had is kept.
+- **Drag groups into your own order**, in the left menu or on the Groups page. Both show the same order.
+- **Full screen or a window, beside Play**: the Full screen switch is in a game's details too, not only in Settings > Games. It is one for every game.
 - **Tags**: press a heading of By genre, By series and the others to see only those games, then Save as a group. In a game's details the players and the
   extras (Online play, Training mode...) can be pressed too, as the genre and developer could.
 - **Clearer cards**: a game that isn't installed is faded and has an Install program button; one without its ROM set is dimmed.

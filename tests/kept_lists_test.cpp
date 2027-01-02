@@ -64,6 +64,12 @@ int main(int argc, char **argv) {
     store.load(home);
     CHECK(store.all[0].id == b && store.all[1].id == a && store.all[2].id == v);
 
+    // Put where the player dragged them, both kinds together; one that isn't named keeps its place
+    CHECK(store.arrange({{v, 1}, {a, 2}, {b, 3}}));
+    other.load(home);
+    CHECK(other.all[0].id == v && other.all[1].id == a && other.all[2].id == b && other.find(v)->in.at("g") == view.in["g"]);
+    CHECK(store.arrange({{b, 0}}) && store.all[0].id == b && store.all[1].id == v);
+
     // Games in and out; one this build doesn't have stays
     store.find(a)->put("later-game", true);
     store.find(a)->put("later-game", true);

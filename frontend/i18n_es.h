@@ -1828,6 +1828,7 @@ inline constexpr recomp::i18n::Entry kSpanish[] = {
     {"Pure", "Puro"},
     {"Esc or F1", "Esc o F1"},
     {"Exact: like the arcade. Fast: for slower computers.", "Exacto: como en el arcade. Rápido: para ordenadores lentos."},
+    {"For every game. F11 switches while you play.", "Para todos los juegos. F11 lo cambia mientras juegas."},
     {"F11 switches while you play.", "F11 lo cambia mientras juegas."},
     {"Fills the sides of the screen. About a minute per game.", "Llena los lados de la pantalla. Un minuto por juego, más o menos."},
     {"For games made for an upright monitor. Auto: fits your screen.", "Para juegos hechos para un monitor vertical. Automático: se ajusta a tu pantalla."},
