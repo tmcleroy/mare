@@ -1566,7 +1566,7 @@ void flow_app_page(App &app, ImVec2 at, ImVec2 whole, float u) {
     const Column column(page_at, box, beside);
     d->AddRectFilled(page_at, page_at + box, c.pane, 28 * u);
     ImGui::SetCursorScreenPos(page_at + ImVec2(0, 6 * u));
-    app.page(box.x, typing ? whole.y - top - (kFieldHigh + 6) * u : box.y - 12 * u, settings_on() ? std::function<void(float)>([this](float width) { settings_page(width); }) : std::function<void(float)>());
+    app.page(box.x, typing ? whole.y - top - (kFieldHigh + 6) * u : box.y - 12 * u, page_inside());
     d = ImGui::GetWindowDrawList();
     if (back.pressed || app.page_ == 0) {
         page_done();
