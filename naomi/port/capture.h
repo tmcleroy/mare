@@ -50,6 +50,10 @@ public:
         // Empty if there is none, `full` if too many are still to be taken
         std::function<port::VideoRecorder::Maker(int lines, bool &full)> shownLater;
     };
+    // (the picture's turn changed while playing)
+    void SetTurn(int quarters) {
+        m_setup.turn = quarters;
+    }
     void Begin(Setup setup) {
         m_setup = std::move(setup);
     }

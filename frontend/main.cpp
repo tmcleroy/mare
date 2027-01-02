@@ -167,13 +167,13 @@ constexpr const char *kInLauncher[] = {
     "online_ping", "online_delay", "online_stats", "online_hide_names", "online_hide_spectators",        // how a match shows
     "online_first_to",                                                                   // set before hosting (under Host)
     "online_side",                                                                       // set before hosting or joining
-    "screen", "menu_orientation",                                                        // how the monitor stands
+    "menu_orientation",                                                                  // how the monitor stands
     "boot", "keep_awake",                                                                // how the game starts and runs
     "scene_clip_length",                                                                 // export sizes
     "display_borderless",                                                                // how full screen is made
 };
 // These can also be changed while playing.
-constexpr const char *kInBoth[] = {"shader", "scanline_direction", "slowdown_off"};
+constexpr const char *kInBoth[] = {"screen", "shader", "scanline_direction", "slowdown_off"};
 bool InGameMenu(const recomp::FeatureInfo &feature) {
     const std::string name = feature.name, category = feature.category;
     if (category == recomp::layout::kBoard || category == "Arcade monitor") {
@@ -187,7 +187,7 @@ int MenuRank(const std::string &name) {
         "free_play", "slowdown_off",                                                                 // Game
         "run_ahead", "early_frame", "one_frame_less", "draw_at_once", "newest_controls",           // Input latency
         "socd", "autofire_1", "autofire_2", "autofire_3", "autofire_4", "autofire_5", "autofire_6",
-        "internal_resolution", "aspect", "scaling", "fps_counter", "shader", "scanline_direction",  // Display, Shaders
+        "internal_resolution", "screen", "aspect", "scaling", "fps_counter", "shader", "scanline_direction",  // Display, Shaders
         "display_vsync", "black_frame_insertion", "overlay_opacity", "overlay_text", "overlay_font", "input_lag", // Advanced
         "sound_filter", "mono_sound", "custom_soundtrack", "custom_soundtrack_volume",               // Sound
         "start_stage", "start_scene", "next_piece", "drop_20g", "to_boss", "out_of_harm", "full_health", "endless_ships", "endless_bombs",
@@ -1512,13 +1512,15 @@ int main(int argc, char **argv) {
     std::string shaderOwn = ownShader; // (the name the preset was found by)
     // The picture as the window is to show it: the Screen feature's turn. With an arcade monitor's resolution chosen,
     // never stood up: the picture as the board sends it, its lines the monitor's, for a monitor on its side as the
-    // cabinet's was (As the cabinet, top to the right: the half turn, for one turned the other way)
+    // cabinet's was (or turned the way chosen, for one on its other side)
     auto turnNow = [&]() {
         const int screen = features[FeatureIndex(ToolkitFeature::Screen)];
-        if (arcadeChoices().mode != recomp::sdl::ArcadeMode::Off) {
-            return screen == 2 ? 180 : 0;
+        const bool vertical = rotate % 180 != 0;
+        if (vertical && screen) {
+            // (turned right or left of upright, whichever way round the board has it)
+            return recomp::turn::Normal(rotate + (screen == 1 ? 90 : 270));
         }
-        return screen == 1 ? 0 : screen == 2 ? 180 : rotate;
+        return arcadeChoices().mode != recomp::sdl::ArcadeMode::Off ? 0 : rotate;
     };
     // The Menu orientation feature's turn of the menu and the tools' writing on the window, in degrees clockwise
     // (recomp-common/menu_turn.h): Auto, as the game's picture stands, so with the picture shown as the board sends it
@@ -2809,7 +2811,8 @@ int main(int argc, char **argv) {
     const std::vector<size_t> rowFeature = [&] {
         std::vector<size_t> kept;
         for (size_t i = 0; i < AllFeatures().size(); i++) {
-            if (InGameMenu(AllFeatures()[i])) {
+            // (Rotate screen: a vertical game's alone)
+            if (InGameMenu(AllFeatures()[i]) && (rotate % 180 != 0 || AllFeatures()[i].name != std::string("screen"))) {
                 kept.push_back(i);
             }
         }
@@ -3457,15 +3460,17 @@ int main(int argc, char **argv) {
             recomp::turn::TurnPixels(frozen.data(), frozenW, frozenH, 360 - menuTurn, menuUnder.data());
         }
     };
+    int frozenTurn = 0; // (the turn frozen was made with)
     auto freezeMenu = [&]() {
         menuFit(frozenW, frozenH);
-        TurnTo(picture.data(), turnNow(), frozenW, frozenH, frozen);
+        frozenTurn = turnNow();
+        TurnTo(picture.data(), frozenTurn, frozenW, frozenH, frozen);
     };
-    // (the window made another size, or Scaling changed in the menu: made again as large as it is shown now)
+    // (the window made another size, or Scaling or Rotate screen changed in the menu: made again as it is shown now)
     auto refitMenu = [&]() {
         int w = 0, h = 0;
         menuFit(w, h);
-        if (w != frozenW || h != frozenH) {
+        if (w != frozenW || h != frozenH || turnNow() != frozenTurn) {
             freezeMenu();
             standMenu();
         }

@@ -18,9 +18,9 @@ namespace mare {
 namespace {
     const std::vector<recomp::FeatureInfo> &ToolkitFeatures() {
         static const std::vector<recomp::FeatureInfo> features = {
-            {"screen", "Display", "Vertical games",
-             "For games made for an upright monitor.",
-             0, {"Upright", "On its side", "On its side, the other way"}},
+            {"screen", "Display", "Rotate screen",
+             "Turns the game and its menu, for a screen on its side. With CRT output on, the game is always on its side.",
+             0, {"Upright", "Turned right", "Turned left"}},
             // (the menu, the tools' notes and the readouts turned with the picture for a monitor on its side:
             // recomp-common/menu_turn.h; frontend/main.cpp's menuTurnNow, frontend/hud.h)
             {"menu_orientation", "Display", recomp::turn::kTitle, recomp::turn::kDescription, 0, recomp::turn::Choices()},

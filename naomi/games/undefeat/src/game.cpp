@@ -550,9 +550,9 @@ const Game &ThisGame() {
              "What each player presses, and for how long. Directions are numbers. S shot, B bomb.",
              0, {}},
             // (read by the program, port/main.cpp: the picture's turn; the shader's lines are the toolkit's Scanline direction)
-            {"screen", "Display", "Vertical games",
-             "For games made for an upright monitor.",
-             recomp::kFeatureLauncher, {"Upright", "On its side", "On its side, the other way"}},
+            {"screen", "Display", "Rotate screen",
+             "Turns the game and its menu, for a screen on its side. With CRT output on, the game is always on its side.",
+             recomp::kFeatureLauncher, {"Upright", "Turned right", "Turned left"}},
             {"board_difficulty", "Board", "Difficulty", "GAME DIFFICULTY in the game's test menu: easy, normal or hard.", 0,
              {"As the board is set", "Easy", "Normal", "Hard"}},
             {"board_stock", "Board", "Player stock", "PLAYER STOCK: the ships a game starts with. Default: 3.", 0,

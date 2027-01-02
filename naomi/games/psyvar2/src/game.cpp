@@ -400,9 +400,9 @@ const Game &ThisGame() {
             {"roll_button", "Game", "Roll with one button",
              "Hold button 3 to roll. Same as flicking the stick left and right.", 0, {}},
             // (read by the program, port/main.cpp: the picture's turn; the shader's lines are the toolkit's Scanline direction)
-            {"screen", "Display", "Vertical games",
-             "For games made for an upright monitor.",
-             recomp::kFeatureLauncher, {"Upright", "On its side", "On its side, the other way"}},
+            {"screen", "Display", "Rotate screen",
+             "Turns the game and its menu, for a screen on its side. With CRT output on, the game is always on its side.",
+             recomp::kFeatureLauncher, {"Upright", "Turned right", "Turned left"}},
             {"board_difficulty", "Board", "Difficulty", "DIFFICULTY in the game's test menu, for the games begun from now on.", 0,
              {"As the board is set", "Very easy", "Easy", "Normal", "Hard", "Very hard"}},
             {"board_ships", "Board", "Ships", "PLAYER in the test menu: the ships a game starts with. Default: 3.", 0,
