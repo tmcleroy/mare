@@ -40,6 +40,8 @@
 {"gdarius", 11, "PlayStation box", "Japan", "Sony_-_PlayStation/master", "G Darius (Japan, Asia)"},
 {"gdarius", 12, "PlayStation box", "Europe", "Sony_-_PlayStation/master", "G. Darius (Europe)"},
 {"gdarius", 13, "PlayStation box", "USA", "Sony_-_PlayStation/master", "G. Darius (USA)"},
+{"grdforce", 1, "Arcade flyer", "", "", ""},
+{"grdforce", 11, "Saturn box", "Japan", "Sega_-_Saturn/master", "Guardian Force (Japan)"},
 {"groovef", 1, "Arcade flyer", "", "", ""},
 {"groovef", 11, "Saturn box", "Japan", "Sega_-_Saturn/master", "Gouketsuji Ichizoku 3 - Groove on Fight (Japan)"},
 {"nightrai", 1, "PlayStation box", "Japan", "", ""},

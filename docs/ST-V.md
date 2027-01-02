@@ -1,20 +1,20 @@
 # ST-V: where it stands, and what is next
 
-Eight games: Shienryu, Groove on Fight, Final Fight Revenge, Radiant Silvergun, Cotton 2, Soukyugurentai, Cotton Boomerang, Puyo Puyo Sun. Timing and the comparisons with the FPGA core are
+Nine games: Shienryu, Groove on Fight, Final Fight Revenge, Radiant Silvergun, Cotton 2, Soukyugurentai, Cotton Boomerang, Puyo Puyo Sun, Guardian Force. Timing and the comparisons with the FPGA core are
 in [ST-V-TIMING.md](ST-V-TIMING.md). (1 January 2027)
 
-All eight run translated code on all three CPUs (a game is not done while an interpreter runs it).
+All nine run translated code on all three CPUs (a game is not done while an interpreter runs it).
 
-| | Shienryu | Groove on Fight | Final Fight Revenge | Radiant Silvergun | Cotton 2 | Soukyugurentai | Cotton Boomerang | Puyo Puyo Sun |
-|---|---|---|---|---|---|---|---|---|
-| **Runs translated** (`make check-native GAME=<id>`) | yes | yes | yes | yes | yes | yes | yes | yes |
-| Runs, full speed | yes | yes | yes | yes | headless 128 frames a second on the busy M4; not timed in a quiet window, nor on the Deck | headless 477 frames a second on the M4; not timed on the Deck | headless 287 to 293 frames a second on the M4 with other work running; not timed on the Deck | headless 400 frames a second on the M4; not timed on the Deck |
-| Save states (`state.sh`) | same | same | same | same | same | same | same | same |
-| Rollback (`rollback.sh`) | same | same | same | same | same | same | same | same |
-| Online check (`online.sh`) | same | same | same | same | same | same | same | same |
-| Practice tools, hit boxes | yes | yes | yes | yes, with a stage chosen | yes, with a stage chosen | yes, with a stage chosen | yes, with a stage chosen | practice tools, with a stage chosen |
-| Training mode (`make check-dummy GAME=<id>`) | - | passes, looked at in the real program | passes, looked at in the real program | - | - | - | - | - |
-| Launcher: set found, Play, online, buttons, cover | yes | yes | yes | yes | set found, Play, online; the cover is where it looks for it | set found, program installed from a made-up release, Play; its covers are where it looks for them; not tried: its Online card | its covers are where it looks for them; its set is found and played by its program; not tried in the launcher: Play, its Online card | set found; its covers are where it looks for them; not tried: its Online card |
+| | Shienryu | Groove on Fight | Final Fight Revenge | Radiant Silvergun | Cotton 2 | Soukyugurentai | Cotton Boomerang | Puyo Puyo Sun | Guardian Force |
+|---|---|---|---|---|---|---|---|---|---|
+| **Runs translated** (`make check-native GAME=<id>`) | yes | yes | yes | yes | yes | yes | yes | yes | yes |
+| Runs, full speed | yes | yes | yes | yes | headless 128 frames a second on the busy M4; not timed in a quiet window, nor on the Deck | headless 477 frames a second on the M4; not timed on the Deck | headless 287 to 293 frames a second on the M4 with other work running; not timed on the Deck | headless 400 frames a second on the M4; not timed on the Deck | headless 284 frames a second on the M4 with other work running; not timed on the Deck |
+| Save states (`state.sh`) | same | same | same | same | same | same | same | same | same |
+| Rollback (`rollback.sh`) | same | same | same | same | same | same | same | same | same |
+| Online check (`online.sh`) | same | same | same | same | same | same | same | same | same |
+| Practice tools, hit boxes | yes | yes | yes | yes, with a stage chosen | yes, with a stage chosen | yes, with a stage chosen | yes, with a stage chosen | practice tools, with a stage chosen | yes, with a stage chosen |
+| Training mode (`make check-dummy GAME=<id>`) | - | passes, looked at in the real program | passes, looked at in the real program | - | - | - | - | - | - |
+| Launcher: set found, Play, online, buttons, cover | yes | yes | yes | yes | set found, Play, online; the cover is where it looks for it | set found, program installed from a made-up release, Play; its covers are where it looks for them; not tried: its Online card | its covers are where it looks for them; its set is found and played by its program; not tried in the launcher: Play, its Online card | set found; its covers are where it looks for them; not tried: its Online card | its covers are where it looks for them; not tried in the launcher: Play, its Online card |
 
 ## Translated code
 
@@ -45,6 +45,7 @@ has not seen (27 December 2026; the same at every frame of both):
 | Soukyugurentai (1 January 2027) | 99.9996 / 99.9941 % | 100 / 100 % | 100 / 100 % | 3500 |
 | Cotton Boomerang (1 January 2027) | 99.9964 / 99.9798 % | 100 / 100 % | 100 / 100 % | 3500 |
 | Puyo Puyo Sun (1 January 2027) | 99.9971 / 99.9928 % | 100 / 100 % | 100 / 100 % | 3500 |
+| Guardian Force (1 January 2027) | 99.9982 / 99.9978 % | 100 / 100 % | 100 / 100 % | 3500 |
 
 Later stages, endings and characters nobody has picked yet are where code not found so far would be: it is interpreted, and right all the
 same. More plays (`SEEDS`, `PLAY`) find more of it.
@@ -57,7 +58,10 @@ first SH-2's were; after them, in two more by hands not seen, 99.970 and 99.983 
 (95,000 frames each); after them, in two more by hands not seen, 99.9775 % (all seven stages and the ending) and 99.9832 %
 (over in stage 3) of the first SH-2's, and all of the other two's.
 Puyo Puyo Sun has two: its courses won one after another, and a long play. Over four plays by hands not seen (25,000 frames each, every course to its
-ending) 99.990 to 99.994 % of the first SH-2's are translated, 99.9999 % of the second's, and all of the sound CPU's. Two faults of the translator came to
+ending) 99.990 to 99.994 % of the first SH-2's are translated, 99.9999 % of the second's, and all of the sound CPU's. Guardian Force has five: three
+from the practice stage on (75,000 frames each), and its last two stages played to their ends. One routine alone, met by one of the long plays, had kept
+that play at 99.75 % of the first SH-2's; after them, by hands not seen, 99.997 % over two whole plays and 99.998 % in stage 7 with its boss and the
+ending, and all of the other two CPUs'. Two faults of the translator came to
 light there, for games translated before 27 December 2026 too, until they are translated again: a word that is data and changes, guessed to
 be the start of a routine, kept the whole routine from ever being the right one; and a word that two programs loaded at one place have in
 common was missing from the second.
@@ -90,6 +94,7 @@ test in the board's test menu (Each game test) plays them in order. A tune not i
 | Final Fight Revenge | 2.2.0 | no: its effects are on control 0 too |
 | Soukyugurentai | 2.04 | no: its music is on control 7 and its effects on 0 to 6 (`music_control = 7` in its game.cfg), songs by their data: all 22 (found in the cart ROMs, 17 heard); offered |
 | Cotton Boomerang | 2.10 | yes, songs by their data, as in Cotton 2: all 22 (found in the cart ROMs, all heard; 15 are Cotton 2's too); offered |
+| Guardian Force | 2.12 | no: its music is on control 7 and its effects on 0 to 6 (`music_control = 7`), songs by their data: 22 of the 23 found in the cart ROMs, all 22 heard; offered |
 | Puyo Puyo Sun | not looked at | not checked |
 | Groove on Fight | 1.33 | not checked |
 
@@ -169,6 +174,22 @@ Where it keeps things is in `games/puyosun/src/features.cpp`. What was learnt on
   player a table the computer does not use; the pairs already shown when a match begins stay the game's.
 - With No nuisance Puyo nothing waits over the field, so there is nothing to offset, and no Sun Puyo come for it.
 - A course is won stage after stage by the pokes of its `explore_route` lines, to its ending in some 8,000 frames.
+
+## Guardian Force, for whoever works on it next
+
+Where it keeps things is in `games/grdforce/src/features.cpp`. What was learnt on the way:
+
+- It is not one program with scenes, as the two Cottons are: the title, the practice stage, the seven stages, the ending and the ranking are programs of
+  their own, loaded over each other by number (0601F001 now, 0601F002 next). Only 0601F000 on is kept between them, the players' records with it. So each
+  stage needs its own route for the explorer, and an address of one program means nothing in another, but for the few they all share.
+- It has the Cottons' collision library (`boards/stv/success_hits.h`), and a camera too (0605570C). The shapes of more than one point are polygons, whose
+  sides the library keeps worked out: all 1,289 of them in the three games' cartridges fit that.
+- Both turn buttons together fire the special weapon.
+- A tank is still lost with Out of harm on when a wall pushes it off the screen: that does not ask the counter that the tool holds.
+- Continue? is a song shorter than the 512 bytes a tune is told by, so its number depends on the song before it: it is in the list once for each.
+- One of the 23 songs in the cartridge (9de53e8e) was not heard in any play.
+- Translated files brought from another computer keep their dates: if the objects here are newer, ninja leaves them, and the program runs half interpreted
+  though every check passes. Touch the files first, and read the share `check-native` prints.
 
 ## Newest controls: the games of Success
 
