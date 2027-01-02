@@ -64,6 +64,12 @@ word; the capture has less bass, perhaps from how it was recorded.
   while a file plays and the effects stay. The board runs the same either way: RAM and clocks are the same at every frame. 23 songs; stage 5's is three
   tunes asked for one after the other (`music_parts` in `game.cfg`). An effect that takes a voice from the board's music is heard as the board has it.
 
+## What was checked
+
+- States, rollback, rewind and straight to the title (`boards/zn/checks/`), and recordings played again in six ways: plainly, with run-ahead of one and two
+  frames, Early frame, rewind held, and the usual settings. Each was the same game at every frame.
+- Nobody has played it by hand or listened to it.
+
 ## To build and check
 
 The set (`hvyunit.zip`) in `../kaneko-roms`, or another folder with `KANEKO_ROMS=`:

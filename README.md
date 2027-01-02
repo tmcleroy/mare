@@ -7,7 +7,7 @@
 [![Release](https://img.shields.io/github/v/release/tmcleroy/mare?include_prereleases)](https://github.com/tmcleroy/mare/releases)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 
-**Unofficial native ports of 78 arcade games for macOS, Windows and Linux (Steam Deck and Steam Machine included), in one download with one launcher.**
+**Unofficial native ports of 79 arcade games for macOS, Windows and Linux (Steam Deck and Steam Machine included), in one download with one launcher.**
 The games are from Sega NAOMI, NAOMI 2, Atomiswave, ST-V and Model 2, Sony ZN-1 and ZN-2, Taito G-Net, Namco System 11 and 12, and a Kaneko Z80 board. Each game's code is
 translated to C++ ahead of time.
 
@@ -60,7 +60,7 @@ https://github.com/user-attachments/assets/75391af7-2e33-4e59-88df-8c1f702f409a
 | **Namco System 12** (5) | Ehrgeiz, Fighting Layer, Soulcalibur, Tekken 3, Tekken Tag Tournament |
 | **Kaneko Z80** (1) | Heavy Unit |
 
-The launcher says 77 because both versions of Capcom vs. SNK 2 are on one page.
+The launcher says 78 because both versions of Capcom vs. SNK 2 are on one page.
 
 ## Getting started
 
@@ -71,7 +71,7 @@ The launcher says 77 because both versions of Capcom vs. SNK 2 are on one page.
 | Linux | 64-bit PC, glibc 2.38 or later |
 
 1. Download MARE from [Releases](https://github.com/tmcleroy/mare/releases) and unpack it. On a Mac, move it to Applications. The full package has
-   the programs for all 78 games. The small **starter** has none: press **Install program** on the games you want. Neither has ROMs.
+   the programs for all 79 games. The small **starter** has none: press **Install program** on the games you want. Neither has ROMs.
 2. Open it. MARE isn't signed, so macOS and Windows show a warning the first time: [how to open it](docs/TESTERS.md#starting-it-on-a-mac).
 3. Press **Look in a folder** and choose your ROM folder.
 4. Press **Play** on a game.
