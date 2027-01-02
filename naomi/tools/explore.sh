@@ -133,6 +133,17 @@ hotd2) CFG="--game games/hotd2/game.cfg ${DRAW:---no-draw}"; COIN=0; START=1400;
     COINS="--features free_play,infinite_lives"
     RECIPE="--features free_play --press 1400:10:8000 --press 1700:6:8000 --press 1900:6:8000 --press 2100:6:8000 --press 2300:6:8000"; P0=2400; P1=6000; PSTEP=90
     KINDS=$(echo " $KINDS " | sed 's/ training / /') ;;
+lupinsho) CFG="--game games/lupinsho/game.cfg ${DRAW:---no-draw}"; COIN=0; START=2400; STAGES=0
+    # (a light-gun game for one or two: free play keeps the credits up. Start at 2400 leaves the opening film; Start at 2700 to
+    # 3900 skips how to play and the mission's story; the first mission from about 3400 (button 1 the trigger, button 2 a
+    # reload; random play points each gun somewhere new every 12 frames). Infinite hearts keeps a game going through the
+    # missions. "versus" is the two players together; "through" a game whose hearts run out, Start pressed now and then
+    # (the continue screen, the game's end, a new game). No picture drawn unless DRAW=" ")
+    COINS="--features free_play,infinite_hearts"
+    [ "$KINDS" != "training arcade versus" ] || KINDS="$KINDS through"
+    THROUGH="--feature-at 100:infinite_hearts=0 $(f=6000; while [ $f -lt $FRAMES ]; do printf -- '--press %s:6:8000 ' $f; f=$((f + 1700)); done)"
+    RECIPE="--features free_play --press 2400:10:8000 --press 2700:6:8000 --press 3100:6:8000 --press 3500:6:8000 --press 3900:6:8000"; P0=4200; P1=6000; PSTEP=90
+    KINDS=$(echo " $KINDS " | sed 's/ training / /') ;;
 zombrvn) CFG="--game games/zombrvn/game.cfg ${DRAW:---no-draw}"; COIN=0; START=2600; STAGES=0
     # (a beat-'em-up for one or two: free play keeps the credits up. Start at 2600 leaves the attract for the character
     # select, which picks for itself when its clock runs out; Start at 3900 and 4100 skips the mail and the episode's

@@ -70,6 +70,7 @@ sends and gets back `J`), MvC2 from boot into play. Everything goes to maple por
 | 0x17 | 0x8C0018 / 0x8E0018 | sends one JVS packet (FF 03 F0 D9: reset all; 01 02 10: ID; F1: set address) |
 | 0x21, 0x27 | 0x8E0018 / 0x8E0026 | start the periodic request |
 | 0x31 | a changing word | status (a timer?) |
+| 0x33 | as 0x15's | the poll, then the periodic request sent for the next one; a JVS message of its own (byte 6 the board, 7 the count, then the bytes) goes before it, joined (Lupin the Third: The Shooting's lamps, every frame: 32 01 00) |
 
 The 0x15 reply: `FFFFFF16`, `FFFFFFxx` (a flag: 01 after a coin), 0, 0, `xx8E0000` (01: the JVS board answered,
 FF: it did not), then `00 len E0 ...`: the JVS reply packet as on the wire (E0, address, length, status, reports,

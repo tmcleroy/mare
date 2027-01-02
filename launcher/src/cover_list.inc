@@ -200,6 +200,7 @@
 {"kofxi", 1, "Atomiswave cover", "", "", ""},
 {"kofxi", 11, "PlayStation 2 box", "Europe", "Sony_-_PlayStation_2/master", "King of Fighters XI, The (Europe)"},
 {"kofxi", 12, "PlayStation 2 box", "USA", "Sony_-_PlayStation_2/master", "King of Fighters XI, The (USA, Canada)"},
+{"lupinsho", 1, "Arcade flyer", "", "", ""},
 {"mbaa", 1, "Arcade flyer", "", "", ""},
 {"mbaa", 11, "PlayStation 2 box", "Japan", "Sony_-_PlayStation_2/master", "Melty Blood - Actress Again (Japan)"},
 {"mslug6", 1, "Atomiswave cover", "", "", ""},

@@ -118,6 +118,7 @@ lag itself was counted only in the games named at the top and below: these runs 
 | Guilty Gear XX Accent Core | 880 of 898, 18 sooner still | 880 of 897, 17 sooner still | 1 frame (4,039 pictures) |
 | Ikaruga | 892 of 898, 6 sooner still | 891 of 897, 6 sooner still | 2 frames (4,088 pictures) |
 | Initial D | 898 of 898 | no | 1 frame (7,219 pictures) |
+| Lupin the Third: The Shooting | 900 of 900 | 899 of 899 | 1 frame (2,754 pictures) |
 | Marvel vs. Capcom 2 | 898 of 898 | 897 of 897 | 1 frame (3,745 pictures) |
 | Melty Blood Actress Again | 1198 of 1198 | 1197 of 1197 | 2 frames (4,400 pictures) |
 | Metal Slug 6 | 898 of 898 | 897 of 897 | no |

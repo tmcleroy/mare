@@ -423,6 +423,7 @@ SH-4's code is, so none of these games needs the interpreter:
 | F060C2F01707E31B | ggisuka |
 | E64F7D96715A9366 | psyvar2 |
 | 534C46FD852BAA55 | hotd2 |
+| 12FD16A7D2F71118 | lupinsho |
 | E96822B592B9B5DF | initdexp |
 | 8A57D54D21BE6F7D | pjustic |
 | 3F6D8C34A0B99D78 | vtennis2 |
