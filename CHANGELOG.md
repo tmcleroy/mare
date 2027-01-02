@@ -4,6 +4,8 @@ What a player notices, newest first.
 
 ## Unreleased
 
+- **Your own clip in Big Picture**: on Captures, under 3D scenes, press the screen button on a clip and Big Picture plays it for that game.
+  Press it again to go back.
 - **Guardian Force** (1998), Success's tank shooter for two on Sega's ST-V board: with practice tools (the practice stage and each of its seven stages,
   out of harm, tanks, bombs and full power), hit boxes, a custom soundtrack and online play. Its set is `grdforce`.
 - **Heavy Unit** (1988), Kaneko and Taito's shooter, on a board new to MARE: with practice tools (any scene from 1-2 to 5-5, out of harm, endless ships, full
