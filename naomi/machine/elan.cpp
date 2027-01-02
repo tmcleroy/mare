@@ -7,6 +7,7 @@
 #include "../runtime/state.h"
 
 #include <algorithm>
+#include <bit>
 #include <array>
 #include <atomic>
 #include <cfenv>
@@ -369,8 +370,16 @@ void Elan::SetLight(const uint8_t *data) {
     l.angleB = half(30);
 }
 
+// (the loops over a list's vertices made for AVX2 too, and the CPU asked once which to run: twice the vertices at a time, the
+// same sums. Nothing is fused, so each comes out the same to the bit)
+#if defined(__x86_64__) && defined(__linux__) && defined(__GNUC__) && !defined(__clang__)
+#define NAOMI_WIDE __attribute__((target_clones("avx2", "default")))
+#else
+#define NAOMI_WIDE
+#endif
+
 // The vertex's colours lit (view space: the position p, the normal n), as the light model says
-void Elan::Light(const Transform &t, LitVertices &v, uint32_t count) {
+NAOMI_WIDE void Elan::Light(const Transform &t, LitVertices &v, uint32_t count) {
     const float gloss = std::pow(2.f, static_cast<float>((t.gloss >> 5) & 7) - 1.f) * (1.f + static_cast<float>(t.gloss & 31) / 32.f);
     float ambientBase[3], ambientOffset[3];
     for (int k = 0; k < 3; k++) {
@@ -601,7 +610,7 @@ void Elan::ListHeader(const Transform &t, const uint8_t *list, uint32_t *packet)
     packet[3] = Word(list, 3);
 }
 
-void Elan::DrawList(Host &host, const Transform &t, Scratch &s, Stats &st, const uint8_t *list, uint32_t vertexSize, uint32_t count) {
+NAOMI_WIDE void Elan::DrawList(Host &host, const Transform &t, Scratch &s, Stats &st, const uint8_t *list, uint32_t vertexSize, uint32_t count) {
     const uint32_t pcw = Word(list, 0), type = Word(list, 6);
     if (count == 0) {
         return;
@@ -617,89 +626,138 @@ void Elan::DrawList(Host &host, const Transform &t, Scratch &s, Stats &st, const
     // Each vertex in view space: a and b across and up the view, w the distance in front (the screen's x and y are
     // fx * a / w + tx and fy * b / w + ty; its depth 1 / w)
     using V = StripVertex;
-    std::vector<V> &strip = s.strip;
+    std::vector<uint32_t> &strip = s.strip; // (each vertex's number in `made`)
     strip.clear();
     const uint32_t diffuse = (t.select & 1) ? t.diffuse0 : 0xFFFFFFFFu, specular = (t.select & 2) ? t.specular0 : 0;
     bool behind = false, front = false;
     // (every vertex transformed first, then all lit together)
-    std::vector<V> &made = s.made;
-    made.resize(count);
-    const bool normals = lit || envMap;
+    ListVertices &made = s.made;
+    made.Resize(count);
+    const bool normals = lit || envMap, placed = textured && !envMap, ownColour = coloured && !(t.select & 1);
     if (normals) {
         s.lit.Resize(count);
     }
-    auto transformed = [&](const uint8_t *v, uint32_t i) {
-        const float x = Float(v, 4), y = Float(v, 8), z = Float(v, 12);
-        V o;
-        o.a = t.m[0] * x + t.m[3] * y + t.m[6] * z + t.m[9];
-        o.b = t.m[1] * x + t.m[4] * y + t.m[7] * z + t.m[10];
-        o.w = t.m[2] * x + t.m[5] * y + t.m[8] * z + t.m[11];
-        if (!(o.w >= t.nearPlane)) {
-            behind = true;
-        } else {
-            front = true;
-        }
-        o.u = textured && !envMap ? Float(v, uvAt) : 0.f;
-        o.v = textured && !envMap ? Float(v, uvAt + 4) : 0.f;
-        o.base = coloured && !(t.select & 1) ? Word(v + colourAt, 0) : diffuse;
-        o.offset = specular;
-        if (normals) {
-            const uint32_t h = Word(v, 0);
-            const float nx = static_cast<float>(static_cast<int8_t>(h & 0xFF)) / 127.f, ny = static_cast<float>(static_cast<int8_t>((h >> 8) & 0xFF)) / 127.f,
-                        nz = static_cast<float>(static_cast<int8_t>((h >> 16) & 0xFF)) / 127.f;
-            float n[3] = {t.normal[0] * nx + t.normal[1] * ny + t.normal[2] * nz, t.normal[3] * nx + t.normal[4] * ny + t.normal[5] * nz,
-                          t.normal[6] * nx + t.normal[7] * ny + t.normal[8] * nz};
-            const float len = std::sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]);
-            if (len > 0) {
-                for (float &c : n) {
-                    c /= len;
+    // (kLitAtOnce at a time: their words gathered, then each step over all of them: plain loops the compiler makes SIMD of)
+    constexpr uint32_t N = kLitAtOnce;
+    for (uint32_t at = 0; at < count; at += N) {
+        const uint32_t n = std::min(N, count - at);
+        float in[3][N], way[3][N], len[N];
+        float *const a = &made.a[at], *const b = &made.b[at], *const w = &made.w[at], *const u = &made.u[at], *const v = &made.v[at];
+        uint32_t *const base = &made.base[at];
+        const uint8_t *from = list + 32 + static_cast<size_t>(at) * vertexSize;
+        for (uint32_t i = 0; i < n; i++, from += vertexSize) {
+            in[0][i] = Float(from, 4), in[1][i] = Float(from, 8), in[2][i] = Float(from, 12);
+            u[i] = placed ? Float(from, uvAt) : 0.f;
+            v[i] = placed ? Float(from, uvAt + 4) : 0.f;
+            base[i] = ownColour ? Word(from + colourAt, 0) : diffuse;
+            if (normals) {
+                const uint32_t h = Word(from, 0);
+                for (int k = 0; k < 3; k++) {
+                    way[k][i] = static_cast<float>(static_cast<int8_t>((h >> (8 * k)) & 0xFF));
                 }
             }
-            // (in the view space lights are given in: x and z the other way round)
-            const float p[3] = {-o.a, o.b, -o.w};
-            for (int k = 0; k < 3; k++) {
-                s.lit.p[k][i] = p[k];
-                s.lit.n[k][i] = n[k];
-            }
-            s.lit.base[i] = o.base;
-            s.lit.offset[i] = o.offset;
-            if (envMap) {
-                o.u = std::clamp(t.envU + n[0] / 2 + 0.5f, 0.f, 1.f);
-                o.v = std::clamp(t.envV + n[1] / 2 + 0.5f, 0.f, 1.f);
+        }
+        std::fill_n(&made.offset[at], n, specular);
+        for (uint32_t i = 0; i < n; i++) {
+            a[i] = t.m[0] * in[0][i] + t.m[3] * in[1][i] + t.m[6] * in[2][i] + t.m[9];
+        }
+        for (uint32_t i = 0; i < n; i++) {
+            b[i] = t.m[1] * in[0][i] + t.m[4] * in[1][i] + t.m[7] * in[2][i] + t.m[10];
+        }
+        for (uint32_t i = 0; i < n; i++) {
+            w[i] = t.m[2] * in[0][i] + t.m[5] * in[1][i] + t.m[8] * in[2][i] + t.m[11];
+        }
+        const float nearPlane = t.nearPlane;
+        uint32_t ahead = 0;
+        for (uint32_t i = 0; i < n; i++) {
+            ahead += w[i] >= nearPlane ? 1u : 0u;
+        }
+        front |= ahead != 0;
+        behind |= ahead != n;
+        if (!normals) {
+            continue;
+        }
+        for (int k = 0; k < 3; k++) {
+            for (uint32_t i = 0; i < n; i++) {
+                way[k][i] /= 127.f;
             }
         }
-        return o;
-    };
-    for (uint32_t i = 0; i < count; i++) {
-        made[i] = transformed(list + 32 + static_cast<size_t>(i) * vertexSize, i);
+        float *const out[3] = {&s.lit.n[0][at], &s.lit.n[1][at], &s.lit.n[2][at]};
+        for (int k = 0; k < 3; k++) {
+            const float m0 = t.normal[3 * k], m1 = t.normal[3 * k + 1], m2 = t.normal[3 * k + 2];
+            float *const to = out[k];
+            for (uint32_t i = 0; i < n; i++) {
+                to[i] = m0 * way[0][i] + m1 * way[1][i] + m2 * way[2][i];
+            }
+        }
+        for (uint32_t i = 0; i < n; i++) {
+            const float length = std::sqrt(out[0][i] * out[0][i] + out[1][i] * out[1][i] + out[2][i] * out[2][i]);
+            len[i] = length > 0 ? length : 1.f;
+        }
+        for (int k = 0; k < 3; k++) {
+            float *const to = out[k];
+            for (uint32_t i = 0; i < n; i++) {
+                to[i] /= len[i];
+            }
+        }
+        // (in the view space lights are given in: x and z the other way round)
+        float *const p[3] = {&s.lit.p[0][at], &s.lit.p[1][at], &s.lit.p[2][at]};
+        for (uint32_t i = 0; i < n; i++) {
+            p[0][i] = -a[i];
+        }
+        std::copy_n(b, n, p[1]);
+        for (uint32_t i = 0; i < n; i++) {
+            p[2][i] = -w[i];
+        }
+        if (envMap) {
+            for (uint32_t i = 0; i < n; i++) {
+                u[i] = std::clamp(t.envU + out[0][i] / 2 + 0.5f, 0.f, 1.f);
+                v[i] = std::clamp(t.envV + out[1][i] / 2 + 0.5f, 0.f, 1.f);
+            }
+        }
     }
     // (nothing in front of the near plane: no triangle of it is left, and only its header goes to the TA)
     if (lit && front) {
+        std::copy_n(made.base.data(), count, s.lit.base.data());
+        std::copy_n(made.offset.data(), count, s.lit.offset.data());
         Light(t, s.lit, count);
+        std::copy_n(s.lit.base.data(), count, made.base.data());
+        std::copy_n(s.lit.offset.data(), count, made.offset.data());
     }
-    for (uint32_t i = 0; i < count && (lit || !textured); i++) {
-        V &o = made[i];
-        if (lit) {
-            o.base = s.lit.base[i];
-            o.offset = s.lit.offset[i];
-        }
-        if (!textured) {
-            // (no texture: the offset colour is added to the base)
-            uint32_t sum = o.base & 0xFF000000u;
+    if (!textured) {
+        // (no texture: the offset colour is added to the base)
+        uint32_t *const base = made.base.data();
+        const uint32_t *const offset = made.offset.data();
+        for (uint32_t i = 0; i < count; i++) {
+            uint32_t sum = base[i] & 0xFF000000u;
             for (int shift = 0; shift < 24; shift += 8) {
-                sum |= std::min(((o.base >> shift) & 0xFF) + ((o.offset >> shift) & 0xFF), 0xFFu) << shift;
+                sum |= std::min(((base[i] >> shift) & 0xFF) + ((offset[i] >> shift) & 0xFF), 0xFFu) << shift;
             }
-            o.base = sum;
+            base[i] = sum;
+        }
+    }
+    if (!behind) {
+        // (where each is on the screen, once for all the places it has in the strip)
+        const float *const a = made.a.data(), *const b = made.b.data(), *const w = made.w.data();
+        float *const inv = made.inv.data(), *const x = made.x.data(), *const y = made.y.data();
+        const float fx = t.fx, fy = t.fy, tx = t.tx, ty = t.ty;
+        for (uint32_t i = 0; i < count; i++) {
+            inv[i] = 1.f / w[i];
+        }
+        for (uint32_t i = 0; i < count; i++) {
+            x[i] = fx * a[i] * inv[i] + tx;
+        }
+        for (uint32_t i = 0; i < count; i++) {
+            y[i] = fy * b[i] * inv[i] + ty;
         }
     }
     // The list's strips and fans as one strip, joined by repeated vertices (each new piece starts on an even place, so
     // its triangles keep their facing)
     const uint8_t *v = list + 32;
     bool start = true;
-    V centre{}, last{};
-    for (uint32_t i = 0; i < count; i++, v += vertexSize) {
+    uint32_t centre = 0, last = 0;
+    for (uint32_t o = 0; o < count; o++, v += vertexSize) {
         const uint32_t header = Word(v, 0);
-        const V &o = made[i];
         if (start) {
             centre = o;
             if (!strip.empty()) {
@@ -734,7 +792,7 @@ void Elan::DrawList(Host &host, const Transform &t, Scratch &s, Stats &st, const
     ListHeader(t, list, packet);
     host.ElanTaPacket(packet);
     auto send = [&](const V &o, bool last) {
-        uint32_t vp[8] = {};
+        uint32_t vp[8];
         vp[0] = (7u << 29) | (last ? 1u << 28 : 0);
         const float inv = 1.f / o.w;
         const float x = t.fx * o.a * inv + t.tx, y = t.fy * o.b * inv + t.ty;
@@ -744,6 +802,8 @@ void Elan::DrawList(Host &host, const Transform &t, Scratch &s, Stats &st, const
         if (textured) {
             std::memcpy(&vp[4], &o.u, 4);
             std::memcpy(&vp[5], &o.v, 4);
+        } else {
+            vp[4] = vp[5] = 0;
         }
         vp[6] = o.base;
         vp[7] = o.offset;
@@ -752,14 +812,30 @@ void Elan::DrawList(Host &host, const Transform &t, Scratch &s, Stats &st, const
     st.drawn++;
     static const bool traceLists = getenv("NAOMICOMP_TRACE_LISTS") != nullptr;
     if (traceLists) {
-        const V &f = strip[0];
+        const V f = made.At(strip[0]);
         fprintf(stderr, "list: near %g behind %d pcw %08X isp %08X tsp %08X tcw %08X type %03X n %u matrix %d sel %X lit %d tex %d | a %g b %g w %g -> %g %g base %08X\n", t.nearPlane, behind, pcw,
                 packet[1], packet[2], packet[3], type, count, t.haveMatrix, t.select, lit, textured, f.a, f.b, f.w, t.fx * f.a / f.w + t.tx,
                 t.fy * f.b / f.w + t.ty, f.base);
     }
     if (!behind) {
-        for (size_t i = 0; i < strip.size(); i++) {
-            send(strip[i], i + 1 == strip.size());
+        uint32_t *room = host.ElanTaRoom(strip.size());
+        const size_t count = strip.size();
+        for (size_t i = 0; i < count; i++) {
+            const uint32_t o = strip[i];
+            // (each word written where it stays: a packet put together here and then copied waits on its writes)
+            uint32_t own[8];
+            uint32_t *const vp = room ? room + 8 * i : own;
+            vp[0] = (7u << 29) | (i + 1 == count ? 1u << 28 : 0);
+            vp[1] = std::bit_cast<uint32_t>(made.x[o]);
+            vp[2] = std::bit_cast<uint32_t>(made.y[o]);
+            vp[3] = std::bit_cast<uint32_t>(made.inv[o]);
+            vp[4] = textured ? std::bit_cast<uint32_t>(made.u[o]) : 0;
+            vp[5] = textured ? std::bit_cast<uint32_t>(made.v[o]) : 0;
+            vp[6] = made.base[o];
+            vp[7] = made.offset[o];
+            if (!room) {
+                host.ElanTaPacket(vp);
+            }
         }
         return;
     }
@@ -789,7 +865,8 @@ void Elan::DrawList(Host &host, const Transform &t, Scratch &s, Stats &st, const
         return o;
     };
     for (size_t k = 0; k + 2 < strip.size(); k++) {
-        const V *tri[3] = {&strip[k], &strip[k + 1], &strip[k + 2]};
+        const V corners[3] = {made.At(strip[k]), made.At(strip[k + 1]), made.At(strip[k + 2])};
+        const V *tri[3] = {&corners[0], &corners[1], &corners[2]};
         if (k & 1) {
             std::swap(tri[0], tri[1]);
         }
@@ -943,6 +1020,11 @@ struct Elan::Later {
         void ElanTaPacket(const uint32_t *packet) override {
             AppendPacket(*to, packet);
         }
+        uint32_t *ElanTaRoom(size_t count) override {
+            const size_t at = to->size();
+            to->resize(at + count * 8);
+            return to->data() + at;
+        }
         bool ElanTaSecondHalf() const override {
             return false;
         }
@@ -1013,6 +1095,9 @@ struct Elan::Later {
                 l->ends = 0;
                 for (size_t at = 0; at + 8 <= l->out.size(); at += 8) {
                     l->ends += Pvr::TaStep(l->end, &l->out[at]) >= 0;
+                    if (!at && Pvr::TaStays(l->end)) {
+                        break; // (the header, and then vertices only: none of them moves it)
+                    }
                 }
                 done.fetch_add(1);
                 if (waiting.load()) {
