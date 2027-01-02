@@ -210,3 +210,55 @@ const model::Description &Viewer() {
     }();
     return d;
 }
+
+const colours::Description &Colours() {
+    static const colours::Description d = [] {
+        colours::Description c;
+        static constexpr const char *kNames[10] = {"P", "K", "S", "HS", "D", "Start+P", "Start+K", "Start+S", "Start+HS", "Start+D"};
+        for (int i = 0; i < gg::kColourSets && i < 10; i++) {
+            c.sets.push_back(kNames[i]);
+        }
+        c.format = colours::Format::Argb1555;
+        c.rows = 0xFFFF; // 16 rows of 16 colors (256-color fighter palettes: P1 rows 0..15, P2 rows 16..31)
+        c.slots = [](Naomi &naomi) {
+            std::vector<colours::Description::Slot> out;
+            if (!gg::kPaletteTables || !Read<uint8_t>(naomi, gg::kRoundPhase)) {
+                return out;
+            }
+            constexpr int kCount = static_cast<int>(std::size(gg::kCharacterNames));
+            for (int side = 0; side < 2; side++) {
+                const int ch = static_cast<int>(Read<uint16_t>(naomi, gg::kCharacters + static_cast<uint32_t>(side) * 2)) - 1;
+                const int col = Read<uint8_t>(naomi, gg::kColourIndex + static_cast<uint32_t>(side));
+                const uint32_t tbl = ch >= 0 && ch < kCount ? Read<uint32_t>(naomi, gg::kPaletteTables + static_cast<uint32_t>(ch) * 4) : 0;
+                if (ch >= 0 && ch < kCount && col < gg::kColourSets && InRam(tbl)) {
+                    out.push_back({side, ch, col, side * 16, 0});
+                }
+            }
+            return out;
+        };
+        c.palette = [](Naomi &naomi, int character, int set, int row, uint32_t out[colours::kInRow]) {
+            constexpr int kCount = static_cast<int>(std::size(gg::kCharacterNames));
+            if (!gg::kPaletteTables || character < 0 || character >= kCount || set < 0 || set >= gg::kColourSets || row < 0 || row >= 16) {
+                return false;
+            }
+            const uint32_t tbl = Read<uint32_t>(naomi, gg::kPaletteTables + static_cast<uint32_t>(character) * 4);
+            if (!InRam(tbl)) {
+                return false;
+            }
+            const uint32_t ent = Read<uint32_t>(naomi, tbl + static_cast<uint32_t>(set) * 4);
+            if (!InRam(ent)) {
+                return false;
+            }
+            const uint32_t at = ent + 12 + static_cast<uint32_t>(row) * 32;
+            if (!InRam(at) || !InRam(at + 30)) {
+                return false;
+            }
+            for (int i = 0; i < colours::kInRow; i++) {
+                out[i] = colours::Unpack(Read<uint16_t>(naomi, at + static_cast<uint32_t>(i * 2)), colours::Format::Argb1555);
+            }
+            return true;
+        };
+        return c;
+    }();
+    return d;
+}

@@ -170,6 +170,11 @@ inline constexpr std::pair<float, float> kDepthsHud[] = {{0, 5}, {48, 66}, {249,
 // where it is (this corner of the picture, right and bottom edges)
 constexpr float kFaceRight = 64, kFaceBottom = 92;
 
+// --- the colour editor (games/ggxx/src/viewer.h) ---
+constexpr uint32_t kPaletteTables = 0;
+constexpr uint32_t kColourIndex = 0;
+constexpr int kColourSets = 0;
+
 // The characters, by their numbers in the game from 1 (the name each showed on the bar)
 inline constexpr const char *kCharacterNames[] = {"Sol",    "Ky",        "May",    "Millia", "Axl",   "Potemkin", "Chipp",
                                                   "Eddie",  "Baiken",    "Faust",  "Testament", "Jam", "Anji",     "Johnny",

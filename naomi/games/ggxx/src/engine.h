@@ -6,6 +6,7 @@
 #pragma once
 
 #include "../../../machine/naomi.h"
+#include "../../../runtime/colours.h"
 #include "../../../runtime/dummy.h"
 #include "../../../runtime/game.h"
 #include "../../../runtime/model.h"
@@ -457,6 +458,9 @@ const Game &ThisGame() {
         g.onBoard = OnBoard;
         g.session = &Session();
         g.model = &Viewer();
+        if (gg::kPaletteTables) {
+            g.colours = &Colours();
+        }
         g.matchResult = MatchResult;
         g.versus = Versus;
         // (a replay's side the computer plays, taken over: its controls the player's, runtime/game.h)
