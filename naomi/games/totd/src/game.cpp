@@ -4,6 +4,7 @@
 #include "../../../machine/naomi.h"
 #include "../../../runtime/game.h"
 #include "../../../runtime/romset.h"
+#include "word_box.h"
 
 namespace naomicomp {
 
@@ -40,6 +41,7 @@ const Game &ThisGame() {
              recomp::kFeatureEnhanced, {}},
         };
         g.beforeFrame = BeforeFrame;
+        g.onBoard = totd::HookWordBoxes;
         g.pictureWaits = g.listsWait = true;
         return g;
     }();
