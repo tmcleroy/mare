@@ -49,6 +49,7 @@ namespace {
             if (cpu.codeMark[page]) {
                 if (std::memcmp(was, naomi.ram.data() + page * kPage, kPage) == 0) {
                     cpu.pageEpoch[page] = epochs[page];
+                    ++cpu.codeNow;
                 }
                 was += kPage;
             }

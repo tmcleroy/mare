@@ -692,14 +692,6 @@ namespace {
         const bool one = Word(naomi, rf::kRoundsWon) >= needed, two = Word(naomi, rf::kRoundsWon + 4) >= needed;
         return one && two ? 3 : one ? 1 : two ? 2 : 0;
     }
-
-    // The wait for the next frame passed over in one go: the board's clock moves on by the turns it would have taken, so
-    // everything after it is as it was (runtime/dispatch.cpp, IdleVisit)
-    void OnBoard(Naomi &naomi) {
-        if (!getenv("NAOMICOMP_NO_IDLE_SKIP")) {
-            naomi.cpu.SetIdleLoop(rf::kFrameWait);
-        }
-    }
 } // namespace
 
 const Game &ThisGame() {
@@ -762,7 +754,6 @@ const Game &ThisGame() {
         g.beforeFrame = BeforeFrame;
         g.pictureWaits = g.listsWait = true;
         g.afterFrame = AfterFrame;
-        g.onBoard = OnBoard;
         g.session = &Session();
         g.model = &rumblef::Viewer();
         g.matchResult = MatchResult;

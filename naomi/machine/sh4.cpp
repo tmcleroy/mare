@@ -468,6 +468,7 @@ void SH4::WriteMissed(uint32 a) {
 void SH4::CodeMissed(uint32 a) {
     if (boardTime) {
         memory.CodeMiss(cycles, a);
+        ++codeNow;
     }
 }
 
@@ -480,6 +481,7 @@ void SH4::UncachedCode(const BlockTiming &t) {
 
 // Outside main RAM: the store queues are the CPU's own; its registers are on three clocks; the rest is the board's
 void SH4::DeviceTime(uint32 a, unsigned size, bool write) {
+    deviceTouches++;
     if (!boardTime || (a >= 0xE0000000u && a < 0xE4000000u) || ((a & 0xFC000000u) == 0x7C000000u && OperandCacheRam(CCR))) {
         return;
     }
@@ -605,6 +607,7 @@ void SH4::TlbLoad() {
 }
 
 void SH4::Prefetch(uint32 a) {
+    deviceTouches++;
     if ((a & 0xFC000000u) != 0xE0000000u) {
         if (boardTime && IsRam(a) && a < 0xA0000000u && (CCR & 1)) {
             memory.Prefetch(cycles, a);
@@ -715,6 +718,7 @@ void SH4::WriteRegister(uint32 a, uint64 value64, unsigned size) {
         return;
     case 0xFF00001C:
         CCR = v & ~0x808u; // (the two invalidate bits read 0)
+        ++codeNow;
         if (v & 0x008) {
             memory.InvalidateOperand();
         }
@@ -809,6 +813,7 @@ void SH4::Serialize(Archive &ar) {
     ar.Pod(memory);
     MemoryTime::changes++;
     MemoryTime::codeChanges++; // (the caches as a state has them: not as they were)
+    ++codeNow;
     ar.Pod(blockEntry);
     ar.Pod(sleeping);
     ar.Pod(irlCode);
