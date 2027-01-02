@@ -13,7 +13,7 @@ release: each word is typed in romaji (or kana). The English-language versions w
   and C (game.cfg's maple_keyboards), answering device info, status, reset and get condition (the modifiers and up to
   six keys as USB HID usage codes, as MAME's dc-ctrl.cpp has them). The game asks ports B and C each frame. In the
   window this computer's keyboard is player 1's (SDL's scancodes are the same codes); P, O, Tab and Backspace are no
-  hotkeys then. Headless: `--type FRAME:PLAYER:TEXT` ('_' a space, '/' Enter).
+  hotkeys then. Headless: `--type FRAME:PLAYER:TEXT` ('_' a space, '/' Enter, '<' and '>' the arrows).
 - Plays, seen headless: a coin and Start, the input choice (romaji or kana), the mode choice (training, story), the
   instructions, the first zombies; typing "kewo" killed both of the first two ("KE", "WO"; rank A each, the PERFECT
   count up).
@@ -90,6 +90,23 @@ release: each word is typed in romaji (or kana). The English-language versions w
 - The launcher's Words card (launcher/src/words_card.inc) keeps the choice in words.ini in the game's folder, which the game is
   given with --player-files (game.cfg's word_lists). With no words.ini: totd-words.txt beside the set, else English if found, else Japanese.
 - Seen headless, `--auto-type`: RAT, OK, ANT, SLUG in English; TI, SA, MA, HETA with Japanese chosen, as before.
+
+## The word boxes (2027-01-01)
+
+- A word on the screen: +0x1C its zombie, +0x30 its place (x, y, z), +0x3C its size, +0x4C the text shown (an address), +0x54 the letters to
+  type, +0x94 how many, +0x95 how many are typed, +0xA4 its width in half characters, +0xAC its characters' textures. 0x0C0B26D0 draws those
+  of the frame (the list at 0x0C778F58): 0x0C0B50E4 each, which calls 0x0C0B4792 (the box: a bottom edge, sides, a top edge; the
+  sides' height is the first number on its stack, 1, or 1.3 when two players type one word), 0x0C0B4AB4 (the brackets), 0x0C0B4FFA (the icon
+  over it), then draws the text and the letters.
+- The arcade's box has two lines. An English word's text is ASCII, for which the font has no characters: its upper line was empty.
+  src/word_box.cpp takes that line out of the box of a word with an all-ASCII text and letters to type, word by word. The set's own texts are
+  Shift-JIS, letters and digits too, but for 18 numbers (SE01L113) with nothing to type and no box.
+- Five native calls change a number about to be drawn with, on the drawing routine's stack or in a register, and let the game's code run on, its
+  cycles as they were. With Japanese words nothing differs. With plain words RAM differs in the lists of what is drawn (0x0CC00000 on), the stack,
+  and how long the picture chip took (0x0C7EF5C4-CC, from the SH-4's timer: a smaller box is drawn a little sooner).
+- A state saved before this loads: its first picture still has the old box (it was drawn already), and a few frames on all is the same.
+- The sparks at a hit are on the zombie, not on the letter: they stay where they were.
+- NAOMICOMP_WORD_BOXES=0 draws the arcade's boxes; tools/check_totd_boxes.sh compares the two.
 
 ## Facts found
 
