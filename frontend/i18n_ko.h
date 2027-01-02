@@ -659,6 +659,8 @@ inline constexpr recomp::i18n::Entry kKorean[] = {
     {"GPU", "GPU"},
     {"Gadgets", "가젯"},
     {"Gai Tendo, Silber, Jazu, Hayate, Adelheid, Shion and Magaki, left of Ash on the next character select.", "다음 캐릭터 선택부터 Ash 왼쪽에 Gai Tendo, Silber, Jazu, Hayate, Adelheid, Shion, Magaki가 나옵니다."},
+    {"Only Shion and Magaki", "Shion, Magaki만"},
+    {"Without Shion and Magaki", "Shion, Magaki 제외"},
     {"Game difficulty", "게임 난이도"},
     {"Game level", "게임 레벨"},
     {"Game speed", "게임 속도"},

@@ -663,6 +663,8 @@ inline constexpr recomp::i18n::Entry kPortuguese[] = {
     {"GPU", "GPU"},
     {"Gadgets", "Medidores"},
     {"Gai Tendo, Silber, Jazu, Hayate, Adelheid, Shion and Magaki, left of Ash on the next character select.", "Gai Tendo, Silber, Jazu, Hayate, Adelheid, Shion e Magaki, à esquerda de Ash na próxima seleção."},
+    {"Only Shion and Magaki", "Só Shion e Magaki"},
+    {"Without Shion and Magaki", "Sem Shion e Magaki"},
     {"Game difficulty", "Dificuldade do jogo"},
     {"Game level", "Nível do jogo"},
     {"Game speed", "Velocidade do jogo"},
