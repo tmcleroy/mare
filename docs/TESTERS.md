@@ -1,6 +1,6 @@
 # MARE, for testers
 
-MARE plays 77 arcade games (Sega NAOMI, NAOMI 2, Atomiswave, ST-V and Model 2, Sony ZN-1 and ZN-2, Taito G-Net, Namco System 11 and 12)
+MARE plays 78 arcade games (Sega NAOMI, NAOMI 2, Atomiswave, ST-V and Model 2, Sony ZN-1 and ZN-2, Taito G-Net, Namco System 11 and 12)
 as native programs. This is an alpha: some things will be wrong, and your reports help fix them.
 
 **There is no game in it.** You need your own copy of each game's ROM set.
@@ -54,7 +54,7 @@ Covers are downloaded by themselves, one after another. To choose another, press
 Plug in a controller and play. **Settings > Controls** has the buttons and keys, and **Set up buttons** if the wrong ones respond. **Esc**, F1, or
 Start and Select together open the menu in a game. Every game is on free play: just press Start.
 
-An online match needs the same version of MARE on both sides.
+An online match needs the same program for that game on both sides: if both have the latest MARE, they match. 0.1.0-alpha.1 plays only with itself.
 
 ## If settings or saves are lost
 
