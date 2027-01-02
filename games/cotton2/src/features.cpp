@@ -19,6 +19,7 @@ namespace {
     constexpr uint32_t kShow = 0x0604E530;                              // (a byte: the attract mode's play, where nothing hurts either)
     constexpr uint32_t kFirstStage = 3, kLastStage = 9;
     constexpr uint32_t kHits = 0x06047344;
+    constexpr uint32_t kCamera = 0x06047B00; // (where the picture looks: boards/stv/success_hits.h. It goes up and down with the players)
     enum List { kPlayers = 0, kMagic = 2, kShots = 3, kEnemies = 6, kBullets = 8 };
     // Of a player: life and the most there is, words; frames in which nothing hurts, words; the shot's level, 0 to 4, a long word
     constexpr uint32_t kLife = 0x170, kMostLife = 0x172, kSafe = 0xDC0, kSafeToo = 0xDC4, kLevel = 0xDA0, kMostLevel = 4;
@@ -31,7 +32,7 @@ namespace {
 
     template <typename Do>
     void EachPlayer(const Board &b, Do what) {
-        stv::SuccessHits(b, kHits).EachOwner(kPlayers, [&](uint32_t player) {
+        stv::SuccessHits(b, kHits, kCamera).EachOwner(kPlayers, [&](uint32_t player) {
             if (const uint32_t most = Get(b, player + kMostLife, 2); most && most < 0x100) {
                 what(player);
             }
@@ -94,7 +95,7 @@ namespace {
     }
 
     void HitBoxes(const Board &b, std::vector<HitBox> &out) {
-        const stv::SuccessHits hits(b, kHits);
+        const stv::SuccessHits hits(b, kHits, kCamera);
         hits.Add(kEnemies, HitBox::Body, out);
         hits.Add(kMagic, HitBox::Shot, out);
         hits.Add(kShots, HitBox::Shot, out);
@@ -148,6 +149,7 @@ namespace {
 
     Game Make() {
         Game game;
+        game.controlsWait = 2;
         game.songs = {
             {1, "story", "The story: the opening, and in the ending"},
             {2, "stage_1", "Stage 1"},

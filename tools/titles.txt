@@ -25,6 +25,7 @@ gdarius 7750
 ggisuka 4520
 ggxx 4200
 ggxxac 5600
+grdforce 1600
 groovef 3410
 hotd2 4100
 hvyunit 400

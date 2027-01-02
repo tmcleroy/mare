@@ -58,6 +58,10 @@ public:
     void (*onInputRead)(void *context) = nullptr;
     void *onInputReadContext = nullptr;
 
+    // Newest controls (Game::controlsWait), set before each frame: not 0, and the game works it on what is held now. Only for a game whose
+    // game.cfg says where its readings wait (controls_kept: FreshControls)
+    int controlsWait = 0;
+
     // (Internal resolution, boards/zn/cabinet.h: not made for this board; its picture is always the board's own)
     void SetSharp(int) {}
     bool sharpWanted = false;
@@ -165,6 +169,8 @@ private:
         uint8_t *ram = at >> 20 == 0x60 ? m->ramHigh : at >> 20 == 0x02 ? m->ramLow : nullptr;
         return ram && in + static_cast<uint32_t>(bytes) <= machine::Machine::kRamSize ? ram + in : nullptr;
     }
+    void FreshControls();
+    uint32_t m_controlsRead = 0, m_controlsNext = 0; // (controls_kept: player 1's in each; 0: none)
     void SetControls();
     FreeStart m_free;
     // Where the credits are counted: by the BIOS, for every game that leaves its coins to it; game.cfg's `credits` says another
