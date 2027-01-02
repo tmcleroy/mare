@@ -17,6 +17,8 @@
 {"cotton2", 1, "Arcade flyer", "", "", ""},
 {"cotton2", 11, "Saturn box", "Japan", "Sega_-_Saturn/master", "Cotton 2 (Japan)"},
 {"cotton2", 12, "Saturn box", "Japan", "Sega_-_Saturn/master", "Magical Night Dreams - Cotton 2 (Japan)"},
+{"cottonbm", 1, "Arcade flyer", "", "", ""},
+{"cottonbm", 11, "Saturn box", "Japan", "Sega_-_Saturn/master", "Magical Night Dreams - Cotton Boomerang (Japan)"},
 {"doapp", 1, "Arcade flyer", "", "", ""},
 {"doapp", 11, "Saturn box", "Japan", "Sega_-_Saturn/master", "Dead or Alive (Japan) (1M)"},
 {"doapp", 12, "Saturn box", "Japan", "Sega_-_Saturn/master", "Dead or Alive (Japan) (Rev A) (10M)"},

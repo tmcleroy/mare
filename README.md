@@ -7,7 +7,7 @@
 [![Release](https://img.shields.io/github/v/release/tmcleroy/mare?include_prereleases)](https://github.com/tmcleroy/mare/releases)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 
-**Unofficial native ports of 76 arcade games for macOS, Windows and Linux (Steam Deck and Steam Machine included), in one download with one launcher.**
+**Unofficial native ports of 77 arcade games for macOS, Windows and Linux (Steam Deck and Steam Machine included), in one download with one launcher.**
 The games are from Sega NAOMI, NAOMI 2, Atomiswave, ST-V and Model 2, Sony ZN-1 and ZN-2, Taito G-Net, and Namco System 11 and 12. Each game's code is
 translated to C++ ahead of time.
 
@@ -17,7 +17,7 @@ https://github.com/user-attachments/assets/75391af7-2e33-4e59-88df-8c1f702f409a
 
 
 
-- **Online play with rollback netcode** in the 71 two-player games, with a lobby and spectators.
+- **Online play with rollback netcode** in the 72 two-player games, with a lobby and spectators.
 - **Training mode** in every fighting game: hit boxes, frame data, a frame meter, and a dummy that records and replays.
 - **Practice options** in the shooters, such as stage select and infinite lives. All but one have hit boxes.
 - **Save states, rewind and free play** in every game.
@@ -51,7 +51,7 @@ https://github.com/user-attachments/assets/75391af7-2e33-4e59-88df-8c1f702f409a
 | **Sega NAOMI** (23) | Akatsuki Blitzkampf, Border Down, Cannon Spike, Capcom vs. SNK 2, Capcom vs. SNK 2 (Japan), Crazy Taxi, Dead or Alive 2 Millennium, Guilty Gear XX, Guilty Gear XX Accent Core, Ikaruga, Marvel vs. Capcom 2, Melty Blood Actress Again, Power Stone 2, Project Justice, Psyvariar 2, Senko no Ronde, Street Fighter Zero 3 Upper, The House of the Dead 2, The Typing of the Dead, Trizeal, Under Defeat, Virtua Tennis 2, Zombie Revenge |
 | **Sega NAOMI 2** (2) | Initial D, Virtua Fighter 4 Final Tuned |
 | **Atomiswave** (10) | Dolphin Blue, Fist of the North Star, Guilty Gear Isuka, Metal Slug 6, NeoGeo Battle Coliseum, Samurai Shodown VI, The King of Fighters Neowave, The King of Fighters XI, The Rumble Fish, The Rumble Fish 2 |
-| **Sega ST-V** (6) | Cotton 2, Final Fight Revenge, Groove on Fight, Radiant Silvergun, Shienryu, Soukyugurentai |
+| **Sega ST-V** (7) | Cotton 2, Cotton Boomerang, Final Fight Revenge, Groove on Fight, Radiant Silvergun, Shienryu, Soukyugurentai |
 | **Sega Model 2** (1) | Virtua Fighter 2 |
 | **Sony ZN-1** (12) | Bloody Roar, Bloody Roar 2, Brave Blade, Dead or Alive ++, Fighters' Impact, Flame Gunner, G-Darius, Psychic Force, RayStorm, Sonic Wings Limited, Star Gladiator, Street Fighter EX Plus |
 | **Sony ZN-2** (6) | Plasma Sword, Rival Schools, Street Fighter EX2 Plus, Strider 2, Tech Romancer, Tetris: The Grand Master |
@@ -59,7 +59,7 @@ https://github.com/user-attachments/assets/75391af7-2e33-4e59-88df-8c1f702f409a
 | **Namco System 11** (3) | Soul Edge, Tekken, Tekken 2 |
 | **Namco System 12** (5) | Ehrgeiz, Fighting Layer, Soulcalibur, Tekken 3, Tekken Tag Tournament |
 
-The launcher says 75 because both versions of Capcom vs. SNK 2 are on one page.
+The launcher says 76 because both versions of Capcom vs. SNK 2 are on one page.
 
 ## Getting started
 
@@ -70,7 +70,7 @@ The launcher says 75 because both versions of Capcom vs. SNK 2 are on one page.
 | Linux | 64-bit PC, glibc 2.38 or later |
 
 1. Download MARE from [Releases](https://github.com/tmcleroy/mare/releases) and unpack it. On a Mac, move it to Applications. The full package has
-   the programs for all 76 games. The small **starter** has none: press **Install program** on the games you want. Neither has ROMs.
+   the programs for all 77 games. The small **starter** has none: press **Install program** on the games you want. Neither has ROMs.
 2. Open it. MARE isn't signed, so macOS and Windows show a warning the first time: [how to open it](docs/TESTERS.md#starting-it-on-a-mac).
 3. Press **Look in a folder** and choose your ROM folder.
 4. Press **Play** on a game.
