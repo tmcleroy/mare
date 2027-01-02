@@ -19,6 +19,11 @@ using Board = stv::Cabinet;
 namespace mare {
 using Board = model2::Cabinet;
 }
+#elif defined(MARE_BOARD_KANEKO)
+#include "../boards/kaneko/cabinet.h"
+namespace mare {
+using Board = kaneko::Cabinet;
+}
 #else
 #error "no board chosen: CMakeLists.txt's mare_game"
 #endif

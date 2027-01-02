@@ -19,6 +19,8 @@ if grep -q '^board = stv' "games/$game/game.cfg"; then
     headless=mare-stv-headless cabinet=c player=a coin_bit=0x01 start_bit=0x10 first=0x01 other=0x02
 elif grep -q '^board = model2' "games/$game/game.cfg"; then
     headless=mare-model2-headless cabinet=s player=1 coin_bit=0x01 start_bit=0x10 first=0x01 other=0x02
+elif grep -q '^board = kaneko' "games/$game/game.cfg"; then
+    headless=mare-kaneko-headless cabinet=s player=1 coin_bit=0x04 start_bit=0x01 first=0x10 other=0x08
 else
     headless=mare-zn-headless cabinet=system player=p1 coin_bit=0x10 start_bit=0x01 first=0x10 other=0x04
 fi

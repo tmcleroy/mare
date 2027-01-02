@@ -12,6 +12,9 @@
 namespace port {
 
 inline constexpr recomp::i18n::Entry kKorean[] = {
+    {"A new game goes to the scene chosen, after the card of the first. Off: scene 1-1, as the board.", "첫 씬의 안내 화면 후 선택한 씬으로 이동합니다. 끄기: 기판처럼 씬 1-1."},
+    {"Nothing can hurt the ship: its shield is up, and no hit wears it out.", "기체가 어떤 공격에도 피해를 입지 않습니다: 실드를 두르고 있으며 맞아도 닳지 않습니다."},
+    {"The shot is at its strongest.", "샷이 최대 위력이 됩니다."},
     {"Words", "단어"},
     {"Words to type", "입력할 단어"},
     {"Used from the next time the game starts.", "다음에 게임을 시작할 때부터 적용됩니다."},

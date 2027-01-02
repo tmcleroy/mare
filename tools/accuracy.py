@@ -61,7 +61,7 @@ def cell(s):
 
 
 shared = {}
-for source in ('boards/zn/accuracy.toml', 'boards/stv/accuracy.toml', 'boards/model2/accuracy.toml', 'naomi/accuracy.toml'):
+for source in ('boards/zn/accuracy.toml', 'boards/stv/accuracy.toml', 'boards/model2/accuracy.toml', 'boards/kaneko/accuracy.toml', 'naomi/accuracy.toml'):
     for name, e in load(source)['part'].items():
         check(f'{source}, {name}', e, KEYS | {'about'})
         if e.get('about') not in ABOUT:

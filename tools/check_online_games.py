@@ -57,9 +57,14 @@ def main() -> int:
                 for feat in ("online", "rollback"):
                     if feat in features:
                         problems.append(f"{rel}/game.toml: one-player game lists '{feat}'")
+            elif cfg_one_player:
+                # (two who take turns have nothing to play online: game.cfg's `players` is how many play at once)
+                if game["players"].get("simultaneous"):
+                    problems.append(f"{rel}/game.cfg: has `players = 1` but game.toml has {max_players} at once")
+                for feat in ("online", "rollback"):
+                    if feat in features:
+                        problems.append(f"{rel}/game.toml: lists '{feat}', but `players = 1` in its game.cfg")
             else:
-                if cfg_one_player:
-                    problems.append(f"{rel}/game.cfg: has `players = 1` but game.toml has players.max = {max_players}")
                 if has_keyboards:
                     for feat in ("online", "rollback"):
                         if feat in features:

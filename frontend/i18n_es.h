@@ -12,6 +12,9 @@
 namespace port {
 
 inline constexpr recomp::i18n::Entry kSpanish[] = {
+    {"A new game goes to the scene chosen, after the card of the first. Off: scene 1-1, as the board.", "Una partida nueva pasa a la escena elegida, tras el rótulo de la primera. Desactivado: la escena 1-1, como en la placa."},
+    {"Nothing can hurt the ship: its shield is up, and no hit wears it out.", "Nada puede dañar a la nave: lleva el escudo puesto y ningún golpe lo gasta."},
+    {"The shot is at its strongest.", "El disparo tiene su máxima potencia."},
     {"Words", "Palabras"},
     {"Words to type", "Palabras para escribir"},
     {"Used from the next time the game starts.", "Se usan la próxima vez que empiece el juego."},

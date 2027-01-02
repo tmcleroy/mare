@@ -42,6 +42,7 @@ This page is made by `tools/set_list.py` from the games' settings.
 | Guilty Gear Isuka | Guilty Gear Isuka (Atomiswave) | `ggisuka` |  |  |
 | Guilty Gear XX | Guilty Gear XX (GDL-0011) | `ggxx` |  | `ggxx/gdl-0011.chd` |
 | Guilty Gear XX Accent Core | Guilty Gear XX Accent Core (Japan) (GDL-0041) | `ggxxac` |  | `ggxxac/gdl-0041.chd` |
+| Heavy Unit | Heavy Unit (World) | `hvyunit` |  |  |
 | Ikaruga | Ikaruga (Japan) (GDL-0010) | `ikaruga` |  | `ikaruga/gdl-0010.chd` |
 | Initial D | Initial D Arcade Stage (Export) (GDS-0025A) | `initdexp` |  | `initdexp/gds-0025a.chd` |
 | Marvel vs. Capcom 2 | Marvel Vs. Capcom 2: New Age of Heroes (Rev A; the region is the NAOMI BIOS's: USA) | `mvsc2` |  |  |

@@ -8,6 +8,8 @@ What a player notices, newest first.
   Press it again to go back.
 - **Guardian Force** (1998), Success's tank shooter for two on Sega's ST-V board: with practice tools (the practice stage and each of its seven stages,
   out of harm, tanks, bombs and full power), hit boxes, a custom soundtrack and online play. Its set is `grdforce`.
+- **Heavy Unit** (1988), Kaneko and Taito's shooter, on a board new to MARE: with practice tools (any scene from 1-2 to 5-5, out of harm, endless ships, full
+  power), hit boxes and a custom soundtrack. Two players take turns, so there is no online play. Its set is `hvyunit`.
 - **Cotton 2 and Cotton Boomerang: hit boxes of big enemies** are drawn in their real shape, not as a circle at each corner. Cotton 2's hit boxes also
   follow the picture when it moves up and down: they were up to 17 pixels off.
 - **Puyo Puyo Sun** (1996), Compile's puzzle game for two on Sega's ST-V board: start at any stage of its three courses, choose the next pair, no nuisance

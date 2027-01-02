@@ -31,6 +31,7 @@
 {"grdforce", {false, "", true}, {false, "fpga", false}, {false, "", true}},
 {"groovef", {true, "fpga", false}, {true, "fpga", false}, {false, "", true}},
 {"hotd2", {false, "console", false}, {false, "console", false}, {false, "console", false}},
+{"hvyunit", {true, "board", false}, {true, "board", false}, {false, "board", false}},
 {"ikaruga", {false, "console", false}, {false, "console", false}, {false, "console", false}},
 {"initdexp", {false, "", true}, {false, "console", false}, {false, "console", false}},
 {"kofnw", {false, "console", false}, {false, "console", false}, {false, "console", false}},

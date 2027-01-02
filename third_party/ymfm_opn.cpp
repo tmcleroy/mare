@@ -961,6 +961,18 @@ void ym2203::clock_fm()
 }
 
 
+//-------------------------------------------------
+//  fm_of - (MARE) as clock_fm has it, of some voices
+//-------------------------------------------------
+
+int32_t ym2203::fm_of(uint32_t voices) const
+{
+	fm_engine::output_data made;
+	m_fm.output(made.clear(), 0, 32767, voices);
+	return made.roundtrip_fp().data[0];
+}
+
+
 
 //*********************************************************
 //  YM2608

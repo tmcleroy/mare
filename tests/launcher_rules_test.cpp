@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 Tommy McLeroy. Part of MARE.
 // Checks launcher::describe_collection() rules without opening a window:
-//  - Games with players.max == 1 (crzytaxi, initdexp, psyvar2, strider2) and keyboard games (totd) offer no online play.
+//  - Games with players.max == 1 (crzytaxi, hvyunit, initdexp, psyvar2, strider2) and keyboard games (totd) offer no online play.
 //  - Exactly 70 base games offer online play, matching the game catalog.
 //  - A game that is a clone in MAME is looked for in its parent's zip too (a merged collection).
 //  - Senko no Ronde (senko) offers a Custom soundtrack folder passed via --soundtrack.
@@ -16,7 +16,7 @@
 
 int main() {
     const launcher::Collection &c = launcher::describe_collection();
-    const std::set<std::string> no_online = {"crzytaxi", "initdexp", "psyvar2", "strider2", "totd"};
+    const std::set<std::string> no_online = {"crzytaxi", "hvyunit", "initdexp", "psyvar2", "strider2", "totd"};
     int faults = 0;
     int base_games = 0;
     int online_games = 0;
