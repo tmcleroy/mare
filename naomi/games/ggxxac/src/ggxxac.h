@@ -144,7 +144,8 @@ constexpr float kFaceRight = 0, kFaceBottom = 0; // (none)
 // ARGB1555 colors begin at +12. Color index per side (0..4 P/K/S/HS/D, 5..9 Start+P/K/S/HS/D) is at kColourIndex.
 constexpr uint32_t kPaletteTables = 0x0C1D260C;
 constexpr uint32_t kColourIndex = 0x0C1CED8A;
-constexpr int kColourSets = 10;
+inline constexpr const char *kColourSetNames[] = {"P", "K", "S", "HS", "D", "Start+P", "Start+K", "Start+S", "Start+HS", "Start+D"};
+constexpr int kColourSets = static_cast<int>(std::size(kColourSetNames));
 
 // The twenty-three, in the game's numbering (the number 1 is Sol; 21 to 23 are new here)
 inline constexpr const char *kCharacterNames[] = {

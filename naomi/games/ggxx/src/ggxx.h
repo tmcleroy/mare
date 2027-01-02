@@ -171,9 +171,12 @@ inline constexpr std::pair<float, float> kDepthsHud[] = {{0, 5}, {48, 66}, {249,
 constexpr float kFaceRight = 64, kFaceBottom = 92;
 
 // --- the colour editor (games/ggxx/src/viewer.h) ---
-constexpr uint32_t kPaletteTables = 0;
-constexpr uint32_t kColourIndex = 0;
-constexpr int kColourSets = 0;
+// Character-indexed array of palette pointer tables (entry[set] + 12 = 256 ARGB1555 colors).
+// Color index per side: 0=P, 1=K, 2=S, 3=HS, 4=Start, 5=D.
+constexpr uint32_t kPaletteTables = 0x0C1640C0;
+constexpr uint32_t kColourIndex = 0x0C160D8E;
+inline constexpr const char *kColourSetNames[] = {"P", "K", "S", "HS", "Start", "D"};
+constexpr int kColourSets = static_cast<int>(std::size(kColourSetNames));
 
 // The characters, by their numbers in the game from 1 (the name each showed on the bar)
 inline constexpr const char *kCharacterNames[] = {"Sol",    "Ky",        "May",    "Millia", "Axl",   "Potemkin", "Chipp",

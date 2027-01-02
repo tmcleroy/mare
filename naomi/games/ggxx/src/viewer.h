@@ -214,10 +214,7 @@ const model::Description &Viewer() {
 const colours::Description &Colours() {
     static const colours::Description d = [] {
         colours::Description c;
-        static constexpr const char *kNames[10] = {"P", "K", "S", "HS", "D", "Start+P", "Start+K", "Start+S", "Start+HS", "Start+D"};
-        for (int i = 0; i < gg::kColourSets && i < 10; i++) {
-            c.sets.push_back(kNames[i]);
-        }
+        c.sets.assign(std::begin(gg::kColourSetNames), std::end(gg::kColourSetNames));
         c.format = colours::Format::Argb1555;
         c.rows = 0xFFFF; // 16 rows of 16 colors (256-color fighter palettes: P1 rows 0..15, P2 rows 16..31)
         c.slots = [](Naomi &naomi) {
