@@ -10,6 +10,8 @@ What a player notices, newest first.
   crystals and full power), hit boxes, a custom soundtrack and online play. Its set is `cottonbm`.
 - **Soukyugurentai** (Terra Diver, 1996), Raizing's shooter for two on Sega's ST-V board: with practice tools (each of its six stages, out of harm, ships,
   bombs and full power), hit boxes, a custom soundtrack and online play, now in the 73 games for two players. Its set is `sokyugrt`.
+- **Cotton 2 and Cotton Boomerang: two frames less input lag** with Newest controls, in the in-game menu. Both games hold every press for two
+  frames before they use it.
 - **Games is the launcher's one page of games**: Home, My Games and Catalog are now one. What you played last is at the top, and "more available" shows
   the games you haven't installed. Search looks through all of them.
 - **Groups**: Favorites, Recently played, and your collections and saved views in one place. Any of them can be pinned to the left menu. What you had is kept.

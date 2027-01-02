@@ -51,6 +51,15 @@ bool Cabinet::Load(const std::string &where, const GameConfig &config, std::stri
     if (const auto at = config.find("six_buttons"); at != config.end()) {
         m_sixButtons = at->second == "1";
     }
+    if (const auto at = config.find("controls_kept"); at != config.end()) {
+        unsigned read = 0, next = 0;
+        if (sscanf(at->second.c_str(), "%x %x", &read, &next) != 2 || read >> 20 != 0x60 || next >> 20 != 0x60) {
+            error = "game.cfg: controls_kept is two addresses in work RAM, in hex";
+            return false;
+        }
+        m_controlsRead = read;
+        m_controlsNext = next;
+    }
     uint32_t musicControl = 0; // (sound_driver.h)
     if (const auto at = config.find("music_control"); at != config.end()) {
         if (at->second.size() != 1 || at->second[0] < '0' || at->second[0] > '7') {
@@ -124,8 +133,36 @@ void Cabinet::SetControls() {
     m->inputs.c = c;
 }
 
+// Newest controls, for the games of Success: each step of the game works on the second of two places a reading goes through (controls_kept),
+// fills that from the first, and only then has the first read anew: so a press waits two steps. Both are given what is held now, before
+// the frame; both, as a frame that has two steps to catch up takes the second's from the first. Start, and what else is there, stays as
+// it was. Each place is known by the marks before it, so nothing is written before the game has made them.
+void Cabinet::FreshControls() {
+    if (!controlsWait || !m_controlsRead || Read(m_controlsRead - 2, 2) != 0x0402 || Read(m_controlsNext - 2, 2) != 0x0200) {
+        return;
+    }
+    if (onInputRead) {
+        onInputRead(onInputReadContext);
+        SetControls();
+    }
+    for (uint32_t player = 0; player < 2; player++) {
+        const uint32_t held = player ? m->inputs.b : m->inputs.a; // (a low bit is held, there as here)
+        constexpr std::pair<uint32_t, uint32_t> kBits[] = {{0x80, 0x4000}, {0x40, 0x8000}, {0x20, 0x1000}, {0x10, 0x2000}, {1, 0x0400}, {2, 0x0100}, {4, 0x0200}};
+        uint32_t word = 0, all = 0;
+        for (const auto &[ours, theirs] : kBits) {
+            all |= theirs;
+            word |= held & ours ? theirs : 0;
+        }
+        // (the first has the players' 3 bytes apart, the second 24)
+        for (const uint32_t at : {m_controlsRead + 3 * player, m_controlsNext + 24 * player}) {
+            Write(at, (Read(at, 2) & ~all) | word, 2);
+        }
+    }
+}
+
 void Cabinet::RunFrame() {
     SetControls();
+    FreshControls();
     m->soundOut.clear();
     m->unseen = noPicture;
     const PartTime time(parts.run, &parts.runs);

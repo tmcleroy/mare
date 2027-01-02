@@ -148,6 +148,7 @@ namespace {
 
     Game Make() {
         Game game;
+        game.controlsWait = 2;
         game.songs = {
             {1, "story", "The story: the opening, and in the ending"},
             {2, "stage_1", "Stage 1"},

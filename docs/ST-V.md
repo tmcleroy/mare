@@ -169,3 +169,14 @@ Where it keeps things is in `games/puyosun/src/features.cpp`. What was learnt on
   player a table the computer does not use; the pairs already shown when a match begins stay the game's.
 - With No nuisance Puyo nothing waits over the field, so there is nothing to offset, and no Sun Puyo come for it.
 - A course is won stage after stage by the pokes of its `explore_route` lines, to its ending in some 8,000 frames.
+
+## Newest controls: the games of Success
+
+Cotton 2 and Cotton Boomerang put each reading of the controls through two places in work RAM before a step of the game works on it, and each
+place is read before the newer value is written to it: every press waits two frames that nothing needs. With Newest controls on
+(`newest_controls`, for a game whose game.cfg has `controls_kept`) both places are given what is held now as a frame begins
+(`Cabinet::FreshControls`, boards/stv/cabinet.cpp). Start, coins and the rest go the game's own way.
+
+`boards/stv/checks/newest.py` proves it from a moment of stage 1 with two players: a stick or shot press is on the picture after 4 or 5 frames where it
+was 6 or 7, 40 presses out of 40, both games, both players. On the screens where the game doesn't step once a frame, as the choice of characters, the gain is smaller.
+Rollback, online play (the host's setting is the match's) and replays were checked with it on.

@@ -44,6 +44,8 @@ struct Hw {
         [&](auto &cabinet) {
             if constexpr (requires { cabinet.controlsWait; }) {
                 cabinet.controlsWait = frames;
+            }
+            if constexpr (requires { cabinet.drawLines; }) {
                 cabinet.drawLines = ThisGame().drawLines;
                 cabinet.onePicture = ThisGame().onePicture;
             }
