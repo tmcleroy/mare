@@ -212,6 +212,7 @@ public:
     // Bus
     uint64_t Read(uint32_t address, unsigned size) override;
     void Write(uint32_t address, uint64_t value, unsigned size) override;
+    void WriteLine(uint32_t address, const uint32_t *words) override;
     uint16_t Fetch(uint32_t address) override;
     uint32_t PortARead(uint32_t written) override;
     void PortAWrite(uint32_t value) override;

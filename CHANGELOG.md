@@ -6,6 +6,7 @@ What a player notices, newest first.
 
 - **Lupin the Third: The Shooting** (2001), the light-gun shooter for one or two on Sega NAOMI, in Japanese: aim with a mouse, a stick, a gyro or a touch
   screen, with a crosshair for each player, widescreen, infinite hearts and bullets, and online play. Its set is `lupinsho`, with its disc.
+- **Virtua Fighter 4 Final Tuned and Initial D run faster**, most of all on a Steam Deck and in Widescreen. The picture is the same.
 - **Guardian Force** (1998), Success's tank shooter for two on Sega's ST-V board: with practice tools (the practice stage and each of its seven stages,
   out of harm, tanks, bombs and full power), hit boxes, a custom soundtrack and online play. Its set is `grdforce`.
 - **Heavy Unit** (1988), Kaneko and Taito's shooter, on a board new to MARE: with practice tools (any scene from 1-2 to 5-5, out of harm, endless ships, full

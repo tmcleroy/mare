@@ -55,6 +55,12 @@ public:
     virtual ~Bus() = default;
     virtual uint64 Read(uint32 address, unsigned size) = 0;
     virtual void Write(uint32 address, uint64 value, unsigned size) = 0;
+    // A store queue's 32 bytes, at an address of as many: eight writes of a word each, one after another
+    virtual void WriteLine(uint32 address, const uint32 *words) {
+        for (uint32 i = 0; i < 8; i++) {
+            Write(address + 4 * i, words[i], 4);
+        }
+    }
     // An instruction fetched from outside main RAM (the BIOS ROM)
     virtual uint16 Fetch(uint32 address) = 0;
     // The CPU's port A (PDTRA): what the board drives on the pins configured as inputs, and what it is sent

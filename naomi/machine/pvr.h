@@ -168,6 +168,11 @@ public:
         default: return -1;
         }
     }
+    // Whether 32-byte vertices after this one leave its place as it is (TaStep's case 7)
+    static bool TaStays(const TaState &t) {
+        const uint32_t c = t.polyControl;
+        return !t.wordsLeft && !t.sprite && !t.modVolume && !((c & (1u << 3)) && ((c & (1u << 6)) || ((c >> 4) & 3) == 1));
+    }
     static bool SameTaState(const TaState &a, const TaState &b) {
         return a.listType == b.listType && a.wordsLeft == b.wordsLeft && a.polyControl == b.polyControl && a.modVolume == b.modVolume &&
                a.sprite == b.sprite;

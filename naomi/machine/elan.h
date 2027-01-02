@@ -42,6 +42,11 @@ public:
         virtual ~Host() = default;
         // 32 bytes into the TA's polygon path
         virtual void ElanTaPacket(const uint32_t *packet) = 0;
+        // Room for `count` packets one after another, to be written there in place of as many calls of ElanTaPacket; null: call it
+        virtual uint32_t *ElanTaRoom(size_t count) {
+            (void)count;
+            return nullptr;
+        }
         // Whether the TA's next 32 bytes are the second half of a 64-byte parameter (not a command of the Elan's)
         virtual bool ElanTaSecondHalf() const = 0;
         // The TA's open list (its type, as the first polygon after a list's end gave it), or -1 for none open
@@ -178,12 +183,31 @@ private:
         std::vector<float> p[3], n[3];
         std::vector<uint32_t> base, offset;
         void Resize(size_t count) {
-            for (int k = 0; k < 3; k++) {
-                p[k].resize(count);
-                n[k].resize(count);
+            if (base.size() < count) { // (as ListVertices')
+                for (int k = 0; k < 3; k++) {
+                    p[k].resize(count);
+                    n[k].resize(count);
+                }
+                base.resize(count);
+                offset.resize(count);
             }
-            base.resize(count);
-            offset.resize(count);
+        }
+    };
+    // ... and the rest of them: in view space (StripVertex), and where they are on the screen
+    struct ListVertices {
+        std::vector<float> a, b, w, u, v, x, y, inv;
+        std::vector<uint32_t> base, offset;
+        void Resize(size_t count) {
+            if (a.size() < count) { // (only ever more room: nothing in it is read before it is written)
+                for (std::vector<float> *to : {&a, &b, &w, &u, &v, &x, &y, &inv}) {
+                    to->resize(count);
+                }
+                base.resize(count);
+                offset.resize(count);
+            }
+        }
+        StripVertex At(size_t i) const {
+            return {a[i], b[i], w[i], u[i], v[i], base[i], offset[i]};
         }
     };
     struct VolumeCorner {
@@ -191,7 +215,8 @@ private:
     };
     // What making a list works in (the game's thread has one, the Elan's thread another)
     struct Scratch {
-        std::vector<StripVertex> strip, made; // (a vertex list's strip and its vertices, made again for each)
+        ListVertices made;             // (a vertex list's vertices, made again for each)
+        std::vector<uint32_t> strip;   // (its strip: their numbers)
         LitVertices lit;
         std::vector<std::array<VolumeCorner, 3>> volumeTris, volumeFrontTris;
     } m_scratch;

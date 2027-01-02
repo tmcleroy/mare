@@ -640,9 +640,7 @@ void SH4::Prefetch(uint32 a) {
         }
         return;
     }
-    for (int i = 0; i < 8; i++) {
-        bus->Write(target + 4 * i, data[i], 4);
-    }
+    bus->WriteLine(target, data);
 }
 
 // ---------------------------------------------------------------------------------------------------------

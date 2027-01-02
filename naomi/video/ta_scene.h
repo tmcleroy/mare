@@ -533,16 +533,41 @@ public:
     }
 
     void Parse(const std::vector<uint32_t> &data) {
+        NoStrips none;
+        Parse(data, none);
+    }
+
+    // (who takes the opaque and punch-through polygons as they come, in place of `lists`: port/gpu_render.cpp, whose vertices are
+    // then written once for the up to three triangles of a strip they are in. `Strip`: a triangle of this polygon is seen, `More`:
+    // another of it; `Corner`: a vertex of it to be made, giving its number (from its words where they are `Plain` to it);
+    // `Triangle`: of three such. `Whole`: one by itself, the last of its list for now: a sprite's, one in a single colour, or one
+    // reaching far past the picture (`Far`), which is cut)
+    struct NoStrips {
+        enum : bool { kTakes = false };
+    };
+    float slide = 0; // (what every x of theirs is moved by: Widen, where it does nothing else)
+    template <class Strips> void Parse(const std::vector<uint32_t> &data, Strips &strips) {
         int list = -1;
         uint32_t pcw = 0;
         bool sprite = false, modVolume = false;
         Colour faceBase, faceOffset, lastFace;
         std::vector<Vertex> strip;
+        // (the strip's last two corners for `strips`, the older first: their words, and their vertices' numbers once made)
+        struct Given {
+            const uint32_t *d = nullptr;
+            float x = 0, y = 0, z = 0;
+            uint32_t made = UINT32_MAX;
+        } given[2];
+        size_t givenIn = 0;
+        bool takes = false;
         uint32_t current = 0, tiles = 0, clipMode = 0, volumeIsp = 0;
         Inside second;
         Colour faceBase2, lastFace2;
         int clip[4] = {0, 0, 63, 63};
         std::map<std::array<int, 5>, uint32_t> clips; // (a clip and its mode: its set)
+        std::array<int, 5> clipLast{};
+        uint32_t clipSet = 0; // (the last one's; 0: none yet)
+        uint32_t within = 0; // (the next triangle's second colours: `insides`)
         // (made in its place in the list: a copy of one just written waits on the writes)
         auto put = [&](int to, const Vertex &a, const Vertex &b, const Vertex &c, uint32_t at) {
             Triangle &t = lists[to].emplace_back();
@@ -551,6 +576,7 @@ public:
             t.word = at;
             t.tiles = tiles;
             t.shadow = pcw & (1u << 7);
+            t.inside = within;
         };
         auto add = [&](int to, const Vertex &a, const Vertex &b, const Vertex &c, uint32_t at) {
             if (measure) {
@@ -567,6 +593,17 @@ public:
             }
             if (right && to != 4 && !sprite && Outside({&a, &b, &c})) {
                 return false;
+            }
+            if constexpr (Strips::kTakes) {
+                if (to == 0 || to == 4) {
+                    put(to, a, b, c, at);
+                    for (Vertex &v : lists[to].back().v) {
+                        v.x += slide;
+                    }
+                    strips.Whole(*this, to);
+                    lists[to].pop_back();
+                    return true;
+                }
             }
             put(to, a, b, c, at);
             return true;
@@ -634,7 +671,7 @@ public:
             if (nextOut < leftOut.size() && at >= leftOut[nextOut].first) {
                 at = leftOut[nextOut++].end;
                 list = -1;
-                strip.clear(), cornersIn = 0;
+                strip.clear(), cornersIn = givenIn = 0;
                 continue;
             }
             const uint32_t *d = &data[at];
@@ -642,7 +679,7 @@ public:
             unsigned words = 8;
             if (type == 0) {
                 list = -1;
-                strip.clear(), cornersIn = 0;
+                strip.clear(), cornersIn = givenIn = 0;
             } else if (type == 1) { // (the user clip, in tiles)
                 clip[0] = d[4] & 63, clip[1] = d[5] & 15, clip[2] = d[6] & 63, clip[3] = d[7] & 15;
             } else if (type == 4 || type == 5) {
@@ -655,15 +692,17 @@ public:
                 pcw = d[0];
                 sprite = type == 5;
                 modVolume = list == 1 || list == 3;
-                strip.clear(), cornersIn = 0;
+                strip.clear(), cornersIn = givenIn = 0;
                 // (its clip: 2 drawn inside it, 3 outside. The group bits' own enable bit says whether this one sets it)
                 if (pcw & (1u << 23)) {
                     clipMode = (pcw >> 16) & 3;
                 }
                 tiles = 0;
                 if (clipMode >= 2) {
-                    const auto [it, fresh] = clips.try_emplace({clip[0], clip[1], clip[2], clip[3], static_cast<int>(clipMode)}, static_cast<uint32_t>(tileSets.size()));
-                    tiles = it->second;
+                    const std::array<int, 5> key{clip[0], clip[1], clip[2], clip[3], static_cast<int>(clipMode)};
+                    if (key != clipLast || !clipSet) {
+                    const auto [it, fresh] = clips.try_emplace(key, static_cast<uint32_t>(tileSets.size()));
+                    clipLast = key, clipSet = it->second;
                     if (fresh) {
                         TileSet set;
                         const int lastColumn = static_cast<int>(pvr.regs[kGlobTileClip >> 2] & 0x3F);
@@ -683,6 +722,8 @@ public:
                         set.mode = static_cast<int>(clipMode);
                         tileSets.push_back(set);
                     }
+                    }
+                    tiles = clipSet;
                 }
                 if (modVolume) {
                     volumeIsp = d[1];
@@ -732,6 +773,10 @@ public:
                     }
                     current = static_cast<uint32_t>(params.size());
                     params.push_back(p);
+                    if constexpr (Strips::kTakes) {
+                        // (one colour for its whole triangle, or a volume's second ones: each by itself)
+                        takes = (list == 0 || list == 4) && !sprite && !volume && p.gouraud;
+                    }
                 }
             } else if (type == 7 && list >= 0) {
                 const bool texture = pcw & (1u << 3), volume = pcw & (1u << 6), uv16 = pcw & 1;
@@ -774,6 +819,71 @@ public:
                     if (!right || list == 4 || !Outside({&q[0], &q[1], &q[2], &q[3]})) {
                         add(list, q[0], q[1], q[2], static_cast<uint32_t>(at));
                         add(list, q[0], q[2], q[3], static_cast<uint32_t>(at));
+                    }
+                } else if (Strips::kTakes && takes) {
+                    if constexpr (Strips::kTakes) {
+                        // (as the general way below, for all its vertices that come together; only what its corners' places say is
+                        // looked at until a triangle is known to be seen)
+                        const size_t stop = nextOut < leftOut.size() ? std::min(data.size(), leftOut[nextOut].first) : data.size();
+                        const unsigned cull = (params[current].isp >> 27) & 3;
+                        const bool plain = strips.Plain(pcw);
+                        float low = least, high = most;
+                        const auto seen = [&](float z) {
+                            if (z > 0 && z <= std::numeric_limits<float>::max()) {
+                                low = std::min(low, z), high = std::max(high, z);
+                            }
+                        };
+                        bool begun = false;
+                        Given before = given[0], last = given[1];
+                        for (;;) {
+                            d = &data[at];
+                            Given c{d, F(d[1]) + slide, F(d[2]), F(d[3]), UINT32_MAX};
+                            if (const size_t n = ++givenIn; n >= 3) {
+                                if (n == 3) {
+                                    seen(before.z), seen(last.z);
+                                }
+                                seen(c.z);
+                                // (each vertex with the two before it, every other one turned round)
+                                Given &a = n % 2 ? before : last, &b = n % 2 ? last : before;
+                                const double x = a.x, y = a.y;
+                                const double area = (b.x - x) * (c.y - y) - (c.x - x) * (b.y - y);
+                                if (area != 0 && std::isfinite(area) && !(cull == 2 && area < 0) && !(cull == 3 && area > 0)) {
+                                    if (Strips::Far(a.x, a.y) || Strips::Far(b.x, b.y) || Strips::Far(c.x, c.y)) [[unlikely]] {
+                                        put(list, vertexAt(a.d), vertexAt(b.d), vertexAt(c.d), static_cast<uint32_t>(at));
+                                        for (Vertex &v : lists[list].back().v) {
+                                            v.x += slide;
+                                        }
+                                        strips.Whole(*this, list);
+                                        lists[list].pop_back();
+                                        begun = false;
+                                        // (no corner made before this one is used after it: the far one is in the strip's next two as well)
+                                    } else {
+                                        if (!begun) {
+                                            strips.Strip(*this, list, current, tiles, pcw & (1u << 7));
+                                            begun = true;
+                                        } else {
+                                            strips.More();
+                                        }
+                                        for (Given *one : {&a, &b, &c}) {
+                                            if (one->made == UINT32_MAX) {
+                                                one->made = plain ? strips.Corner(one->d, one->x, pcw) : strips.Corner(vertexAt(one->d), one->x);
+                                            }
+                                        }
+                                        strips.Triangle(a.made, b.made, c.made);
+                                    }
+                                }
+                            }
+                            before = last, last = c;
+                            if (d[0] & (1u << 28)) {
+                                givenIn = 0; // (end of strip)
+                            }
+                            if (at + 2 * words > stop || data[at + words] >> 29 != 7) {
+                                break;
+                            }
+                            at += words;
+                        }
+                        given[0] = before, given[1] = last;
+                        least = low, most = high;
                     }
                 } else if (right && list != 4 && !volume && !measure) {
                     Corner &c = corners[cornersIn % 3];
@@ -820,9 +930,9 @@ public:
                         const size_t n = strip.size();
                         // (a strip: each vertex with the two before it, every other one turned round)
                         const size_t odd = n % 2;
-                        if (add(list, strip[n - 2 - odd], strip[n - 3 + odd], strip[n - 1], static_cast<uint32_t>(at)) && volume) {
-                            lists[list].back().inside = static_cast<uint32_t>(insides.size() - 1);
-                        }
+                        within = volume ? static_cast<uint32_t>(insides.size() - 1) : 0;
+                        add(list, strip[n - 2 - odd], strip[n - 3 + odd], strip[n - 1], static_cast<uint32_t>(at));
+                        within = 0;
                     }
                     if (d[0] & (1u << 28)) {
                         strip.clear(); // (end of strip)

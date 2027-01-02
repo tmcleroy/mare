@@ -216,6 +216,8 @@ private:
     std::vector<ta::Triangle> m_shadowed; // (those a modifier volume changes, as they are inside it)
     std::vector<std::pair<float, uint32_t>> m_order;
     SDL_GPUBuffer *m_vertexBuffer = nullptr;
+    SDL_GPUBuffer *m_indexBuffer = nullptr;
+    uint32_t m_indexCapacity = 0;
     uint32_t m_vertexCapacity = 0;
     SDL_GPUTransferBuffer *m_upload = nullptr;
     std::unordered_map<uint64_t, Decoded> m_decoded;
@@ -273,15 +275,44 @@ private:
         uint32_t pipeline = 0, sampler = 0; // (pipeline: its state in bits, kStage on: what it does with the stencil)
         bool textured = false;
         bool hides = false; // (a see-through one drawn into the depth buffer first: MakeLists)
+        bool indexed = false; // (`first` and `count` are of the indices, counted from the vertex `base`: Strips)
+        uint32_t base = 0;
         uint64_t texture = 0;
     };
+    // A list's strips as the GPU draws them best: each vertex once, and three numbers a triangle (NAOMI 2, whose scenes are a
+    // hundred thousand triangles; a board with fineDepth on has something of its own in each triangle's vertices). The memory is
+    // kept, and not cleared
+    struct Strips {
+        std::vector<Vertex> vertices;
+        std::vector<uint32_t> indices;
+        size_t vertexCount = 0, indexCount = 0;
+        std::vector<Batch> batches;
+        uint32_t firstIndex = 0; // (its first index among all)
+    };
+    Strips m_strips[3]; // (the opaque list's, the punch-through one's, and the opaque ones darker, for where they are in a volume)
+    // (the opaque polygons a volume darkens: which indices and vertices of theirs, and what they are drawn with)
+    struct Shaded {
+        size_t index, indexEnd, vertex, vertexEnd;
+        Batch batch;
+    };
+    std::vector<Shaded> m_shaded;
+    // (a vertex of a triangle cut to size, as it is darker: the cut is made after the darkening)
+    struct Dark {
+        size_t vertex;
+        float base[3], offs[3];
+    };
+    std::vector<Dark> m_darkOnes;
+    std::vector<ta::Triangle> m_insideOnes; // (the opaque triangles with second colours, when they are not kept in the scene's list)
     // A stretch of the picture's triangles made into vertices, on whichever thread: MakeLists puts them one behind the other
     struct Part {
         std::vector<Vertex> vertices;
         std::vector<Plane> planes;
         std::vector<Batch> batches; // (`first` within the part)
         uint32_t first = 0;         // (its first vertex among all)
+        Strips *strips = nullptr;   // (in place of all that: the list's strips)
     };
+    Part m_onePart; // (a triangle by itself among strips)
+    std::vector<ta::Triangle> m_oneTriangle;
     struct Lists {
         Pvr *pvr = nullptr;
         const std::vector<uint32_t> *data = nullptr; // (the board's, read where it is until ReleaseScene)
@@ -316,6 +347,8 @@ private:
         SDL_GPUTexture *texture;
         SDL_GPUSampler *sampler;
         bool depthOnly;
+        bool indexed;
+        uint32_t base;
     };
     std::vector<Draw> m_draws;
     void TexturesOf(Pvr &pvr, SDL_GPUCommandBuffer *cmd);
@@ -328,7 +361,7 @@ private:
     // `work` done for 0 to count - 1, by this thread and the two beside it (`few`: by this one alone)
     void Together(size_t count, bool few, const std::function<void(size_t)> &work);
     std::vector<Part> m_parts; // (kept from one render to the next, m_partCount of them now)
-    size_t m_partCount = 0, m_vertexCount = 0;
+    size_t m_partCount = 0, m_vertexCount = 0, m_indexCount = 0;
     Beside m_helpers[2];
     void MakeLists();
     void DrawLists();
