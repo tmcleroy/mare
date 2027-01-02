@@ -39,6 +39,8 @@ def roots(game):
     found = [file for folder in folders for file in sorted((top / folder).glob("*")) if file.suffix in CODE and not APART.search(file.relative_to(ROOT).as_posix())]
     if not naomi:
         found += [ROOT / "frontend/main.cpp", ROOT / "frontend/netplay.cpp"]
+        if board == "model2a":  # (the ST-V's sound chip is on this board too, and no header names its second file: chip_scsp in CMakeLists.txt)
+            found.append(ROOT / "boards/stv/sound_chip_state.cpp")
     found += [ROOT / "frontend/crash_log.cpp", ROOT / "runtime/online_build.cpp", *(file for file in sorted((top / "games" / game).rglob("*")) if file.is_file() and (file.suffix in CODE or file.name == "game.cfg"))]
     return top, found
 
@@ -107,14 +109,16 @@ def read_by_compiler(build):
 
 
 def left_out(game, work, build, record):
-    """Every file of this repository that the compiler read for the program and that isn't counted."""
+    """Every file of this repository that the compiler read for the program and that isn't counted. What is in a build folder isn't the
+    repository's: SDL and liblzma are there when tools/release/mac_deps.sh made them."""
+    apart = [pathlib.Path(build).resolve(), work.resolve(), ROOT / "build", ROOT / "naomi/build"]
     made = [line.strip() for line in subprocess.run(["ninja", "-C", build, "-t", "inputs", game], check=True, capture_output=True, text=True).stdout.split("\n")]
     files = {line for line in made if line.endswith(CODE)}
     for line in made:
         files.update(record.get(line, []))
     read = set()
     for at in {pathlib.Path(build, file).resolve() for file in files}:
-        if at.is_file() and at.is_relative_to(ROOT) and not at.is_relative_to(pathlib.Path(build).resolve()) and not at.is_relative_to(work.resolve()):
+        if at.is_file() and at.is_relative_to(ROOT) and not any(at.is_relative_to(folder) for folder in apart):
             read.add(at.relative_to(ROOT).as_posix())
     counted = sources(game)
     left = sorted(read - counted.keys())
