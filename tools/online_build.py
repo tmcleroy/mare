@@ -39,8 +39,6 @@ def roots(game):
     found = [file for folder in folders for file in sorted((top / folder).glob("*")) if file.suffix in CODE and not APART.search(file.relative_to(ROOT).as_posix())]
     if not naomi:
         found += [ROOT / "frontend/main.cpp", ROOT / "frontend/netplay.cpp"]
-        if board == "model2a": # (ST-V's sound chip is this board's too, and no header names its saving of states)
-            found.append(ROOT / "boards/stv/sound_chip_state.cpp")
     found += [ROOT / "frontend/crash_log.cpp", ROOT / "runtime/online_build.cpp", *(file for file in sorted((top / "games" / game).rglob("*")) if file.is_file() and (file.suffix in CODE or file.name == "game.cfg"))]
     return top, found
 
@@ -116,8 +114,7 @@ def left_out(game, work, build, record):
         files.update(record.get(line, []))
     read = set()
     for at in {pathlib.Path(build, file).resolve() for file in files}:
-        if at.is_file() and at.is_relative_to(ROOT) and not at.is_relative_to(pathlib.Path(build).resolve()) and not at.is_relative_to(work.resolve()) and not at.is_relative_to(ROOT / "build/deps"):
-            # (build/deps: SDL and liblzma as mac_deps.sh fetches them, no source of this repository)
+        if at.is_file() and at.is_relative_to(ROOT) and not at.is_relative_to(pathlib.Path(build).resolve()) and not at.is_relative_to(work.resolve()):
             read.add(at.relative_to(ROOT).as_posix())
     counted = sources(game)
     left = sorted(read - counted.keys())
