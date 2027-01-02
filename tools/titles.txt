@@ -25,12 +25,15 @@ gdarius 7750
 ggisuka 4520
 ggxx 4200
 ggxxac 5600
+grdforce 1600
 groovef 3410
 hotd2 4100
+hvyunit 400
 ikaruga 900 440:8:8000
 initdexp 3120
 kofnw 5330
 kofxi 3300
+lupinsho 7000
 mbaa 2500
 mslug6 3000
 mvsc2 4200

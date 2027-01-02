@@ -38,11 +38,14 @@ This page is made by `tools/set_list.py` from the games' settings.
 | Flame Gunner | Flame Gunner (Export) | `flamegun` | `coh1002m` |  |
 | G-Darius | G-Darius (Ver 2.02O) | `gdarius` | `gdarius2` and `coh1000t` |  |
 | Groove on Fight | Groove on Fight: Gouketsuji Ichizoku 3 (Japan 970416 V1.001) | `groovef` | `stvbios` |  |
+| Guardian Force | Guardian Force (JUET 980318 V0.105) | `grdforce` | `stvbios` |  |
 | Guilty Gear Isuka | Guilty Gear Isuka (Atomiswave) | `ggisuka` |  |  |
 | Guilty Gear XX | Guilty Gear XX (GDL-0011) | `ggxx` |  | `ggxx/gdl-0011.chd` |
 | Guilty Gear XX Accent Core | Guilty Gear XX Accent Core (Japan) (GDL-0041) | `ggxxac` |  | `ggxxac/gdl-0041.chd` |
+| Heavy Unit | Heavy Unit (World) | `hvyunit` |  |  |
 | Ikaruga | Ikaruga (Japan) (GDL-0010) | `ikaruga` |  | `ikaruga/gdl-0010.chd` |
 | Initial D | Initial D Arcade Stage (Export) (GDS-0025A) | `initdexp` |  | `initdexp/gds-0025a.chd` |
+| Lupin the Third: The Shooting | Lupin The Third - The Shooting (Rev A) (GDS-0018A) | `lupinsho` |  | `lupinsho/gds-0018a.chd` |
 | Marvel vs. Capcom 2 | Marvel Vs. Capcom 2: New Age of Heroes (Rev A; the region is the NAOMI BIOS's: USA) | `mvsc2` |  |  |
 | Melty Blood Actress Again | Melty Blood Actress Again Version A (Japan, Rev A) | `mbaa` |  |  |
 | Metal Slug 6 | Metal Slug 6 (Atomiswave) | `mslug6` |  |  |

@@ -1,11 +1,14 @@
 **MARE 0.2.0-alpha.1**
 
-78 arcade games as native programs, in one launcher. No game is included: you need your own ROM sets.
+81 arcade games as native programs, in one launcher. No game is included: you need your own ROM sets.
 
-**New games, all for Sega ST-V**
-- Soukyugurentai (Terra Diver), `sokyugrt`.
-- Cotton Boomerang, `cottonbm`.
-- Puyo Puyo Sun, `puyosun`.
+**Six new games**
+- Lupin the Third: The Shooting (NAOMI), a light-gun game for a mouse, stick, gyro or touch screen. `lupinsho`, with its disc.
+- Guardian Force (ST-V), `grdforce`.
+- Soukyugurentai (Terra Diver, ST-V), `sokyugrt`.
+- Cotton Boomerang (ST-V), `cottonbm`.
+- Puyo Puyo Sun (ST-V), `puyosun`.
+- Heavy Unit (Kaneko), `hvyunit`. Players take turns, so there is no online play.
 
 **The launcher**
 - All games are on one page, with Groups for favorites, collections and saved views.
@@ -15,10 +18,11 @@
 - Import settings, saves, replays and ROM locations from CPS-2 Recomp, SF3comp, Neogecomp or Spelunkomp.
 - CRT launcher: a simple 240p list of your games on a 15 kHz screen.
 - Side art for every game.
-- Join Discord can be hidden.
+- Join Discord is on the Online page too. Settings can hide both.
 
 **Games**
-- The Typing of the Dead: choose your own words, or English from your US Dreamcast disc.
+- The Typing of the Dead: choose your own words, or English from your US Dreamcast disc. English words have boxes one line tall.
+- Cotton 2 and Cotton Boomerang: two frames less input lag with Newest controls.
 - Rotate screen in the in-game menu, for vertical games.
 - The King of Fighters XI: hidden characters with or without Shion and Magaki.
 

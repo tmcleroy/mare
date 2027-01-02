@@ -2,25 +2,37 @@
 
 What a player notices, newest first.
 
-## 0.2.0-alpha.1: three more games, and a simpler launcher
+## 0.2.0-alpha.1: six more games, and a simpler launcher
 
+- **Lupin the Third: The Shooting** (2001), the light-gun shooter for one or two on Sega NAOMI, in Japanese: aim with a mouse, a stick, a gyro or a touch
+  screen, with a crosshair for each player, widescreen, infinite hearts and bullets, and online play. Its set is `lupinsho`, with its disc.
+- **Guardian Force** (1998), Success's tank shooter for two on Sega's ST-V board: with practice tools (the practice stage and each of its seven stages,
+  out of harm, tanks, bombs and full power), hit boxes, a custom soundtrack and online play. Its set is `grdforce`.
+- **Heavy Unit** (1988), Kaneko and Taito's shooter, on a board new to MARE: with practice tools (any scene from 1-2 to 5-5, out of harm, endless ships, full
+  power), hit boxes and a custom soundtrack. Two players take turns, so there is no online play. Its set is `hvyunit`.
+- **Cotton 2 and Cotton Boomerang: hit boxes of big enemies** are drawn in their real shape, not as a circle at each corner. Cotton 2's hit boxes also
+  follow the picture when it moves up and down: they were up to 17 pixels off.
 - **Puyo Puyo Sun** (1996), Compile's puzzle game for two on Sega's ST-V board: start at any stage of its three courses, choose the next pair, no nuisance
-  Puyo, and online play, now in the 73 games for two players. Its set is `puyosun`.
+  Puyo, and online play, now in the 75 games for two players. Its set is `puyosun`.
 - **Cotton Boomerang** (1998), Success's shooter for two on Sega's ST-V board: with practice tools (each of its seven stages, out of harm, characters,
   crystals and full power), hit boxes, a custom soundtrack and online play. Its set is `cottonbm`.
 - **Soukyugurentai** (Terra Diver, 1996), Raizing's shooter for two on Sega's ST-V board: with practice tools (each of its six stages, out of harm, ships,
-  bombs and full power), hit boxes, a custom soundtrack and online play, now in the 73 games for two players. Its set is `sokyugrt`.
+  bombs and full power), hit boxes, a custom soundtrack and online play, now in the 75 games for two players. Its set is `sokyugrt`.
+- **Cotton 2 and Cotton Boomerang: two frames less input lag** with Newest controls, in the in-game menu. Both games hold every press for two
+  frames before they use it.
 - **Games is the launcher's one page of games**: Home, My Games and Catalog are now one. What you played last is at the top, and "more available" shows
   the games you haven't installed. Search looks through all of them.
 - **Groups**: Favorites, Recently played, and your collections and saved views in one place. Any of them can be pinned to the left menu. What you had is kept.
 - **Drag groups into your own order**, in the left menu or on the Groups page. Both show the same order.
 - **Full screen or a window, beside Play**: the Full screen switch is in a game's details too, not only in Settings > Games. It is one for every game.
+- **Sort and section menus have a pink outline** when they aren't at their usual choice.
+- **Join Discord at the top of the Online page**, to find players. Settings > General > Join Discord button hides it too.
 - **Captures**, where Recordings was in the left menu: your recordings, 3D scenes and clips, videos, and screenshots, GIFs and folders of exported pictures,
   from every game or from one. Press one to open it, or show it in its folder. The saved scenes were in Settings > Pictures.
 - **Tags**: press a heading of By genre, By series and the others to see only those games, then Save as a group. In a game's details the players and the
   extras (Online play, Training mode...) can be pressed too, as the genre and developer could.
 - **Clearer cards**: a game that isn't installed is faded and has an Install program button; one without its ROM set is dimmed.
-- **Side art in every game**: Settings > Pictures > Make side art now makes a title picture for all 78 games, up from 30.
+- **Side art in every game**: Settings > Pictures > Make side art now makes a title picture for all 81 games, up from 30.
 - **Side art** no longer depends on what you have saved: a game already played could get a picture of another scene.
 - **Rotate screen** in the in-game menu (Display): turn a vertical game right or left while you play, its menu with it. It was
   Vertical games, in the launcher alone.

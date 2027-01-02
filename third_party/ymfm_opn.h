@@ -465,6 +465,9 @@ public:
 	// generate one sample of sound
 	void generate(output_data *output, uint32_t numsamples = 1);
 
+	// (MARE) what these of the FM voices (a bit each) make now
+	int32_t fm_of(uint32_t voices) const;
+
 protected:
 	// internal helpers
 	void update_prescale(uint8_t prescale);

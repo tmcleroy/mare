@@ -9,6 +9,7 @@
 // I/O flags are not (the board has nothing on the I/O ports).
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #ifdef R3000_WATCH // (mare-zn-explore: which addresses an instruction ran at)
 #include <vector>
@@ -61,6 +62,7 @@ public:
         m_nmi = true;
         budget = 0;
     }
+    void DropNmi() { m_nmi = false; } // (one that came before a reset)
     // One instruction or interrupt; the clock cycles it took (not added to `cycles`)
     unsigned Step();
     // One instruction or more, until `cycles` reaches `until`: what as many Steps would do, to the instruction
@@ -90,6 +92,15 @@ public:
     }
     uint64_t budget = 0; // translated code stops before the first instruction at or after this (0: an interrupt has come)
     uint64_t translated = 0, interpreted = 0; // clocks spent in each (none while it waits for an interrupt)
+    // For a board with several of them, or with code in banks (translators/z80/banked.py): this one's own translated program (null:
+    // kZ80Program), which bank is at 8000 to BFFF, and the byte on the bus when it takes an interrupt in mode 2
+    void (*program)(Z80 &c) = nullptr;
+    uint8_t bank = 0;
+    uint8_t vector = 0xFF;
+    // (to find its code: 1 for each instruction that was interpreted, at RanAt)
+    uint8_t *ran = nullptr;
+    static constexpr size_t kRanSize = 0x10000 + 16 * 0x4000;
+    size_t RanAt() const { return pc >> 14 == 2 ? 0x10000 + (bank & 15) * size_t{0x4000} + (pc & 0x3FFF) : pc; }
     Z80Bus &bus;
 
     // --- what instructions are made of, shared by the interpreter and translated code ---
@@ -166,6 +177,10 @@ public:
     // One step of ldi/ldd (step 1 / -1), cpi/cpd; true if a repeating one (ldir, cpir...) goes round again
     bool BlockLoad(int step, bool repeat);
     bool BlockCompare(int step, bool repeat);
+    // in r,(c)'s flags, and one step of ini/ind and outi/outd; true while there are more
+    void InFlags(uint8_t value);
+    bool BlockIn(int step);
+    bool BlockOut(int step);
     void ExchangeAF();
     void Exx();
     void EnableInterrupts() {

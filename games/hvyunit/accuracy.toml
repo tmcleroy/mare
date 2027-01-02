@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# How near Heavy Unit is to its board: what was compared, with what, and what is known to be missing. The parts it will share with other
+# games are in boards/kaneko/accuracy.toml. After a change here: tools/accuracy.py (makes docs/ACCURACY.md).
+
+parts = ["kaneko-time", "kaneko-picture", "kaneko-lag", "kaneko-sound"]
+gaps = [
+  "Held against one capture of a real board, of the Japanese version's attract show. The FPGA core (rm-KanekoPandora) was read, not run",
+  "Only the World version is here",
+]
+
+[[compared]]
+title = "Picture"
+level = "partly"
+against = "A capture of a real board's attract show"
+basis = "board"
+result = "The title and the demos look the same side by side"
+gaps = [
+  "The later stages were looked at, not compared with a board",
+]
+tool = ""
+
+[[compared]]
+title = "Speed"
+level = "partly"
+against = "A capture of a real board's attract show"
+basis = "board"
+result = "The same number of pictures a second"
+gaps = [
+  "The demos last a different time at every showing, on the board too, so they can't be timed against each other",
+  "Slowdown in busy scenes has not been compared",
+]
+tool = "tools/reference/kaneko/capture.py"

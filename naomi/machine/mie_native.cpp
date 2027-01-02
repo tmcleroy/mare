@@ -269,8 +269,21 @@ void MieNative::Frame(const uint32_t *data, uint32_t words, JvsInputs &inputs, s
         }
         reply.push_back(Header(0x87, from, to, static_cast<uint32_t>(body.size())));
         reply.insert(reply.end(), body.begin(), body.end());
-        if (sub == 0x33 && m_periodicSize) {
-            Send(m_periodic, m_periodicSize, inputs);
+        if (sub == 0x33) {
+            // (a message of its own may come with it, destination (byte 6), count (byte 7), the bytes: the lamps', each
+            // frame. The firmware sends it joined before the periodic request, and the next poll's reply answers both)
+            const uint32_t count = b.size() >= 8 ? b[7] : 0;
+            if (count) {
+                std::vector<uint8_t> message{b[6], 0};
+                message.insert(message.end(), b.begin() + 8, b.begin() + std::min<size_t>(8 + count, b.size()));
+                if (m_periodicSize > 2 && m_periodic[0] == b[6]) {
+                    message.insert(message.end(), m_periodic + 2, m_periodic + m_periodicSize);
+                }
+                message[1] = static_cast<uint8_t>(message.size() - 1);
+                Send(message.data(), static_cast<uint32_t>(message.size()), inputs);
+            } else if (m_periodicSize) {
+                Send(m_periodic, m_periodicSize, inputs);
+            }
         }
         return;
     }

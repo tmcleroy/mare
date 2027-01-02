@@ -228,6 +228,13 @@
 		<rom name="ax3206m01.mrom6" size="33554432" crc="cb81e5f5" sha1="07faee02a58ac9c600ab3cdd525d22c16b35222d"/>
 		<rom name="ax3207m01.mrom7" size="33554432" crc="164f6329" sha1="a72c8cbe4ac7b98edda3d4434f6c81a370b8c39b"/>
 	</game>
+	<game name="lupinsho">
+		<description>Lupin The Third - The Shooting (Rev A) (GDS-0018A)</description>
+		<year>2001</year>
+		<manufacturer>Sega / Eighting</manufacturer>
+		<rom name="317-0325-jpn.pic" size="16384" crc="f71cb2fc" sha1="281b3b3b03edf9a39e380976de528b7c9674de53"/>
+		<disk name="gds-0018a" sha1="c4ed336d4be039bd6673fccd097579f3500d6eca"/>
+	</game>
 	<game name="mbaa" romof="naomi">
 		<description>Melty Blood Actress Again Version A (Japan, Rev A)</description>
 		<year>2008</year>

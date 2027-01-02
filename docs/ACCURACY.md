@@ -62,11 +62,14 @@ What each game was measured against; how it came out is under each game.
 | [Flame Gunner](#flame-gunner) | zn1 | FPGA core | Console, same chips\* | FPGA core | 11 |
 | [G-Darius](#g-darius) | zn1 | FPGA core | Real board | Real board + FPGA core\* (not all) | 18 |
 | [Groove on Fight](#groove-on-fight) | stv | FPGA core | FPGA core | Nothing yet | 8 |
+| [Guardian Force](#guardian-force) | stv | Nothing yet | FPGA core\* | Nothing yet | 8 |
 | [Guilty Gear Isuka](#guilty-gear-isuka) | atomiswave | Console, same chips\* | Console, same chips\* | Console, same chips\* | 10 |
 | [Guilty Gear XX](#guilty-gear-xx) | naomi-gd | Console, same chips\* | Console, same chips\* | Console, same chips\* | 10 |
 | [Guilty Gear XX Accent Core](#guilty-gear-xx-accent-core) | naomi-gd | Console, same chips\* | Console, same chips\* | Console, same chips\* | 10 |
+| [Heavy Unit](#heavy-unit) | kaneko-z80 | Real board | Real board | Real board\* | 17 |
 | [Ikaruga](#ikaruga) | naomi-gd | Console, same chips\* | Console, same chips\* | Console, same chips\* | 10 |
 | [Initial D](#initial-d) | naomi-gd | Nothing yet | Console, same chips\* | Console, same chips\* | 10 |
+| [Lupin the Third: The Shooting](#lupin-the-third-the-shooting) | naomi-gd | Console, same chips\* | Console, same chips\* | Console, same chips\* | 10 |
 | [Marvel vs. Capcom 2](#marvel-vs-capcom-2) | naomi | Console, same chips | Console, same chips | Console, same chips\* | 10 |
 | [Melty Blood Actress Again](#melty-blood-actress-again) | naomi | Console, same chips\* | Console, same chips\* | Console, same chips\* | 10 |
 | [Metal Slug 6](#metal-slug-6) | atomiswave | Console, same chips\* | Console, same chips\* | Console, same chips\* | 10 |
@@ -148,19 +151,23 @@ What each game was measured against; how it came out is under each game.
 | Movie decoder's speed (`mdec`) | 4 | **measured** | Five consoles' times (psx-spx), and a film of a real Tekken Tag Tournament board | The film keeps the board's pace | tools/reference/zn-video/beside.py |
 | Interlaced picture (`interlace`) | 4 | **partly** | A real console's status register (TimingGPUSTAT_Vsync480i) | The fields and lines come in the same order, fields of 262 and 263 lines | tools/reference/zn-cpu |
 | Size of the picture (`picture-size`) | 3 | **different** | What the program sets | One size a game, the one it is played in |  |
-| The CPUs' time: caches, waits for the bus, DMA, the divider (`stv-time`) | 8 | **measured** | MiSTer's ST-V core, simulated, with a timing program of our own in place of the BIOS | 270 of the program's 344 rows are within 3 % | tools/reference/stv (timing_rom.py) |
-| The start-up, and the SMPC's commands (`stv-start`) | 8 | **measured** | MiSTer's ST-V core, simulated | The BIOS's steps with Groove on Fight's cartridge come within 4 frames in 1,250 | tools/reference/stv (smpc_rom.py, --watch) |
-| The sound chip and its 68000 (`stv-sound`) | 8 | **unproven** | Nothing yet | Its samples have not been compared; the 68000 starts when the core's does |  |
+| The CPUs' time: caches, waits for the bus, DMA, the divider (`stv-time`) | 9 | **measured** | MiSTer's ST-V core, simulated, with a timing program of our own in place of the BIOS | 270 of the program's 344 rows are within 3 % | tools/reference/stv (timing_rom.py) |
+| The start-up, and the SMPC's commands (`stv-start`) | 9 | **measured** | MiSTer's ST-V core, simulated | The BIOS's steps with Groove on Fight's cartridge come within 4 frames in 1,250 | tools/reference/stv (smpc_rom.py, --watch) |
+| The sound chip and its 68000 (`stv-sound`) | 9 | **unproven** | Nothing yet | Its samples have not been compared; the 68000 starts when the core's does |  |
 | The processors' time (`model2-time`) | 1 | **fitted** | Captures of two real Model 2A boards showing Virtua Fighter 2, two loops of each | Within 5 frames in every loop, for 58 to 74 seconds, but for the title screens (up to 12). One figure, the data ROM's waits, is fitted to one of the four loops | tools/reference/model2 |
 | Polygons and tile maps (`model2-picture`) | 1 | **partly** | A capture of a real board's whole one-player game, eleven stages of Virtua Fighter 2 | Written from MAME's description of the board. Side by side, the same scenery, fighters, shadows and view on every stage; the capture is lighter | tools/reference/model2 |
 | When a picture is shown (`model2-lag`) | 1 | **measured** | Captures of two real Model 2A boards showing Virtua Fighter 2, the camera moving | The polygons come two frames after the frame that ends with their list, over the maps of their own blank: in step with the boards in 1,302 of 1,385 pictures (94 %). Before 2026-12-28 they came at once, and the backdrop was three frames behind | tools/reference/model2 |
 | The sound board: a 68000 and the Saturn's sound chip (`model2-sound`) | 1 | **fitted** | Captures of two real Model 2A boards showing Virtua Fighter 2, and one of a whole game on a third | The music keeps the boards' tempo to 0.25 ms a second, and each band's level is within 3 dB of the better capture's in the show | tools/reference/model2 |
-| The graphics chip's picture, at 1x on the CPU (`naomi-picture`) | 33 | **same** | A real Dreamcast's frame buffer (skmp's polly2-rtl-data) | 594 of 600 scenes never seen before the same in every pixel; all 786 after the other six were put right | naomi/tests (board_pixels) |
+| The board's time (`kaneko-time`) | 1 | **fitted** | A capture of a real board's attract show at 60 pictures a second, a minute of it timed | 57.123 pictures a second, where the capture shows 57.11. 342 dots and 273 lines were chosen to agree with it, and give the line rate the board is known for (15.59 kHz) | tools/reference/kaneko/capture.py |
+| Sprites and background (`kaneko-picture`) | 1 | **partly** | The same capture | Written from MAME's description of the board. The title and the scenes of the attract show look the same side by side |  |
+| When the sprites are shown (`kaneko-lag`) | 1 | **fitted** | Ten title screens in the same capture: the letters are sprites, the fade behind them is the palette | The sprites come two frames later than MAME has them, which puts the letters on the same two steps of the fade as on the board: red or green | tools/reference/kaneko/capture.py |
+| The YM2203 (`kaneko-sound`) | 1 | **partly** | The same capture's sound | The same sounds in the same order. The chip is ymfm's |  |
+| The graphics chip's picture, at 1x on the CPU (`naomi-picture`) | 34 | **same** | A real Dreamcast's frame buffer (skmp's polly2-rtl-data) | 594 of 600 scenes never seen before the same in every pixel; all 786 after the other six were put right | naomi/tests (board_pixels) |
 | The NAOMI 2's picture, drawn by the graphics card (`naomi2-picture`) | 2 | **different** | Nothing: its geometry chip was read from Flycast's description of the commands | Not compared |  |
-| Processor, caches and bus (`naomi-cpu`) | 35 | **measured** | A real Dreamcast's times (skmp), and shrike4-rtl's timing unit, simulated | 16 timed loops 0.9 % apart on average; 436,102 of 436,212 of a game's block times the same as the unit's | naomi/tests (cpu_time) |
-| How long drawing takes (`naomi-draw-time`) | 34 | **measured** | A real Dreamcast's times over 63 scenes (skmp) | 13 % apart on average | naomi/tests (render_time_scenes) |
+| Processor, caches and bus (`naomi-cpu`) | 36 | **measured** | A real Dreamcast's times (skmp), and shrike4-rtl's timing unit, simulated | 16 timed loops 0.9 % apart on average; 436,102 of 436,212 of a game's block times the same as the unit's | naomi/tests (cpu_time) |
+| How long drawing takes (`naomi-draw-time`) | 35 | **measured** | A real Dreamcast's times over 63 scenes (skmp) | 13 % apart on average | naomi/tests (render_time_scenes) |
 | How long drawing takes (`naomi-draw-time-fixed`) | 1 | **different** | Nothing | Taken as 4 ms whatever the scene holds |  |
-| Sound chip (AICA) (`naomi-sound`) | 35 | **measured** | A real Dreamcast's captures of 85 programs (skmp's caique) | Its envelopes, filters and effects unit the same in every sample where a program can be lined up with the console's | naomi/tests/aica |
+| Sound chip (AICA) (`naomi-sound`) | 36 | **measured** | A real Dreamcast's captures of 85 programs (skmp's caique) | Its envelopes, filters and effects unit the same in every sample where a program can be lined up with the console's | naomi/tests/aica |
 
 Their gaps:
 
@@ -227,6 +234,18 @@ Their gaps:
 - `model2-sound`: Nobody has listened to it.
 - `model2-sound`: In fights there is more above 9 kHz than in the capture (1 to 5 dB, 12 on one stage): the video's compression or ours, not known.
 - `model2-sound`: That the sound RAM holds the 68000 up by nothing is fitted to the tempo.
+- `kaneko-time`: The dot clock (16/3 MHz) is inferred, not measured.
+- `kaneko-time`: Where in the frame the game Z80's second interrupt comes is not known; here it is MAME's line, counted from the blank.
+- `kaneko-time`: No waits are made for RAM two processors share, or for the sprite chip's: whether the board has any is not known.
+- `kaneko-time`: No slowdown has been timed on a board.
+- `kaneko-picture`: Looked at only: not a pixel has been compared.
+- `kaneko-picture`: The colours are the 4-bit values spread evenly; the board's own curve is not known.
+- `kaneko-lag`: The red step comes more often on the board (8 of 10 showings, here 14 of 32): by chance, or for a reason not known.
+- `kaneko-lag`: Where in the board the two frames come from is not known.
+- `kaneko-lag`: Only sprites against the palette were seen: a delay of the whole picture would not show.
+- `kaneko-lag`: No button was timed on a board.
+- `kaneko-sound`: How loud the FM voices are beside the square waves is not proven: the capture has much less bass, perhaps from how it was recorded.
+- `kaneko-sound`: Nobody has listened to it.
 - `naomi-picture`: Bump maps, and what they leave behind, are not done: no scene has them.
 - `naomi-picture`: Drawn by the graphics card (2x and up, or its own 1x) the picture is near, not the same.
 - `naomi2-picture`: Always the graphics card's drawing, which is not the chip's to the pixel.
@@ -577,6 +596,21 @@ Known gaps of its own:
 - Matches past the first 10 seconds, and other stages, have not been compared.
 - No capture of a real board has been held against it.
 
+### Guardian Force
+
+| | Level | Held against | Result | Tool |
+|---|---|---|---|---|
+| Picture | **unproven** | Nothing yet | Looked at only |  |
+| Speed | **unproven** | Nothing yet | Played by itself only |  |
+
+Shared: `stv-time` (measured), `stv-start` (measured), `stv-sound` (unproven).
+
+Known gaps of its own:
+
+- No picture of it has been held against the core's.
+- It has not been run beside the FPGA core.
+- No capture of a real board has been held against it.
+
 ### Guilty Gear Isuka
 
 | | Level | Held against | Result | Tool |
@@ -619,6 +653,23 @@ Known gaps of its own:
 - No scene of the game has been held against a board's or a console's.
 - No capture of a real board has been held against it.
 
+### Heavy Unit
+
+| | Level | Held against | Result | Tool |
+|---|---|---|---|---|
+| Picture | **partly** | A capture of a real board's attract show | The title and the demos look the same side by side |  |
+| Speed | **partly** | A capture of a real board's attract show | The same number of pictures a second | tools/reference/kaneko/capture.py |
+
+Shared: `kaneko-time` (fitted), `kaneko-picture` (partly), `kaneko-lag` (fitted), `kaneko-sound` (partly).
+
+Known gaps of its own:
+
+- The later stages were looked at, not compared with a board.
+- The demos last a different time at every showing, on the board too, so they can't be timed against each other.
+- Slowdown in busy scenes has not been compared.
+- Held against one capture of a real board, of the Japanese version's attract show. The FPGA core (rm-KanekoPandora) was read, not run.
+- Only the World version is here.
+
 ### Ikaruga
 
 | | Level | Held against | Result | Tool |
@@ -641,6 +692,20 @@ Known gaps of its own:
 | Speed | **unproven** | Nothing of this game | The board's speed rests on the shared parts |  |
 
 Shared: `naomi2-picture` (different), `naomi-cpu` (measured), `naomi-draw-time` (measured), `naomi-sound` (measured).
+
+Known gaps of its own:
+
+- No scene of the game has been held against a board's or a console's.
+- No capture of a real board has been held against it.
+
+### Lupin the Third: The Shooting
+
+| | Level | Held against | Result | Tool |
+|---|---|---|---|---|
+| Picture | **unproven** | Nothing of this game | Its picture rests on the shared parts |  |
+| Speed | **unproven** | Nothing of this game | The board's speed rests on the shared parts |  |
+
+Shared: `naomi-picture` (same), `naomi-cpu` (measured), `naomi-draw-time` (measured), `naomi-sound` (measured).
 
 Known gaps of its own:
 

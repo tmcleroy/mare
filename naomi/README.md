@@ -2,7 +2,7 @@
 
 For developers. Players: [MARE's README](../README.md) and [the sets each game needs](../docs/SETS.md).
 
-The 35 NAOMI, NAOMI 2 and Atomiswave games, their board and their own front end. It was a project of its own, naomicomp, and the code
+The 36 NAOMI, NAOMI 2 and Atomiswave games, their board and their own front end. It was a project of its own, naomicomp, and the code
 still has that name. It builds by itself, with its own `Makefile`, tools and checks; MARE's launcher and packages take its programs.
 
 | Folder | What is in it |

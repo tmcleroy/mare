@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 Tommy McLeroy. Part of naomicomp.
-// A light gun online (games/hotd2): a player's controls online are 16 bits a frame, so where a gun points goes as a
+// A light gun online (games/hotd2, games/lupinsho): a player's controls online are 16 bits a frame, so where a gun points goes as a
 // move a frame in the bits a light-gun game has no use for, and each side makes the guns of them. The sight (JvsInputs::aim)
 // is kept in the board's state (mie.inputs), so saved states and rollback have it, and the arithmetic is integers only,
 // the same on every system. The sending side moves its sight toward where its player points, as far as one move

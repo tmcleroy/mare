@@ -417,7 +417,7 @@ const std::vector<recomp::FeatureInfo> &AllFeatures() {
                    (name == "one_frame_less" && !Board::kHasOneFrameLess) || (name == "newest_controls" && !ThisGame().controlsWait) ||
                    (name == "draw_at_once" && !ThisGame().drawsNext) ||
                    (name == "scanline_direction" && atoi(GameConfigValue("rotate").c_str()) == 0) ||
-                   (name == "online_first_to" && !ThisGame().versus) || (name == "internal_resolution" && GameConfigValue("board") == "stv") ||
+                   (name == "online_first_to" && !ThisGame().versus) || (name == "internal_resolution" && (GameConfigValue("board") == "stv" || GameConfigValue("board") == "kaneko")) ||
                    (name == "boot" && GameConfigValue("title_frame").empty()); // (nowhere to go straight to)
         }), list.end());
         if (GameConfigValue("slowdown_off") == "less") { // (a game Off takes most of its slowdown away from, not all: docs/SLOWDOWN.md)

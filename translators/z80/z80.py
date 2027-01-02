@@ -58,12 +58,13 @@ def s8(v):
     return v - 256 if v & 0x80 else v
 
 
-def decode(mem, addr, ops=None):
-    """ops: where the program's opcodes are read from, if not mem (a Z80 that deciphers its opcode reads another way:
+def decode(mem, addr, ops=None, ports=False):
+    """ports: the port instructions of (c), one at a time and repeated, are written out too, not left to the interpreter.
+    ops: where the program's opcodes are read from, if not mem (a Z80 that deciphers its opcode reads another way:
     Kabuki). An instruction's first byte, and the one after a prefix, are opcode reads; the rest are not."""
     insn = Insn(addr)
     try:
-        _decode(insn, mem, ops if ops is not None else mem)
+        _decode(insn, mem, ops if ops is not None else mem, ports)
     except (NotCode, IndexError):
         insn.interp = True
         insn.flow = "stop"
@@ -73,7 +74,7 @@ def decode(mem, addr, ops=None):
     return insn
 
 
-def _decode(insn, mem, ops):
+def _decode(insn, mem, ops, ports):
     pos = insn.addr
 
     def byte():
@@ -185,6 +186,18 @@ def _decode(insn, mem, ops):
         x, y, z = op2 >> 6, (op2 >> 3) & 7, op2 & 7
         cycles = 8
         if x == 1:
+            if z in (0, 1) and ports:
+                cycles += 4
+                if z == 0:
+                    insn.text = "in %s,(c)" % ("f" if y == 6 else R[y])
+                    lines.append("const uint8_t value = c.bus.In(c.BC());")
+                    if y != 6:
+                        lines.append("c.r[%d] = value;" % y)
+                    lines.append("c.InFlags(value);")
+                else:
+                    insn.text = "out (c),%s" % ("0" if y == 6 else R[y])
+                    lines.append("c.bus.Out(c.BC(), %s);" % ("0" if y == 6 else "c.r[%d]" % y))
+                return finish()
             if z in (0, 1):
                 return interp("in/out (c)", 2)
             if z == 2:
@@ -222,6 +235,17 @@ def _decode(insn, mem, ops):
         if x == 2 and y >= 4 and z < 4:
             step = -1 if y & 1 else 1
             repeat = y >= 6
+            if z >= 2 and ports:
+                insn.text = (("in", "out")[z - 2] if not repeat else ("in", "ot")[z - 2]) + ("d" if y & 1 else "i") + ("r" if repeat else "")
+                cycles += 8
+                call = "c.Block%s(%d)" % (("In", "Out")[z - 2], step)
+                if repeat:
+                    insn.flow = "repeat"
+                    insn.taken = cycles + 5
+                    lines.append("const bool again = %s;" % call)
+                else:
+                    lines.append(call + ";")
+                return finish()
             if z >= 2:
                 return interp("block i/o", 2)
             name = ("ld", "cp")[z] + ("d" if y & 1 else "i") + ("r" if repeat else "")

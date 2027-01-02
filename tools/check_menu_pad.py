@@ -67,7 +67,7 @@ def run(build, rom, game, steps, home):
 def check(build, roms, game):
     cfg = config(game)
     board = cfg.get("board", "zn")
-    rom = roms["naomi" if naomi(game) else "stv" if board == "stv" else "model2" if board.startswith("model2") else "zn"] / f"{game}.zip"
+    rom = roms["naomi" if naomi(game) else "stv" if board == "stv" else "model2" if board.startswith("model2") else "kaneko" if board == "kaneko" else "zn"] / f"{game}.zip"
     start = int(cfg.get("title_frame", "1400")) + 100
     rewind_tab = "Game" if naomi(game) else "Training" # (NAOMI's Rewind is on its Game tab)
     open_menu = ["start+back", "wait:20"]
@@ -209,7 +209,7 @@ def main():
         return 2
     build = pathlib.Path(sys.argv[1]).resolve()
     roms = {"zn": pathlib.Path(sys.argv[2]).resolve(), "stv": pathlib.Path(sys.argv[3]).resolve(), "model2": pathlib.Path(sys.argv[4]).resolve(),
-            "naomi": pathlib.Path(sys.argv[5]).resolve()}
+            "naomi": pathlib.Path(sys.argv[5]).resolve(), "kaneko": pathlib.Path(os.environ.get("KANEKO_ROMS", "../kaneko-roms")).resolve()}
     games = sys.argv[6:] or ["sfexp", "groovef", "vf2"]
     fails = []
     for game in games:
