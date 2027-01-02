@@ -122,8 +122,8 @@ namespace {
 
     Game Make() {
         Game game;
-        // The custom soundtrack's songs, by the numbers the game asks its sound program for (Machine::Started); each was heard where its
-        // name says, in plays of the whole game
+        // The custom soundtrack's songs, by the numbers the game asks its sound program for (Machine::Started); the game asked for each
+        // where its name says, in plays of the whole game (nobody has listened to them)
         game.songs = {
             {123, "start", "A game begins, and each ship after the first", true},
             {22, "stage_1", "Stage 1"},
