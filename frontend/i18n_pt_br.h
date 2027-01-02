@@ -63,6 +63,7 @@ inline constexpr recomp::i18n::Entry kPortuguese[] = {
     {"CRT looks, scanlines and smoother edges, and their settings.", "Visual de CRT, scanlines e bordas mais suaves, e seus ajustes."},
     {"Developer", "Desenvolvedor"},
     {"Discord", "Discord"},
+    {"Find other players and set up matches.", "Encontre outros jogadores e combine partidas."},
     {"Join Discord", "Entrar no Discord"},
     {"Join Discord button", "Botão Entrar no Discord"},
     {"Beside the logo.", "Ao lado do logotipo."},
