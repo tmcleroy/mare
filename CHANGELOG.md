@@ -15,6 +15,8 @@ What a player notices, newest first.
 - **Groups**: Favorites, Recently played, and your collections and saved views in one place. Any of them can be pinned to the left menu. What you had is kept.
 - **Drag groups into your own order**, in the left menu or on the Groups page. Both show the same order.
 - **Full screen or a window, beside Play**: the Full screen switch is in a game's details too, not only in Settings > Games. It is one for every game.
+- **Sort and section menus have a pink outline** when they aren't at their usual choice.
+- **Join Discord at the top of the Online page**, to find players. Settings > General > Join Discord button hides it too.
 - **Captures**, where Recordings was in the left menu: your recordings, 3D scenes and clips, videos, and screenshots, GIFs and folders of exported pictures,
   from every game or from one. Press one to open it, or show it in its folder. The saved scenes were in Settings > Pictures.
 - **Tags**: press a heading of By genre, By series and the others to see only those games, then Save as a group. In a game's details the players and the

@@ -685,10 +685,15 @@ struct FrontView {
         return h.pressed && enabled;
     }
     // A choice from a list: a button that opens it (`label`: what it is of, at its left; the choice is then at its right)
-    bool menu(const char *id, const std::vector<std::string> &names, int &chosen, ImVec2 at, float wide, const char *label = nullptr) {
+    // (`changed_from_usual`: a pink outline, something else than the usual is chosen)
+    bool menu(const char *id, const std::vector<std::string> &names, int &chosen, ImVec2 at, float wide, const char *label = nullptr, bool changed_from_usual = false) {
         const float height = px(40);
         const Hit h = hit(id, at, ImVec2(wide, height), 20);
         d->AddRectFilled(at, at + ImVec2(wide, height), label && h.hovered ? ui::mix(c.btn, c.ink, .12f) : label || h.hovered ? c.btn : c.tile, height / 2);
+        if (changed_from_usual) {
+            const float thick = px(2);
+            d->AddRect(at + ImVec2(thick, thick) / 2, at + ImVec2(wide, height) - ImVec2(thick, thick) / 2, mare::accent(), (height - thick) / 2, thick);
+        }
         if (label) {
             const float after = text(d, Face::Medium, 14, at + ImVec2(px(16), px(12)), c.soft, label) + px(28);
             const std::string now = fitted(Face::Bold, 14, names[static_cast<size_t>(chosen)], wide - after - px(38));
@@ -1328,7 +1333,8 @@ struct FrontView {
         if (sort_idx >= static_cast<int>(sort_ids.size())) {
             sort_idx = 0;
         }
-        if (menu("##sort", sorts, sort_idx, ImVec2(x, line + px(1)), px(150))) {
+        const int usual_sort = place == Place::Recent ? 2 : collection ? kOwnOrder : 0;
+        if (menu("##sort", sorts, sort_idx, ImVec2(x, line + px(1)), px(150), nullptr, by.sort != usual_sort || by.back)) {
             by.sort = sort_ids[static_cast<size_t>(sort_idx)];
             by.back = false;
             save_list();
@@ -1340,7 +1346,7 @@ struct FrontView {
         }
         x += px(50);
         if (with_sizes) {
-            if (menu("##group", groups, by.group, ImVec2(x, line + px(1)), px(134))) {
+            if (menu("##group", groups, by.group, ImVec2(x, line + px(1)), px(134), nullptr, by.group != 0)) {
                 save_list();
             }
             x += px(142);
@@ -2262,6 +2268,26 @@ struct FrontView {
 
     static constexpr const char *kDiscord = "https://discord.gg/cyVJBEgvbE";
     bool discord_shown() const { return pref("discord") != "0"; }
+    // What App::page draws in place of its own: Settings, or the Online page with the way to the other players above it (the setting
+    // that hides the button beside the logo hides this one too)
+    bool online_inside = false;
+    std::function<void(float)> page_inside() {
+        const bool was_online = online_inside;
+        online_inside = !settings_on() && a->page_ && a->own_page(a->page_) == Page::Online && discord_shown();
+        if (settings_on()) {
+            return [this](float width) { settings_page(width); };
+        }
+        if (!online_inside) {
+            return {};
+        }
+        return [this, was_online](float width) {
+            if (!was_online) { // (the two share a window, and how far it was scrolled)
+                ImGui::SetScrollY(0);
+            }
+            a->community_card(width, kDiscord, "Discord", "Find other players and set up matches.", "Join Discord");
+            a->online_page(width);
+        };
+    }
     void head(ImVec2 at, ImVec2 box) {
         const Hit logo = hit("##logo", at + ImVec2(px(16), px(6)), ImVec2(px(128), px(46)), 10, false);
         if (logo.pressed) {
@@ -3048,7 +3074,7 @@ struct FrontView {
                     const float top = px(row ? 60 : 0);
                     const float column = std::min(main.x - px(4), px(skin.column + 2 * 44));
                     ImGui::SetCursorScreenPos(main_at + ImVec2(std::round((main.x - column) / 2), top + px(4)));
-                    app.page(column, main.y - top - px(8), settings_on() ? std::function<void(float)>([this](float width) { settings_page(width); }) : std::function<void(float)>());
+                    app.page(column, main.y - top - px(8), page_inside());
                     d = ImGui::GetWindowDrawList();
                 }
             } else {

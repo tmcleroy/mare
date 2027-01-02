@@ -63,6 +63,7 @@ inline constexpr recomp::i18n::Entry kKorean[] = {
     {"CRT looks, scanlines and smoother edges, and their settings.", "CRT 느낌, 스캔라인, 부드러운 가장자리와 그 설정."},
     {"Developer", "개발사"},
     {"Discord", "디스코드"},
+    {"Find other players and set up matches.", "다른 플레이어를 찾아 대전을 잡으세요."},
     {"Join Discord", "Discord 참여"},
     {"Join Discord button", "Discord 참여 버튼"},
     {"Beside the logo.", "로고 옆에 있습니다."},
