@@ -1911,6 +1911,8 @@ inline constexpr recomp::i18n::Entry kSpanish[] = {
     {"ZN family", "Familia ZN"},
     {"Online play", "Juego en línea"},
     {"Save states", "Estados guardados"},
+    {"Console features", "Funciones de consola"},
+    {"Translation", "Traducción"},
     {"Rollback", "Rollback"},
     {"Host a match and share the code, or join with a friend's code. Uses the host's settings.", "Crea una partida y comparte el código, o únete con el de un amigo. Usa los ajustes del anfitrión."},
     {"Draws the picture through a RetroArch shader: a CRT look, scanlines, or smoothed pixel edges. Your own: a .slangp preset from the shaders folder. It takes the place of Scaling.", "Dibuja la imagen con un shader de RetroArch: aspecto CRT, líneas de barrido o bordes suavizados. El tuyo: un archivo .slangp en la carpeta shaders. Sustituye a Escalado."},
