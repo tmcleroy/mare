@@ -7,6 +7,7 @@ bldyror2 2200
 brvblade 2950
 chaoshea 3850
 cotton2 4760
+cottonbm 4200
 crzytaxi 1140
 cspike 3100
 cvs2 5400

@@ -10,6 +10,7 @@
 {"brvblade", {true, "fpga", false}, {false, "console", false}, {false, "fpga", true}},
 {"chaoshea", {true, "fpga", false}, {false, "console", false}, {false, "board fpga", true}},
 {"cotton2", {false, "", true}, {false, "fpga", false}, {true, "other", true}},
+{"cottonbm", {false, "", true}, {false, "fpga", false}, {false, "", true}},
 {"crzytaxi", {false, "console", false}, {false, "console", false}, {false, "console", false}},
 {"cspike", {false, "console", false}, {false, "console", false}, {false, "console", false}},
 {"cvs2", {false, "console", false}, {false, "console", false}, {false, "console", false}},

@@ -16,6 +16,9 @@ on Sammy's Atomiswave.
 - Drawn by the GPU at 3x, against the board's own picture, two moments on every stage: at most 2,102 of 410,000 pixels off (the theater drawn smaller), in
   one-pixel lines along the edges of the stage's tiles. Why the two ways of drawing differ there is not known.
 
+- Its 1/w goes to 4e30, and some graphics cards lost every piece past some 1e19 (a player's picture, Direct3D 12: on the harbor only the sky, the water, the
+  shores and the far ship, which stop at 3.3e18; the rocks at 2.4e24 and all nearer were gone). Since 2027-01-01 each triangle's w is a part of its
+  nearest corner's (video/shaders/pvr.vert). An M4 and an R9 380X never showed the fault.
 - CPU: translated (block_list: 34,990 blocks, from the attract loop, the test menu, games against the computer to the last matches,
   two-player games, in Japanese and in English, and training sessions with each of the forty-two characters, as a player and as the computer's, on
   every stage, the dummy guarding and answering in some). Held-out random runs of 16,000 frames, twelve of them (against the computer, two

@@ -539,9 +539,9 @@ namespace {
             }
         }
         BoardFrame(naomi, on);
-        // Hidden characters: the developers' switches for them (0 on every board), theirs alone
+        // Hidden characters: the developers' switches for those chosen (0 on every board), theirs alone
         const uint32_t switches = Read<uint32_t>(naomi, kf::kSwitchesThree);
-        Write<uint32_t>(naomi, kf::kSwitchesThree, (switches & ~kf::kSwitchHidden) | (on[kHidden] ? kf::kSwitchHidden : 0));
+        Write<uint32_t>(naomi, kf::kSwitchesThree, (switches & ~kf::kSwitchHidden) | kf::kHiddenChoices[std::clamp(on[kHidden], 0, 3)]);
         if (session::On()) {
             // A training session: the how-to-play screens passed on the way, and no hurry on the choice screens
             // (one player chooses for both sides)
@@ -694,7 +694,7 @@ const Game &ThisGame() {
              0, {}},
             {"hidden_characters", "Cheats", "Hidden characters",
              "Gai Tendo, Silber, Jazu, Hayate, Adelheid, Shion and Magaki, left of Ash on the next character select.",
-             0, {}},
+             0, {"Off", "All", "Without Shion and Magaki", "Only Shion and Magaki"}},
             {"board_language", "Board", "Language",
              "The language of the how-to-play screens and between matches. Default: Japanese.",
              0, {"As the board is set", "Japanese", "English"}},

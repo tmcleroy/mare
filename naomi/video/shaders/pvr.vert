@@ -28,8 +28,11 @@ layout(location = 6) flat out vec4 vPlane;
 layout(location = 7) flat out vec3 vPlane2;
 
 void main() {
-    float z = max(position.z, 1e-7);
-    float w = 1.0 / z;
+    // w as a part of the triangle's nearest corner's (plane2.z; 0: NAOMI 2), for only its corners' ratios count. 1/w itself goes
+    // to 4e30 in Samurai Shodown VI: a card that multiplies two such w's has 0, and left out all but the far scenery
+    float nearest = plane2.z > 0.0 && plane2.z < 3e38 ? max(plane2.z, 1e-7) : 1.0;
+    float z = max(position.z, max(nearest * 1e-20, 1e-7));
+    float w = nearest / z;
     vec2 ndc = vec2(position.x * size.z * 2.0 - 1.0, 1.0 - position.y * size.w * 2.0);
     gl_Position = vec4(ndc * w, 0.5 * w, w);
     vUv = uv;

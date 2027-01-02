@@ -25,6 +25,7 @@ This page is made by `tools/set_list.py` from the games' settings.
 | Capcom vs. SNK 2 (Japan) | Capcom Vs. SNK 2 Millionaire Fighting 2001 (Japan) (GDL-0007A) | `cvs2mf` | `cvs2` | `cvs2mf/gdl-0007a.chd` |
 | Chaos Heat | Chaos Heat (V2.09O) | `chaoshea` | `coh3002t` | `chaoshea/chaosheat.chd` |
 | Cotton 2 | Cotton 2 (JUET 970902 V1.000) | `cotton2` | `stvbios` |  |
+| Cotton Boomerang | Cotton Boomerang (JUET 980709 V1.000) | `cottonbm` | `stvbios` |  |
 | Crazy Taxi | Crazy Taxi | `crzytaxi` |  |  |
 | Dead or Alive ++ | Dead Or Alive ++ (Japan/USA/Export) | `doapp` | `coh1002m` |  |
 | Dead or Alive 2 Millennium | Dead or Alive 2 Millennium | `doa2m` |  |  |
