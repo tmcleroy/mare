@@ -20,6 +20,7 @@
 // on the picture are the record's +0xE0, +0xE4. Only the point character is shown: player 2's is held in the air
 // over player 1's place across it (the camera is between the two, and follows the higher).
 #include "../../../machine/naomi.h"
+#include "../../../runtime/colours.h"
 #include "../../../runtime/model.h"
 #include "mvsc2.h"
 
@@ -252,6 +253,58 @@ const model::Description &Viewer() {
         m.behind = 2;
         m.largeLift = 130;
         return m;
+    }();
+    return d;
+}
+
+const colours::Description &Colours() {
+    static const colours::Description d = [] {
+        colours::Description c;
+        c.sets = {"LP", "LK", "HP", "HK", "A1", "A2"};
+        c.format = colours::Format::Argb4444;
+        c.rows = 0xFF; // 8 rows of 16 colors per fighter
+        c.slots = [](Naomi &naomi) {
+            std::vector<colours::Description::Slot> out;
+            if (Get<uint8_t>(naomi, kScene) != kSceneFight) {
+                return out;
+            }
+            constexpr int kCount = static_cast<int>(std::size(kCharacterNames));
+            for (int slot = 0; slot < 6; slot++) {
+                const uint32_t rec = Record(slot);
+                const int ch = Get<uint8_t>(naomi, rec + kCharacterId);
+                const int col = Get<uint8_t>(naomi, rec + 0x25);
+                const uint32_t ptbl = Get<uint32_t>(naomi, rec + 0x164);
+                if (ch < kCount && col < 6 && InRam(ptbl)) {
+                    out.push_back({slot & 1, ch, col, 16 + slot * 8, 0});
+                }
+            }
+            return out;
+        };
+        c.palette = [](Naomi &naomi, int character, int set, int row, uint32_t out[colours::kInRow]) {
+            if (set < 0 || set >= 6 || row < 0 || row >= 8) {
+                return false;
+            }
+            for (int slot = 0; slot < 6; slot++) {
+                const uint32_t rec = Record(slot);
+                if (Get<uint8_t>(naomi, rec + kCharacterId) != character) {
+                    continue;
+                }
+                const uint32_t ptbl = Get<uint32_t>(naomi, rec + 0x164);
+                if (!InRam(ptbl)) {
+                    continue;
+                }
+                const uint32_t at = ptbl + static_cast<uint32_t>((set * 8 + row) * 32);
+                if (!InRam(at) || !InRam(at + 30)) {
+                    continue;
+                }
+                for (int i = 0; i < colours::kInRow; i++) {
+                    out[i] = colours::Unpack(Get<uint16_t>(naomi, at + static_cast<uint32_t>(i * 2)), colours::Format::Argb4444);
+                }
+                return true;
+            }
+            return false;
+        };
+        return c;
     }();
     return d;
 }

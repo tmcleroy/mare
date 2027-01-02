@@ -264,6 +264,10 @@ inline constexpr const char *kCharacterNames[] = {
 namespace naomicomp::model {
 struct Description;
 }
+namespace naomicomp::colours {
+struct Description;
+}
 namespace naomicomp::mvsc2 {
 const model::Description &Viewer(); // the model viewer's facts (model.cpp)
+const colours::Description &Colours(); // the color editor's facts (model.cpp)
 }

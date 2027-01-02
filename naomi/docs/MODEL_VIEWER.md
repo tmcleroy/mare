@@ -26,3 +26,22 @@ in `exports/` beside your saves. The menu's **Export** page has their size (1x t
 
 The viewer is always 4:3, and its fight is not one to save, rewind or keep a replay of. How it works, and how a game gets
 one: [ADDING_A_GAME.md](ADDING_A_GAME.md#the-model-viewers-facts-a-2d-fighting-game).
+
+## The color editor
+
+**Alternative modes, Color editor, Start**: the model viewer with a panel to change a character's colors while you watch, each
+button's set apart. Three pages, which the fourth button goes through:
+
+- **Fighter**: the character, the button whose colors they are, the background, the size, and the animation.
+- **Colors**: the part (the body or an effect), the color, how much changes with it (**This color**, **Its shades**,
+  **Whole part** or **Everything**), and sliders for hue, saturation and brightness, or red, green and blue. What a change
+  reaches is underlined and blinks on the character as it is chosen. **Locked** colors are changed by nothing.
+- **Set**: presets, random colors, undo and redo, copy and paste, the game's colors back, and Save picture.
+
+Press the first button on the **Colors** page to point at a color on the character with the stick, and press it again to
+take it; tap the second button to undo (or hold it with the stick to move the view); hold the third button to compare with
+the game's own colors; press Start to try them in play.
+
+Changes are saved as you go in `palettes/<Character>.txt` beside your saves (**Show palettes folder**) and used in every
+fight (**Custom colors**, Display). Only the picture changes: save states, rewind, match replays and online play are the
+same with them and without, and online each player sees their own. Presets are saved in `palettes/presets/<Character>/`.

@@ -68,6 +68,7 @@ std::optional<NetShare> NetPage(const std::string &category) {
         {kGadgetsPage, NetShare::Off}, // (as the front end's: none in a match; nothing of them is sent)
         {model::kPage, NetShare::Off}, // (the model viewer's: it is not in a match)
         {model::kExportPage, NetShare::Off},
+        {"Color editor", NetShare::Off},
     };
     const auto it = pages.find(category);
     return it == pages.end() ? std::nullopt : std::optional(it->second);

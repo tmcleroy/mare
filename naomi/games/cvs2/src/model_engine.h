@@ -22,6 +22,7 @@
 #pragma once
 
 #include "../../../machine/naomi.h"
+#include "../../../runtime/colours.h"
 #include "../../../runtime/model.h"
 
 #include <algorithm>
@@ -255,6 +256,60 @@ const model::Description &ModelFacts() {
         m.behind = 2;
         m.largeLift = 100;
         return m;
+    }();
+    return d;
+}
+
+const colours::Description &ColourFacts() {
+    static const colours::Description d = [] {
+        colours::Description c;
+        c.sets = {"LP", "MP", "HP", "LK", "MK", "HK"};
+        c.format = colours::Format::Argb1555;
+        c.rows = 0x3F; // 6 rows of 16 colors per fighter
+        c.slots = [](Naomi &naomi) {
+            std::vector<colours::Description::Slot> out;
+            if (Get<uint8_t>(naomi, cv::kScene) != cv::kSceneFight) {
+                return out;
+            }
+            constexpr int kCount = static_cast<int>(std::size(cv::kCharacterNames));
+            for (int side = 0; side < 2; side++) {
+                const uint32_t rec = Record(side);
+                const int ch = Get<uint8_t>(naomi, rec + cv::kCharacterId);
+                const int col = Get<uint8_t>(naomi, rec + 0x25);
+                const uint32_t fileRec = Get<uint32_t>(naomi, rec + kFileRecord);
+                const uint32_t ptbl = InRam(fileRec) ? Get<uint32_t>(naomi, fileRec + 8) : 0;
+                if (ch < kCount && col < 6 && InRam(ptbl)) {
+                    out.push_back({side, ch, col, side * 8, 0});
+                }
+            }
+            return out;
+        };
+        c.palette = [](Naomi &naomi, int character, int set, int row, uint32_t out[colours::kInRow]) {
+            if (set < 0 || set >= 6 || row < 0 || row >= 6) {
+                return false;
+            }
+            for (int side = 0; side < 2; side++) {
+                const uint32_t rec = Record(side);
+                if (Get<uint8_t>(naomi, rec + cv::kCharacterId) != character) {
+                    continue;
+                }
+                const uint32_t fileRec = Get<uint32_t>(naomi, rec + kFileRecord);
+                const uint32_t ptbl = InRam(fileRec) ? Get<uint32_t>(naomi, fileRec + 8) : 0;
+                if (!InRam(ptbl)) {
+                    continue;
+                }
+                const uint32_t at = ptbl + static_cast<uint32_t>((set * 6 + row) * 32);
+                if (!InRam(at) || !InRam(at + 30)) {
+                    continue;
+                }
+                for (int i = 0; i < colours::kInRow; i++) {
+                    out[i] = colours::Unpack(Get<uint16_t>(naomi, at + static_cast<uint32_t>(i * 2)), colours::Format::Argb1555);
+                }
+                return true;
+            }
+            return false;
+        };
+        return c;
     }();
     return d;
 }

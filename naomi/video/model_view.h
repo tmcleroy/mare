@@ -68,4 +68,8 @@ struct ModelPicture {
 };
 ModelPicture DrawModel(const Pvr &pvr, const std::vector<uint32_t> &data, const ModelView &view);
 
+// For the color editor's picker: the PVR palette entry (0..1023, or -1 if none/transparent) at each pixel of the 640x480
+// picture as currently scaled and panned by `view`
+std::vector<int16_t> ModelEntries(const Pvr &pvr, const std::vector<uint32_t> &data, const ModelView &view);
+
 } // namespace naomicomp::video

@@ -2195,6 +2195,21 @@ inline constexpr recomp::i18n::Entry kKorean[] = {
     {"{} more available", "{}개 더 있음"},
     {"Status", "상태"},
     {"Installed", "설치됨"},
+    {"Color editor", "색상 편집기"},
+    {"Custom colors", "사용자 색상"},
+    {"Characters in the colors you made in the color editor (Alternative modes). Only the picture changes: online you see your colors, and the other player sees theirs.",
+     "색상 편집기(대안 모드)에서 만든 색상을 캐릭터에 적용합니다. 화면만 바뀝니다. 온라인에서는 자신의 색상이 보이고 상대에게는 상대의 색상이 보입니다."},
+    {"Change a character's colors while you watch: point at one on the character and slide it and its shades.",
+     "캐릭터를 보면서 색상을 바꿉니다. 캐릭터 위의 색을 가리키고 명암과 함께 조절하세요."},
+    {"Opens the color editor, a set for each button. Changes are saved as you go and used in every fight (Display, Custom colors).",
+     "버튼별 세트로 색상 편집기를 엽니다. 바꾼 내용은 바로 저장되며 모든 대전에서 사용됩니다(화면, 사용자 색상)."},
+    {"Show palettes folder", "팔레트 폴더 열기"},
+    {"Opens the palettes folder, a text file per character, to share them or add someone else's.",
+     "캐릭터당 텍스트 파일 하나씩 저장된 팔레트 폴더를 열어 공유하거나 다른 사람의 파일을 넣습니다."},
+    {"Load color files again", "색상 파일 다시 불러오기"},
+    {"Reads the palettes folder again, for files changed while the game runs.",
+     "게임 실행 중에 바뀐 파일을 반영하도록 팔레트 폴더를 다시 읽습니다."},
+    {"Color files loaded again.", "색상 파일을 다시 불러왔습니다."},
 };
 
 } // namespace port

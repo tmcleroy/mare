@@ -225,6 +225,9 @@ public:
     // The model viewer's (runtime/model.h): a picture's lists as they are about to be drawn, for it to give others in their
     // place (false: drawn as they are). The game's own are put back when the scene is let go (ReleaseScene)
     std::function<bool(const Pvr &, std::vector<uint32_t> &)> onScene;
+    // Custom colors (runtime/colours.h): overlays the player's colors onto PVR palette RAM (regs[0x400..0x7FF]) only
+    // while a frame is drawn, restored right after so nothing of the board's state changes (false: nothing changed)
+    std::function<bool(Naomi &, Pvr &)> onPalette;
     bool readPicture = true;
     // Whether a render into a texture (FB_W_SOF1's bit 24) is drawn by DrawSoft even with onRender set: a frontend whose
     // renderer keeps its pictures to itself (the GPU's) needs it in video memory, where the game's next scene reads it
@@ -335,6 +338,8 @@ private:
     void ReleaseScene();
     std::vector<uint32_t> m_sceneKept; // (the game's lists while onScene's are drawn in their place, and whose)
     Pvr *m_sceneOf = nullptr;
+    std::array<uint32_t, 1024> m_recolourLast{};
+    uint32_t m_recolourGen = 0;
     void RunEvents();
     uint64_t NextEvent() const;
 

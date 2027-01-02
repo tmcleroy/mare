@@ -990,6 +990,7 @@ const Game &ThisGame() {
         g.afterFrame = AfterFrame;
         g.session = &Session();
         g.model = &mvsc2::Viewer();
+        g.colours = &mvsc2::Colours();
         g.rewrites = RoundRewrites();
         g.onBoard = OnBoard;
         g.matchResult = MatchResult;

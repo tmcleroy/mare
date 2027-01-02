@@ -4,6 +4,8 @@ What a player notices, newest first.
 
 ## Unreleased
 
+- **Color editor in Capcom vs. SNK 2 and Marvel vs. Capcom 2** (Alternative modes, Color editor): change a character's colors while you watch, save
+  presets, and use your colors in fights and online (Display, Custom colors; only the picture changes).
 - **Lupin the Third: The Shooting** (2001), the light-gun shooter for one or two on Sega NAOMI, in Japanese: aim with a mouse, a stick, a gyro or a touch
   screen, with a crosshair for each player, widescreen, infinite hearts and bullets, and online play. Its set is `lupinsho`, with its disc.
 - **Guardian Force** (1998), Success's tank shooter for two on Sega's ST-V board: with practice tools (the practice stage and each of its seven stages,

@@ -23,6 +23,7 @@ namespace naomicomp {
 std::vector<rewrite::Rewrite> RoundRewrites(); // (the disc's: games/cvs2's round.cpp; none on the other)
 std::vector<rewrite::Rewrite> GuardRewrites(); // (guard.cpp)
 const model::Description &ModelFacts(); // (model_engine.h, built from the disc's model.cpp)
+const colours::Description &ColourFacts(); // (model_engine.h, built from the disc's model.cpp)
 
 namespace {
     // (the features written here; the dummy's, the Hit boxes page's and the board's rows follow them, found by name)
@@ -974,6 +975,7 @@ const Game &ThisGame() {
         g.afterFrame = AfterFrame;
         g.session = &Session();
         g.model = &ModelFacts();
+        g.colours = &ColourFacts();
         g.matchResult = MatchResult;
         g.versus = Versus;
         // (a replay's side the computer plays, taken over: its controls the player's, runtime/game.h)

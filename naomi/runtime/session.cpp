@@ -39,7 +39,7 @@ namespace {
     uint16_t g_heldOver = 0;    //   and what it held as it chose for player 1, not passed on until let go
 
     // The model viewer: on; on its way from the first choice screen, for so many frames; and the board as it was there
-    bool g_viewer = false, g_picking = false;
+    bool g_viewer = false, g_editing = false, g_picking = false;
     uint64_t g_pickingFrames = 0;
     constexpr uint64_t kPickingMost = 12000;
     std::vector<uint8_t> g_choicesKept;
@@ -47,7 +47,7 @@ namespace {
         if (g_viewer) {
             model::Off(naomi);
         }
-        g_viewer = g_picking = false;
+        g_viewer = g_editing = g_picking = false;
         g_choicesKept.clear();
         g_choicesKept.shrink_to_fit();
     }
@@ -73,13 +73,14 @@ void Begin() {
     g_heldOver = 0;
 }
 
-void BeginViewer() {
+void BeginViewer(bool editing) {
     if (!Described() || !ThisGame().model) {
         return;
     }
     Begin();
     g_viewer = true;
-    model::Begin(false);
+    g_editing = editing;
+    model::Begin(false, editing);
 }
 
 bool Viewer() {
@@ -120,7 +121,7 @@ void BeforeFrame(Naomi &naomi, JvsInputs &inputs, int stage) {
         naomi.Serialize(ar);
         inputs = held;
         naomi.onScene = nullptr;
-        model::Begin(true);
+        model::Begin(true, g_editing);
         g_driving = g_picking = true;
         g_pickingFrames = 0;
     }
