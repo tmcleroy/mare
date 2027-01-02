@@ -176,6 +176,9 @@ GpuRenderer::~GpuRenderer() {
             SDL_ReleaseGPUSampler(m_device, s);
         }
     }
+    if (m_indexBuffer) {
+        SDL_ReleaseGPUBuffer(m_device, m_indexBuffer);
+    }
     if (m_vertexBuffer) {
         SDL_ReleaseGPUBuffer(m_device, m_vertexBuffer);
     }
@@ -938,7 +941,6 @@ void GpuRenderer::Render(Pvr &pvr) {
     l.rounding = std::fegetround(); // (the game's thread's, which machine/sh4.cpp sets: the lists' floats as they were made here)
     l.view = pvr.wide;
     l.textControl = pvr.regs[ta::kTextControl >> 2];
-    l.passesLeftOut = ta::Scene::PassesOut(pvr.renderData, pvr);
     PixelsOf(pvr);
     l.sorted = SortedByChip(pvr);
     l.fineDepth = fineDepth;
@@ -1066,6 +1068,7 @@ void GpuRenderer::TexturesOf(Pvr &pvr, SDL_GPUCommandBuffer *cmd) {
     uint32_t pcw = 0;
     bool sprite = false, modVolume = false;
     uint64_t last = UINT64_MAX;
+    bool marks = false; // (a pass's mark is in them: machine/ta_passes.h)
     // (the parameters stepped through as ta::Scene::Parse steps through them)
     for (size_t at = 0; at + 8 <= data.size();) {
         const uint32_t *d = &data[at];
@@ -1123,9 +1126,23 @@ void GpuRenderer::TexturesOf(Pvr &pvr, SDL_GPUCommandBuffer *cmd) {
                 if (at + 16 > data.size()) {
                     break;
                 }
+            } else {
+                // (a strip's vertices: nothing in them but that they are more of the same)
+                do {
+                    at += 8;
+                } while (at + 8 <= data.size() && data[at] >> 29 == 7);
+                continue;
             }
+        } else {
+            marks |= ta::IsPassMark(d);
         }
+        marks |= words == 16 && ta::IsPassMark(d + 8);
         at += words;
+    }
+    // (looked for in the one walk: the scene is megabytes, and this is the game's thread)
+    l.passesLeftOut.clear();
+    if (marks) {
+        l.passesLeftOut = ta::Scene::PassesOut(data, pvr);
     }
     const uint64_t from = SDL_GetTicksNS();
     SendStaged(cmd);
@@ -1209,6 +1226,17 @@ namespace {
     }
 } // namespace
 
+// (a polygon as it is where a modifier volume covers it, where that makes it darker)
+static void Darken(ta::Triangle &t, float scale) {
+    for (ta::Vertex &v : t.v) {
+        for (ta::Colour *c : {&v.base, &v.offset}) {
+            for (float *f : {&c->r, &c->g, &c->b}) {
+                *f = std::clamp(*f, 0.0f, 1.0f) * scale;
+            }
+        }
+    }
+}
+
 // The lists into triangles, and those into the GPU's vertices in batches of one state (on the lists' thread: it reads
 // only m_listsNow, and writes only the triangles, the vertices and the batches)
 void GpuRenderer::MakeLists() {
@@ -1225,11 +1253,6 @@ void GpuRenderer::MakeLists() {
     scene.measure = true;
     scene.seenOnly = l.view.pillarbox || (l.view.side <= 0 && l.view.squeeze == 1.0f); // (widened, the corners are moved first)
     scene.passesLeftOut = &l.passesLeftOut;
-    scene.Parse(*l.data);
-    l.depthScale = DepthScale(scene.least, scene.most, l.backgroundZ);
-    // (widescreen, video/wide.h: `side` more columns each side, the scene moved over by that; pillarboxed: the board's)
-    scene.Widen(l.view);
-
     const float scaled = static_cast<float>(l.scale), wide = static_cast<float>(l.width + 2 * l.side), high = static_cast<float>(l.height);
     // (NAOMICOMP_RTT_POINT=1: read as the polygon asks, point sampled, as before: to compare)
     static const bool rttPoint = getenv("NAOMICOMP_RTT_POINT") != nullptr;
@@ -1242,6 +1265,53 @@ void GpuRenderer::MakeLists() {
         const ta::TileSet &s = scene.tileSets[tiles];
         return static_cast<uint32_t>(s.clip[0] | s.clip[1] << 6 | s.clip[2] << 10 | s.clip[3] << 16 | s.mode << 20) |
                (s.left ? 1u << 22 : 0) | (s.right ? 1u << 23 : 0);
+    };
+    // (what a polygon is drawn with, and its vertices' flags)
+    auto stateOf = [&](const ta::Params &p, int list, bool inVolume, Batch &state, uint32_t &flags) {
+        const bool translucent = list == 2;
+        // (the chip takes the punch-through ones from the nearest on, by their depth alone, and keeps the depth of the one
+        // seen: Akatsuki Blitzkampf's ask to be drawn over all, and its health bars were under their frame)
+        const bool punch = list == 4;
+        // (the see-through ones too, where the chip sorts them; where the game has, each by its own words)
+        const bool byDepth = punch || (translucent && l.sorted);
+        const unsigned depthMode = byDepth ? 6 : (p.isp >> 29) & 7;
+        const bool depthWrite = punch || (!byDepth && !(p.isp & (1u << 26)));
+        state.pipeline = ((p.tsp >> 29) & 7) | (((p.tsp >> 26) & 7) << 3) | (depthMode << 6) | (depthWrite ? 1u << 9 : 0) | (translucent ? 1u << 10 : 0);
+        if (inVolume) { // (drawn again where it is what is seen)
+            state.pipeline = 2u << 6 | static_cast<uint32_t>(kInVolume) << kStage;
+        }
+        state.textured = false;
+        state.texture = 0;
+        state.sampler = 0;
+        flags = ((p.tsp >> 6) & 3) | ((p.tsp >> 22) & 3) << kFlagFog | ((p.tsp & (1u << 21)) ? kFlagClamp : 0);
+        if (p.texture) {
+            const ta::Texture &t = p.tex;
+            state.textured = true;
+            state.texture = static_cast<uint64_t>(p.tsp) << 32 | p.tcw;
+            // (a picture the game rendered into a texture, at the board's resolution, read smoothly when the
+            // GPU draws at more than that: a replay's motion blur as soft as at 1x, not in blocks)
+            const bool rendered = scaled > 1 && t.address >= textureRenderAt && t.address < textureRenderEnd;
+            state.sampler = (t.bilinear || rendered ? 1u : 0) | ((t.clampU ? 1u : t.flipU ? 2u : 0) << 1) | ((t.clampV ? 1u : t.flipV ? 2u : 0) << 3);
+            if (t.mipmapped) {
+                const unsigned filter = (p.tsp >> 13) & 3;
+                state.sampler |= 32u; // (which level: the pixel shader, by the board's rule)
+                flags |= kFlagLevels | ((p.tsp >> 8) & 15) << kFlagBias | (filter >= 2 ? kFlagBetween : 0) |
+                         (filter == 3 ? kFlagSecondPass : 0);
+            }
+            flags |= kFlagTextured | (state.sampler & 1 ? kFlagSmooth : 0);
+            if (p.offset) {
+                flags |= kFlagOffset;
+            }
+            if (p.tsp & (1u << 19)) {
+                flags |= kFlagIgnoreTexAlpha;
+            }
+        }
+        if (list == 4) {
+            flags |= kFlagPunch;
+        }
+        if (p.tsp >> 26 == (1u << 3 | 0u)) { // (what is there is left out: 1 and 0)
+            flags |= kFlagHides;
+        }
     };
     // (only reads the scene, and writes only its part: several at a time)
     auto add = [&](Part &part, const std::vector<ta::Triangle> &tris, size_t from, size_t to, int list, const std::vector<std::pair<float, uint32_t>> *order, bool inVolume) {
@@ -1266,50 +1336,7 @@ void GpuRenderer::MakeLists() {
             }
             if (tri.params != known) {
                 known = tri.params;
-                const bool translucent = list == 2;
-                // (the chip takes the punch-through ones from the nearest on, by their depth alone, and keeps the depth of the one
-                // seen: Akatsuki Blitzkampf's ask to be drawn over all, and its health bars were under their frame)
-                const bool punch = list == 4;
-                // (the see-through ones too, where the chip sorts them; where the game has, each by its own words)
-                const bool byDepth = punch || (translucent && l.sorted);
-                const unsigned depthMode = byDepth ? 6 : (p.isp >> 29) & 7;
-                const bool depthWrite = punch || (!byDepth && !(p.isp & (1u << 26)));
-                state.pipeline = ((p.tsp >> 29) & 7) | (((p.tsp >> 26) & 7) << 3) | (depthMode << 6) | (depthWrite ? 1u << 9 : 0) | (translucent ? 1u << 10 : 0);
-                if (inVolume) { // (drawn again where it is what is seen)
-                    state.pipeline = 2u << 6 | static_cast<uint32_t>(kInVolume) << kStage;
-                }
-                state.textured = false;
-                state.texture = 0;
-                state.sampler = 0;
-                flags = ((p.tsp >> 6) & 3) | ((p.tsp >> 22) & 3) << kFlagFog | ((p.tsp & (1u << 21)) ? kFlagClamp : 0);
-                if (p.texture) {
-                    const ta::Texture &t = p.tex;
-                    state.textured = true;
-                    state.texture = static_cast<uint64_t>(p.tsp) << 32 | p.tcw;
-                    // (a picture the game rendered into a texture, at the board's resolution, read smoothly when the
-                    // GPU draws at more than that: a replay's motion blur as soft as at 1x, not in blocks)
-                    const bool rendered = scaled > 1 && t.address >= textureRenderAt && t.address < textureRenderEnd;
-                    state.sampler = (t.bilinear || rendered ? 1u : 0) | ((t.clampU ? 1u : t.flipU ? 2u : 0) << 1) | ((t.clampV ? 1u : t.flipV ? 2u : 0) << 3);
-                    if (t.mipmapped) {
-                        const unsigned filter = (p.tsp >> 13) & 3;
-                        state.sampler |= 32u; // (which level: the pixel shader, by the board's rule)
-                        flags |= kFlagLevels | ((p.tsp >> 8) & 15) << kFlagBias | (filter >= 2 ? kFlagBetween : 0) |
-                                 (filter == 3 ? kFlagSecondPass : 0);
-                    }
-                    flags |= kFlagTextured | (state.sampler & 1 ? kFlagSmooth : 0);
-                    if (p.offset) {
-                        flags |= kFlagOffset;
-                    }
-                    if (p.tsp & (1u << 19)) {
-                        flags |= kFlagIgnoreTexAlpha;
-                    }
-                }
-                if (list == 4) {
-                    flags |= kFlagPunch;
-                }
-                if (p.tsp >> 26 == (1u << 3 | 0u)) { // (what is there is left out: 1 and 0)
-                    flags |= kFlagHides;
-                }
+                stateOf(p, list, inVolume, state, flags);
             }
             // The chip sorts the see-through polygons at each pixel; here whole triangles are, by their farthest corner, so
             // one that comes nearer than the next one's farthest corner may be painted over by what is behind it (NeoGeo
@@ -1395,6 +1422,178 @@ void GpuRenderer::MakeLists() {
             batches.back().count += 3;
         }
     };
+    // Each strip's vertices made once, as the lists are read: no triangles of theirs are kept (ta::Scene::Parse's `strips`)
+    struct Taker {
+        enum : bool { kTakes = true };
+        static bool Far(float x, float y) {
+            return std::abs(x) > kRoom || std::abs(y) > kRoom;
+        }
+        decltype(stateOf) &state;
+        decltype(clipOf) &clip;
+        decltype(add) &one;
+        Strips (&out)[3];
+        std::vector<Shaded> &shaded;
+        std::vector<ta::Triangle> &insideOnes;
+        std::vector<Dark> &darkOnes;
+        const float *shadowScale; // (null: no darker copies)
+        Part &part;
+        std::vector<ta::Triangle> &triangle;
+        float scaled;
+        struct Now {
+            uint32_t params = UINT32_MAX, tiles = 0, flags = 0, clip = 0;
+            bool alpha = false;
+            Batch batch{};
+        } now[2] = {};
+        Strips *to = nullptr;
+        Now *of = nullptr;
+        bool shading = false; // (the last of `shaded` still goes on)
+        void Shade(bool on, const Batch &b) {
+            const Strips &s = out[0];
+            if (shading) {
+                shaded.back().indexEnd = s.indexCount, shaded.back().vertexEnd = s.vertexCount;
+            }
+            shading = on;
+            if (on) {
+                shaded.push_back({s.indexCount, s.indexCount, s.vertexCount, s.vertexCount, b});
+            }
+        }
+        static void Batched(Strips &s, const Batch &b) {
+            if (s.batches.empty() || s.batches.back().pipeline != b.pipeline || s.batches.back().textured != b.textured || s.batches.back().texture != b.texture ||
+                s.batches.back().sampler != b.sampler) {
+                s.batches.push_back(b);
+                s.batches.back().first = static_cast<uint32_t>(s.indexCount), s.batches.back().count = 0;
+                s.batches.back().indexed = true;
+            }
+        }
+        static void Room(Strips &s, size_t more) {
+            if (s.vertexCount + more > s.vertices.size()) {
+                s.vertices.resize(std::max(s.vertices.size() * 2, s.vertexCount + more + 4096));
+            }
+            if (s.indexCount + more > s.indices.size()) {
+                s.indices.resize(std::max(s.indices.size() * 2, s.indexCount + more + 12288));
+            }
+        }
+        void Strip(ta::Scene &scene, int list, uint32_t params, uint32_t tiles, bool shadow) {
+            to = &out[list == 4], of = &now[list == 4];
+            if (of->params != params || of->tiles != tiles) {
+                const ta::Params &p = scene.params[params];
+                of->params = params, of->tiles = tiles;
+                state(p, list, false, of->batch, of->flags);
+                of->clip = clip(tiles);
+                of->alpha = p.tsp & (1u << 20);
+                Batched(*to, of->batch);
+                if (list == 0) {
+                    Shade(shadow, of->batch);
+                }
+            }
+            Room(*to, 3);
+        }
+        void More() {
+            Room(*to, 3);
+        }
+        static bool Plain(uint32_t pcw) { // (the Elan's all are: its colours 8 bits a channel)
+            return ((pcw >> 4) & 3) == 0;
+        }
+        uint32_t Corner(const ta::Vertex &from, float x) {
+            Vertex &v = to->vertices[to->vertexCount];
+            v.x = x * scaled, v.y = from.y * scaled, v.z = from.z, v.u = from.u, v.v = from.v;
+            v.flags = of->flags, v.clip = of->clip;
+            const float base[4] = {from.base.r, from.base.g, from.base.b, from.base.a}, offs[4] = {from.offset.r, from.offset.g, from.offset.b, from.offset.a};
+            for (int i = 0; i < 4; i++) {
+                v.base[i] = std::clamp(base[i], 0.0f, 1.0f), v.offs[i] = std::clamp(offs[i], 0.0f, 1.0f);
+            }
+            return static_cast<uint32_t>(to->vertexCount++);
+        }
+        uint32_t Corner(const uint32_t *d, float x, uint32_t pcw) {
+            static const std::array<float, 256> kByte = [] {
+                std::array<float, 256> t{};
+                for (size_t i = 0; i < t.size(); i++) {
+                    t[i] = static_cast<float>(i) / 255.0f; // (ta::Unpack's)
+                }
+                return t;
+            }();
+            // (each field written where it stays: a copy of a vertex just written in pieces waits on all its writes)
+            Vertex &v = to->vertices[to->vertexCount];
+            v.x = x * scaled, v.y = ta::F(d[2]) * scaled, v.z = ta::F(d[3]);
+            v.flags = of->flags, v.clip = of->clip;
+            const uint32_t base = d[6];
+            v.base[0] = kByte[(base >> 16) & 0xFF], v.base[1] = kByte[(base >> 8) & 0xFF], v.base[2] = kByte[base & 0xFF];
+            v.base[3] = of->alpha ? kByte[base >> 24] : 1.0f;
+            if (pcw & (1u << 3)) {
+                const uint32_t offset = d[7];
+                const bool small = pcw & 1;
+                v.u = ta::F(small ? d[4] & 0xFFFF0000u : d[4]), v.v = ta::F(small ? d[4] << 16 : d[5]);
+                v.offs[0] = kByte[(offset >> 16) & 0xFF], v.offs[1] = kByte[(offset >> 8) & 0xFF], v.offs[2] = kByte[offset & 0xFF], v.offs[3] = kByte[offset >> 24];
+            } else {
+                v.u = v.v = 0;
+                v.offs[0] = v.offs[1] = v.offs[2] = v.offs[3] = 0;
+            }
+            return static_cast<uint32_t>(to->vertexCount++);
+        }
+        void Triangle(uint32_t a, uint32_t b, uint32_t c) {
+            uint32_t *const at = &to->indices[to->indexCount];
+            at[0] = a, at[1] = b, at[2] = c;
+            to->indexCount += 3;
+            to->batches.back().count += 3;
+        }
+        void Whole(ta::Scene &scene, int list) {
+            Strips &s = out[list == 4];
+            triangle.assign(1, scene.lists[list].back());
+            if (list == 0 && triangle[0].inside) {
+                insideOnes.push_back(triangle[0]);
+            }
+            part.vertices.clear(), part.planes.clear(), part.batches.clear();
+            one(part, triangle, 0, 1, list, nullptr, false);
+            const size_t count = part.vertices.size();
+            if (!count || part.batches.empty()) {
+                return;
+            }
+            now[list == 4].params = UINT32_MAX;
+            Room(s, count);
+            Batched(s, part.batches.back());
+            if (list == 0) {
+                Shade(triangle[0].shadow, part.batches.back());
+            }
+            for (size_t i = 0; i < count; i++) {
+                s.vertices[s.vertexCount + i] = part.vertices[i];
+                s.indices[s.indexCount + i] = static_cast<uint32_t>(s.vertexCount + i);
+            }
+            if (list == 0 && triangle[0].shadow && shadowScale) {
+                // (its darker copy: darkened before it is cut to size, as by itself: after it, the cut corners' colours round another way)
+                Darken(triangle[0], *shadowScale);
+                part.vertices.clear(), part.planes.clear(), part.batches.clear();
+                one(part, triangle, 0, 1, list, nullptr, true);
+                for (size_t i = 0; i < count && part.vertices.size() == count; i++) {
+                    Dark &d = darkOnes.emplace_back();
+                    d.vertex = s.vertexCount + i;
+                    std::copy_n(part.vertices[i].base, 3, d.base), std::copy_n(part.vertices[i].offs, 3, d.offs);
+                }
+            }
+            s.vertexCount += count, s.indexCount += count;
+            s.batches.back().count += static_cast<uint32_t>(count);
+        }
+    };
+    // (not where a triangle's vertices hold something of its own, nor where parts of the picture are moved by themselves)
+    static const bool never = getenv("NAOMICOMP_TRIANGLES") != nullptr; // (every triangle with its own three, as before: to compare)
+    const bool slid = l.view.side > 0 && !l.view.pillarbox && l.view.squeeze == 1.0f && l.view.shifts.empty();
+    const bool asStrips = !never && !l.fineDepth && (scene.seenOnly || slid);
+    if (asStrips) {
+        for (Strips &s : m_strips) {
+            s.vertexCount = s.indexCount = 0;
+            s.batches.clear();
+        }
+        m_shaded.clear(), m_insideOnes.clear(), m_darkOnes.clear();
+        scene.slide = slid ? static_cast<float>(l.view.side) + l.view.slide : 0;
+        Taker taker{stateOf, clipOf, add, m_strips, m_shaded, m_insideOnes, m_darkOnes, l.darker ? &l.shadowScale : nullptr, m_onePart, m_oneTriangle, scaled};
+        scene.Parse(*l.data, taker);
+        taker.Shade(false, {});
+    } else {
+        scene.Parse(*l.data);
+    }
+    l.depthScale = DepthScale(scene.least, scene.most, l.backgroundZ);
+    // (widescreen, video/wide.h: `side` more columns each side, the scene moved over by that; pillarboxed: the board's)
+    scene.Widen(l.view);
+
     // The parts, in the order they are drawn in: the background's plane, the opaque triangles, the modifier volumes and what is
     // in them, the punch-through and the see-through ones. The long lists in stretches, for several threads to make at once
     struct Stretch {
@@ -1413,6 +1612,7 @@ void GpuRenderer::MakeLists() {
         }
         Part &part = m_parts[m_partCount++];
         part.vertices.clear(), part.planes.clear(), part.batches.clear();
+        part.strips = nullptr;
         return part;
     };
     size_t triangles = 0;
@@ -1425,7 +1625,8 @@ void GpuRenderer::MakeLists() {
         triangles += tris.size();
     };
     if (ta::Triangle plane[2]; BackgroundPolygon(plane)) {
-        auto &[vertices, planes, batches, first] = newPart();
+        Part &part = newPart();
+        auto &vertices = part.vertices;
         // (over the whole picture, its depth not written: the clear has it)
         Batch b{};
         b.first = static_cast<uint32_t>(vertices.size()), b.count = 6;
@@ -1440,8 +1641,11 @@ void GpuRenderer::MakeLists() {
                 vertices.push_back(v);
             }
         }
-        batches.push_back(b);
-        planes.resize(vertices.size()); // (none)
+        part.batches.push_back(b);
+        part.planes.resize(vertices.size()); // (none)
+    }
+    if (asStrips) {
+        newPart().strips = &m_strips[0];
     }
     later(scene.lists[0], 0);
     if (!scene.volumes[0].empty() && m_depthFormat == SDL_GPU_TEXTUREFORMAT_D32_FLOAT_S8_UINT) {
@@ -1450,19 +1654,58 @@ void GpuRenderer::MakeLists() {
         // volume that says what is outside it)
         m_shadowed.clear();
         uint32_t of = UINT32_MAX, made = 0;
-        for (const ta::Triangle &t : scene.lists[0]) {
+        Strips &dark = m_strips[2];
+        if (asStrips && l.darker) { // (the same vertices, darker)
+            size_t indices = 0, vertices = 0;
+            for (const Shaded &s : m_shaded) {
+                indices += s.indexEnd - s.index, vertices += s.vertexEnd - s.vertex;
+            }
+            if (dark.indices.size() < indices) {
+                dark.indices.resize(indices + indices / 2);
+            }
+            if (dark.vertices.size() < vertices) {
+                dark.vertices.resize(vertices + vertices / 2);
+            }
+            auto known = m_darkOnes.cbegin();
+            for (const Shaded &s : m_shaded) {
+                if (s.index == s.indexEnd) {
+                    continue;
+                }
+                Batch b = s.batch;
+                b.pipeline = 2u << 6 | static_cast<uint32_t>(kInVolume) << kStage;
+                Taker::Batched(dark, b);
+                dark.batches.back().count += static_cast<uint32_t>(s.indexEnd - s.index);
+                const uint32_t moved = static_cast<uint32_t>(dark.vertexCount - s.vertex);
+                for (size_t i = s.index; i < s.indexEnd; i++) {
+                    dark.indices[dark.indexCount++] = m_strips[0].indices[i] + moved;
+                }
+                const Vertex *const from = m_strips[0].vertices.data();
+                for (size_t i = s.vertex; i < s.vertexEnd; i++) {
+                    Vertex &v = dark.vertices[dark.vertexCount++];
+                    v = from[i];
+                    while (known != m_darkOnes.cend() && known->vertex < i) {
+                        ++known;
+                    }
+                    if (known != m_darkOnes.cend() && known->vertex == i) [[unlikely]] {
+                        std::copy_n(known->base, 3, v.base), std::copy_n(known->offs, 3, v.offs);
+                        continue;
+                    }
+                    for (int c = 0; c < 3; c++) {
+                        v.base[c] = from[i].base[c] * l.shadowScale, v.offs[c] = from[i].offs[c] * l.shadowScale;
+                    }
+                }
+            }
+        }
+        for (const ta::Triangle &t : asStrips ? m_insideOnes : scene.lists[0]) {
+            if (asStrips && l.darker) {
+                break; // (above)
+            }
             if (!t.shadow || (!l.darker && !t.inside)) {
                 continue;
             }
             ta::Triangle &s = m_shadowed.emplace_back(t);
             if (l.darker) {
-                for (ta::Vertex &v : s.v) {
-                    for (ta::Colour *c : {&v.base, &v.offset}) {
-                        for (float *f : {&c->r, &c->g, &c->b}) {
-                            *f = std::clamp(*f, 0.0f, 1.0f) * l.shadowScale;
-                        }
-                    }
-                }
+                Darken(s, l.shadowScale);
                 continue;
             }
             const ta::Inside &in = scene.insides[t.inside];
@@ -1484,9 +1727,12 @@ void GpuRenderer::MakeLists() {
                 }
             }
         }
-        if (!m_shadowed.empty()) {
+        if (!m_shadowed.empty() || dark.indexCount) {
             const std::vector<ta::VolumeTriangle> &sides = scene.volumes[0];
-            auto &[vertices, planes, batches, first] = newPart();
+            Part &part = newPart();
+            auto &vertices = part.vertices;
+            auto &planes = part.planes;
+            auto &batches = part.batches;
             for (size_t i = 0; i < sides.size();) {
                 Batch volume{};
                 volume.first = static_cast<uint32_t>(vertices.size());
@@ -1520,8 +1766,14 @@ void GpuRenderer::MakeLists() {
                     batches.push_back(volume);
                 }
             }
+            if (dark.indexCount) {
+                newPart().strips = &dark;
+            }
             later(m_shadowed, 0, nullptr, true);
         }
+    }
+    if (asStrips) {
+        newPart().strips = &m_strips[1];
     }
     later(scene.lists[4], 4);
     const std::vector<ta::Triangle> &translucent = scene.lists[2];
@@ -1559,13 +1811,22 @@ void GpuRenderer::MakeLists() {
         add(m_parts[s.part], *s.tris, s.from, s.to, s.list, s.order, s.inVolume);
     });
     l.batches.clear();
-    m_vertexCount = 0;
+    m_vertexCount = m_indexCount = 0;
     for (size_t i = 0; i < m_partCount; i++) {
         if (i == seeThrough) {
             l.seeThrough = l.batches.size();
         }
         Part &part = m_parts[i];
         part.first = static_cast<uint32_t>(m_vertexCount);
+        if (Strips *const s = part.strips) {
+            s->firstIndex = static_cast<uint32_t>(m_indexCount);
+            for (Batch &b : s->batches) {
+                b.first += s->firstIndex, b.base = part.first;
+                l.batches.push_back(b);
+            }
+            m_vertexCount += s->vertexCount, m_indexCount += s->indexCount;
+            continue;
+        }
         for (Batch &b : part.batches) {
             b.first += part.first;
             l.batches.push_back(b);
@@ -1639,10 +1900,10 @@ void GpuRenderer::DrawLists() {
             texture = it != l.textures.end() ? it->second : nullptr;
         }
         if (!draws.empty() && draws.back().depthOnly == depthOnly && draws.back().pipeline == pipeline && draws.back().texture == texture && draws.back().sampler == sampler &&
-            draws.back().first + draws.back().count == b.first) {
+            draws.back().indexed == b.indexed && draws.back().base == b.base && draws.back().first + draws.back().count == b.first) {
             draws.back().count += b.count;
         } else {
-            draws.push_back({b.first, b.count, pipeline, texture, sampler, depthOnly});
+            draws.push_back({b.first, b.count, pipeline, texture, sampler, depthOnly, b.indexed, b.base});
         }
     };
     for (size_t i = 0; i < l.batches.size(); i++) {
@@ -1659,13 +1920,24 @@ void GpuRenderer::DrawLists() {
     // The vertices to the GPU
     const uint32_t planesAt = static_cast<uint32_t>(m_vertexCount * sizeof(Vertex));
     const uint32_t bytes = planesAt + static_cast<uint32_t>((l.fineDepth ? m_vertexCount : 1) * sizeof(Plane)); // (the one behind the other)
+    const uint32_t indicesAt = (bytes + 15) & ~15u, indexBytes = static_cast<uint32_t>(m_indexCount * sizeof(uint32_t)); // (sent behind those, to a buffer of their own)
     if (planesAt) {
-        if (bytes > m_vertexCapacity) {
+        if (indexBytes > m_indexCapacity) {
+            if (m_indexBuffer) {
+                SDL_ReleaseGPUBuffer(m_device, m_indexBuffer);
+            }
+            m_indexCapacity = std::max(indexBytes * 2, 1u << 18);
+            SDL_GPUBufferCreateInfo b{};
+            b.usage = SDL_GPU_BUFFERUSAGE_INDEX;
+            b.size = m_indexCapacity;
+            m_indexBuffer = SDL_CreateGPUBuffer(m_device, &b);
+        }
+        if (indicesAt + indexBytes > m_vertexCapacity) {
             if (m_vertexBuffer) {
                 SDL_ReleaseGPUBuffer(m_device, m_vertexBuffer);
                 SDL_ReleaseGPUTransferBuffer(m_device, m_upload);
             }
-            m_vertexCapacity = std::max(bytes * 2, 1u << 20);
+            m_vertexCapacity = std::max((indicesAt + indexBytes) * 2, 1u << 20);
             SDL_GPUBufferCreateInfo b{};
             b.usage = SDL_GPU_BUFFERUSAGE_VERTEX;
             b.size = m_vertexCapacity;
@@ -1681,6 +1953,11 @@ void GpuRenderer::DrawLists() {
         std::memcpy(to + planesAt, &none, sizeof(none));
         Together(m_partCount, m_vertexCount < 15000, [&](size_t i) {
             const Part &part = m_parts[i];
+            if (const Strips *const s = part.strips) {
+                std::copy_n(reinterpret_cast<const uint8_t *>(s->vertices.data()), s->vertexCount * sizeof(Vertex), to + part.first * sizeof(Vertex));
+                std::copy_n(reinterpret_cast<const uint8_t *>(s->indices.data()), s->indexCount * sizeof(uint32_t), to + indicesAt + s->firstIndex * sizeof(uint32_t));
+                return;
+            }
             std::copy_n(reinterpret_cast<const uint8_t *>(part.vertices.data()), part.vertices.size() * sizeof(Vertex), to + part.first * sizeof(Vertex));
             if (l.fineDepth) {
                 std::copy_n(reinterpret_cast<const uint8_t *>(part.planes.data()), part.planes.size() * sizeof(Plane), to + planesAt + part.first * sizeof(Plane));
@@ -1691,6 +1968,11 @@ void GpuRenderer::DrawLists() {
         SDL_GPUTransferBufferLocation src{m_upload, 0};
         SDL_GPUBufferRegion dst{m_vertexBuffer, 0, bytes};
         SDL_UploadToGPUBuffer(copy, &src, &dst, true);
+        if (indexBytes) {
+            SDL_GPUTransferBufferLocation indices{m_upload, indicesAt};
+            SDL_GPUBufferRegion into{m_indexBuffer, 0, indexBytes};
+            SDL_UploadToGPUBuffer(copy, &indices, &into, true);
+        }
         SDL_EndGPUCopyPass(copy);
     }
 
@@ -1728,6 +2010,10 @@ void GpuRenderer::DrawLists() {
     if (planesAt) {
         SDL_GPUBufferBinding vb[2] = {{m_vertexBuffer, 0}, {m_vertexBuffer, planesAt}};
         SDL_BindGPUVertexBuffers(pass, 0, vb, 2);
+        if (indexBytes) {
+            SDL_GPUBufferBinding ib{m_indexBuffer, 0};
+            SDL_BindGPUIndexBuffer(pass, &ib, SDL_GPU_INDEXELEMENTSIZE_32BIT);
+        }
         SDL_GPUGraphicsPipeline *bound = nullptr;
         bool depthOnly = false;
         for (const Draw &b : draws) {
@@ -1745,7 +2031,11 @@ void GpuRenderer::DrawLists() {
             }
             SDL_GPUTextureSamplerBinding tsb{b.texture, b.sampler};
             SDL_BindGPUFragmentSamplers(pass, 0, &tsb, 1);
-            SDL_DrawGPUPrimitives(pass, b.count, 1, b.first, 0);
+            if (b.indexed) {
+                SDL_DrawGPUIndexedPrimitives(pass, b.count, 1, b.first, static_cast<Sint32>(b.base), 0);
+            } else {
+                SDL_DrawGPUPrimitives(pass, b.count, 1, b.first, 0);
+            }
         }
     }
     SDL_EndGPURenderPass(pass);
