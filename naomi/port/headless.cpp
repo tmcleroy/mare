@@ -50,6 +50,7 @@
 #include "../runtime/game.h"
 #include "../runtime/romset.h"
 #include "../runtime/model.h"
+#include "../runtime/model_panel.h"
 #include "../runtime/session.h"
 #include "../runtime/sha256.h"
 #include "../runtime/state.h"
@@ -548,7 +549,7 @@ int main(int argc, char **argv) {
     unsigned recordStatic = 0;
     // A training session from the start (as the menu's Start does it), the game's features (name=N,...), and random
     // play from a frame on (for recording the blocks the game runs: tools/explore.sh)
-    bool training = false, viewer = false;
+    bool training = false, viewer = false, colorEditor = false;
     std::string forcedFeatures;
     struct FeatureChange {
         uint64_t frame;
@@ -697,6 +698,8 @@ int main(int argc, char **argv) {
             recordStatic = static_cast<unsigned>(atoi(next().c_str())); // N: and blocks found by following the code, N steps
         } else if (a == "--viewer") { // (the model viewer from the start, as its page's Start does it: runtime/model.h)
             viewer = training = true;
+        } else if (a == "--color-editor") {
+            colorEditor = viewer = training = true;
         } else if (a == "--viewer-characters") { // (how many it has: tools/check_model_viewer.sh)
             printf("%zu\n", ThisGame().model ? ThisGame().model->characters.size() : size_t{0});
             return 0;
@@ -882,6 +885,9 @@ int main(int argc, char **argv) {
                 static const int turn = getenv("NAOMICOMP_SHOT_RAW") ? 0 : port::QuarterTurns(config.count("rotate") ? atoi(config["rotate"].c_str()) : 0);
                 int tw = static_cast<int>(naomi->pictureWidth), th = static_cast<int>(naomi->pictureHeight);
                 std::vector<uint32_t> turned = port::Turned(naomi->picture.data(), tw, th, turn);
+                if (session::Viewer() && model::ShownPanel().Any()) {
+                    model::ShownPanel().Draw(turned.data(), tw, th, false);
+                }
                 if (static const bool drawBoxes = getenv("NAOMICOMP_DRAW_BOXES"); drawBoxes) {
                     // (checks: the features' boxes outlined in the picture written, which otherwise leaves them out; on
                     // the picture as shown, as the readout lays them out)
@@ -954,7 +960,7 @@ int main(int argc, char **argv) {
             fprintf(stderr, "no model viewer in this build's game\n");
             return 2;
         }
-        viewer ? session::BeginViewer() : session::Begin();
+        viewer ? session::BeginViewer(colorEditor) : session::Begin();
     }
     // Random play: a stick and buttons held a while, or a motion (quarter and half circles, dragon punches, charges,
     // doubled for supers, either way round) ending in buttons

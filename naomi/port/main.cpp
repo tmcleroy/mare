@@ -2444,9 +2444,9 @@ int main(int argc, char **argv) {
                     menu.Close();
                 }
             } else if (const model::Command viewer = model::CommandOf(static_cast<size_t>(chosen.id)); viewer != model::Command::None) {
-                if (viewer == model::Command::Start) {
+                if (viewer == model::Command::Start || viewer == model::Command::EditStart) {
                     // (the board reset, then driven unseen to the viewer's round: session.h)
-                    session::BeginViewer();
+                    session::BeginViewer(viewer == model::Command::EditStart);
                     controllingTwo = false;
                     resetWanted = true;
                     menu.Close();
@@ -2454,6 +2454,13 @@ int main(int argc, char **argv) {
                     if (!OpenInSystem(std::filesystem::path(model::ExportsFolder()))) {
                         menu.Note("The folder could not be opened.");
                     }
+                } else if (viewer == model::Command::EditFolder) {
+                    if (!OpenInSystem(std::filesystem::path(model::PalettesFolder()))) {
+                        menu.Note("The folder could not be opened.");
+                    }
+                } else if (viewer == model::Command::EditReload) {
+                    model::Do(viewer, naomi.get());
+                    menu.Note("Color files loaded again.");
                 } else if (viewer == model::Command::Reset) {
                     model::Do(viewer);
                     menu.Note("The viewer's choices are back as they first were.");

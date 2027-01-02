@@ -90,16 +90,18 @@ void AddMenu(recomp::MenuConfig &menu);
 void Use(std::vector<int> *values);
 
 // The menu's commands: which of them `which` (an index into the menu's commands) is
-enum class Command { None, Start, Leave, Reset, SavePicture, SaveAnimation, ShowFolder };
+enum class Command { None, Start, Leave, Reset, SavePicture, SaveAnimation, ShowFolder, EditStart, EditFolder, EditReload };
 Command CommandOf(size_t which);
-void Do(Command command); // (Reset, SavePicture, SaveAnimation)
+void Do(Command command, Naomi *naomi = nullptr); // (Reset, SavePicture, SaveAnimation, EditReload)
 // Where the exports go (made if there is none): beside the player's saves
 void SavesFolder(const std::string &folder);
 std::string ExportsFolder();
+std::string PalettesFolder();
 
 // --- for the session (runtime/session.cpp) ---
-// The viewer begins, with the choices made now (`again`: it was on, and goes to another character or stage)
-void Begin(bool again);
+// The viewer begins, with the choices made now (`again`: it was on, and goes to another character or stage; `editing`:
+// the color editor's panel)
+void Begin(bool again, bool editing = false);
 // The choices made since need another match than the one it began with, and have been left alone for a moment: it is to
 // begin again (asked once a frame)
 bool Changed();

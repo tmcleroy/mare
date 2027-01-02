@@ -120,7 +120,7 @@ set(WORK_DIR ${CMAKE_SOURCE_DIR}/work CACHE PATH "the folder of each game's tran
 option(REQUIRE_NATIVE "stop when a game's program or its sound driver has no translation" OFF)
 
 # The features every game has (the game's own sources come with them, below)
-add_library(naomi_common_objects OBJECT runtime/hud.cpp runtime/features.cpp runtime/session.cpp runtime/model.cpp runtime/soundtrack.cpp
+add_library(naomi_common_objects OBJECT runtime/hud.cpp runtime/features.cpp runtime/session.cpp runtime/model.cpp runtime/colours.cpp runtime/colour_editor.cpp runtime/soundtrack.cpp
             recomp-common/settings.cpp recomp-common/menu.cpp)
 target_link_libraries(naomi_common_objects PRIVATE naomi_machine_objects)
 
@@ -341,6 +341,8 @@ target_link_libraries(board_pixels ${P}machine ${P}gen)
 
 add_executable(cone_light_test tests/cone_light_test.cpp)
 target_link_libraries(cone_light_test ${P}machine ${P}gen)
+add_executable(colours_test tests/colours_test.cpp)
+target_link_libraries(colours_test ${P}game ${P}machine ${P}gen)
 # (a picture for a texture, only what is kept of it drawn: the same as in the whole one)
 add_executable(ta_passes_test tests/ta_passes_test.cpp)
 target_link_libraries(ta_passes_test ${P}machine ${P}gen)

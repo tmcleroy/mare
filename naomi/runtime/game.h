@@ -22,6 +22,9 @@ struct Description;
 namespace model {
 struct Description;
 }
+namespace colours {
+struct Description;
+}
 
 // A piece of the game's music, for a custom soundtrack
 
@@ -35,6 +38,8 @@ struct Game {
     const session::Description *session = nullptr;
     // The model viewer's (runtime/model.h): what it needs of the game, reached through its training session; none: no viewer
     const model::Description *model = nullptr;
+    // The color editor's (runtime/colours.h): custom colors in fights and the editor panel on top of the model viewer
+    const colours::Description *colours = nullptr;
     // The game's routines written again as C++ (runtime/rewrite.h, docs/READABLE.md), in the game's code's place
     std::vector<rewrite::Rewrite> rewrites;
     // With a board just made (at start-up, and each time a reset puts a new one in): what the game hangs on the board

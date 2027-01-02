@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Tommy McLeroy. Part of naomicomp.
 // The toolkit's own features, after the game's, and the program's after them (game.h)
 #include "../machine/naomi.h"
+#include "colours.h"
 #include "game.h"
 #include "../../frontend/gadget_rows.h"
 #include "own_shader.h"
@@ -267,6 +268,12 @@ const std::vector<recomp::FeatureInfo> &AllFeatures() {
         for (const recomp::FeatureInfo &row : model::Features()) { // (the model viewer's page: runtime/model.h)
             list.push_back(row);
         }
+        if (colours::HasColours()) {
+            list.push_back({colours::kFeature, "Display", "Custom colors",
+                            "Characters in the colors you made in the color editor (Alternative modes). Only the picture changes: online "
+                            "you see your colors, and the other player sees theirs.",
+                            0, {"On", "Off"}});
+        }
         if (ThisGame().matchResult && ThisGame().versus) {
             // Online sets (port/first_to.h): the host's choice, taken by the other player (port/netplay.cpp, NetShared)
             list.push_back({"online_first_to", "Online", "Set format",
@@ -353,6 +360,12 @@ void FreshControls(Naomi &naomi, const std::vector<int> &values) {
 void SetFrame(Naomi &naomi, const std::vector<int> &values) {
     static const size_t at = FeatureIndex("slowdown_off");
     naomi.slowdownOff = at < values.size() && values[at] != 0;
+    if (colours::HasColours()) {
+        if (!naomi.onPalette) {
+            colours::Attach(naomi);
+        }
+        colours::BeforeFrame(values);
+    }
     if (ThisGame().beforeFrame) {
         ThisGame().beforeFrame(naomi, values);
     }

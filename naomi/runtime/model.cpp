@@ -3,6 +3,8 @@
 #include "model.h"
 
 #include "../machine/naomi.h"
+#include "colour_editor.h"
+#include "colours.h"
 #include "game.h"
 #include "image_files.h"
 #include "model_panel.h"
@@ -62,6 +64,8 @@ namespace {
     }
     int g_choices = 0; // the "Animation" choice's count: standing and every list's
     size_t g_firstCommand = SIZE_MAX; // the page's commands in the menu's list: Command's, in turn
+    size_t g_editCommand = SIZE_MAX;  // the color editor's commands: EditStart, EditFolder, EditReload
+    bool g_editing = false;           // the viewer is the color editor's
     std::vector<int> *g_values = nullptr;
     std::string g_folder; // (the player's saves')
 
@@ -109,6 +113,10 @@ namespace {
         uint32_t held = 0, before = 0;     // player 1's controls, this frame and the last
         uint32_t way = 0;                  // the direction held, and for how many frames
         int wayFor = 0;
+        // (the color editor's) A color being pointed at on the character: where in the picture, and what was chosen before;
+        // whether the view was moved while button 2 was held (a press of it that moved nothing undoes)
+        bool picking = false, moved = false, undo = false;
+        int pickX = 320, pickY = 240, pickBefore = 0;
         int hintFor = 0;                   // frames the hints of the panel put away, or of playing, are still shown for
     } ui;
         constexpr int kHintFor = 4 * kFramesASecond;
@@ -315,6 +323,127 @@ namespace {
         }
     }
 
+    // (one direction at a time: at a press, and again while held, faster after a while)
+    bool Repeats(uint32_t stick) {
+        const bool one = stick == kUp || stick == kDown || stick == kLeft || stick == kRight;
+        ui.wayFor = one && stick == ui.way ? ui.wayFor + 1 : 0;
+        const bool fresh = one && stick != ui.way;
+        ui.way = stick;
+        const int every = ui.wayFor >= kFasterAfter ? kFasterEvery : kHeldEvery;
+        return fresh || (one && ui.wayFor >= kHeldFirst && (ui.wayFor - kHeldFirst) % every == 0);
+    }
+
+    // The color editor's rows that are the viewer's, by colour_editor::FighterRow
+    int ViewerRow(int row) {
+        switch (row) {
+        case colour_editor::kCharacter: return kRowCharacter;
+        case colour_editor::kBackground: return kRowBackground;
+        case colour_editor::kSize: return kRowSize;
+        case colour_editor::kAnimation: return kRowAnimation;
+        case colour_editor::kFrame: return kRowFrame;
+        case colour_editor::kSpeed: return kRowSpeed;
+        default: return -1;
+        }
+    }
+
+    // Pixel -> PVR palette entry map for color picking (grabbed by MakeScene when entering pick mode)
+    struct PickMap {
+        bool wanted = false;
+        std::vector<int16_t> entries;
+    } g_pick;
+
+    void SteerPick(Naomi &b, uint32_t stick, uint32_t pressed) {
+        if (pressed & (kButton1 | kButton2)) {
+            ui.picking = false;
+            if (pressed & kButton2) {
+                colour_editor::Choose(b, ui.pickBefore);
+            }
+            ui.moved = true;
+            return;
+        }
+        ui.wayFor = stick ? ui.wayFor + 1 : 0;
+        const int by = ui.wayFor == 1 ? 1 : ui.wayFor < 12 ? 0 : ui.wayFor < 40 ? 2 : 5;
+        ui.pickX = std::clamp(ui.pickX + (stick & kRight ? by : stick & kLeft ? -by : 0), 0, kWidth - 1);
+        ui.pickY = std::clamp(ui.pickY + (stick & kDown ? by : stick & kUp ? -by : 0), 0, kHeight - 1);
+        if (g_pick.entries.size() == static_cast<size_t>(kWidth) * kHeight) {
+            const int entry = g_pick.entries[static_cast<size_t>(ui.pickY) * kWidth + static_cast<size_t>(ui.pickX)];
+            if (entry >= 0) {
+                colour_editor::Point(b, colours::EntryOf(b, entry));
+            }
+        }
+    }
+
+    void SteerEditor(Naomi &b, std::vector<int> &values, uint32_t pressed) {
+        const uint32_t stick = ui.held & (kUp | kDown | kLeft | kRight);
+        colour_editor::Compare((ui.held & kButton3) != 0);
+        if (ui.picking) {
+            SteerPick(b, stick, pressed);
+            return;
+        }
+        if (pressed & kButton2) {
+            ui.moved = false;
+        }
+        if (ui.held & kButton2) {
+            const int dx = stick & kRight ? -kPanStep : stick & kLeft ? kPanStep : 0;
+            const int dy = stick & kDown ? -kPanStep : stick & kUp ? kPanStep : 0;
+            ui.panX = std::clamp(ui.panX + dx, -60 * g.size, 60 * g.size);
+            ui.panY = std::clamp(ui.panY + dy, -60 * g.size, 60 * g.size);
+            ui.moved = ui.moved || dx || dy;
+            ui.way = stick;
+            ui.wayFor = 0;
+            ui.undo = true;
+            return;
+        }
+        if (ui.undo && !ui.moved) {
+            colour_editor::Undo(b);
+        }
+        ui.undo = false;
+        if (pressed & kButton4) {
+            colour_editor::NextPage();
+            ui.hintFor = kHintFor;
+        }
+        const colour_editor::Page page = colour_editor::ShownPage();
+        if (pressed & kButton1) {
+            if (page == colour_editor::kColours || page == colour_editor::kSet) {
+                if (!colour_editor::Act(b)) {
+                    ui.picking = true;
+                    ui.paused = ui.paused || g.choice;
+                    ui.pickBefore = colour_editor::Chosen();
+                    const bool large = g.size > 8;
+                    ui.pickX = std::clamp(static_cast<int>(std::lround(large ? kWidth / 2.0f : g.anchorX)) + ui.panX + (g.size > 4 ? kPanelShift : 0), 0, kWidth - 1);
+                    ui.pickY = std::clamp(static_cast<int>(std::lround(large ? kHeight / 2.0f : g.anchorY - 100.0f * g.size / 4.0f)) + ui.panY, 0, kHeight - 1);
+                    ui.wayFor = 0;
+                    g_pick.wanted = true;
+                    return;
+                }
+            } else if (g.choice) {
+                ui.paused = !ui.paused;
+            }
+        }
+        const bool held = ui.wayFor > 0;
+        if (!Repeats(stick)) {
+            return;
+        }
+        const int across = stick == kRight ? 1 : stick == kLeft ? -1 : 0, down = stick == kDown ? 1 : stick == kUp ? -1 : 0;
+        if (page == colour_editor::kHidden) {
+            Change(values, across ? (ui.paused ? kRowFrame : kRowAnimation) : kRowSize, across ? across : -down);
+        } else if (down) {
+            for (size_t n = 0; n < g_panel.rows.size(); n++) {
+                colour_editor::Down(down);
+                const size_t row = static_cast<size_t>(colour_editor::Row());
+                if (row >= g_panel.rows.size() || !g_panel.rows[row].dim) {
+                    break;
+                }
+            }
+        } else if (page != colour_editor::kFighter) {
+            colour_editor::Across(b, across, held && ui.wayFor > 0);
+        } else if (colour_editor::Row() == colour_editor::kButton) {
+            colour_editor::StepButton(b, across);
+        } else {
+            Change(values, ViewerRow(colour_editor::Row()), across);
+        }
+    }
+
     // Player 1's controls, a frame of them: the panel's, or none of them while the character is being played
     void Steer(Naomi &b, std::vector<int> &values) {
         const uint32_t pressed = ui.held & ~ui.before;
@@ -329,8 +458,14 @@ namespace {
             ui.playing = !ui.playing;
             ui.paused = false;
             ui.hintFor = kHintFor;
+            ui.picking = false;
+            colour_editor::Compare(false);
         }
         if (ui.playing) {
+            return;
+        }
+        if (g_editing) {
+            SteerEditor(b, values, pressed);
             return;
         }
         const uint32_t stick = ui.held & (kUp | kDown | kLeft | kRight);
@@ -360,13 +495,7 @@ namespace {
                 ui.paused = !ui.paused;
             }
         }
-        // (one direction at a time: at a press, and again while held, faster after a while)
-        const bool one = stick == kUp || stick == kDown || stick == kLeft || stick == kRight;
-        ui.wayFor = one && stick == ui.way ? ui.wayFor + 1 : 0;
-        const bool fresh = one && stick != ui.way;
-        ui.way = stick;
-        const int every = ui.wayFor >= kFasterAfter ? kFasterEvery : kHeldEvery;
-        if (!fresh && !(one && ui.wayFor >= kHeldFirst && (ui.wayFor - kHeldFirst) % every == 0)) {
+        if (!Repeats(stick)) {
             return;
         }
         const int across = stick == kRight ? 1 : stick == kLeft ? -1 : 0, down = stick == kDown ? 1 : stick == kUp ? -1 : 0;
@@ -387,21 +516,27 @@ namespace {
         }
     }
 
-    void MakePanel(const std::vector<int> &values) {
+    void MakePanel(Naomi &b, const std::vector<int> &values) {
         Panel p;
         const auto named = [&](Choice c) {
             const std::vector<std::string> &names = AllFeatures()[g_at[c]].choices;
             const int value = Value(values, c);
             return names.empty() ? std::string(value ? "On" : "Off") : names[static_cast<size_t>(std::clamp(value, 0, static_cast<int>(names.size()) - 1))];
         };
-        p.shown = !ui.playing && Value(values, kPanelOn) == 0;
+        const bool editorHidden = g_editing && (colour_editor::ShownPage() == colour_editor::kHidden || ui.picking);
+        p.shown = !ui.playing && (g_editing ? !editorHidden : Value(values, kPanelOn) == 0);
+        p.picking = g_editing && ui.picking;
+        p.pickX = ui.pickX;
+        p.pickY = ui.pickY;
         if (g.saidFor > 0) {
             p.note = g.said;
         }
         if (ui.playing) {
             if (ui.hintFor) {
-                p.hints = {{"START", "Back to the viewer"}};
+                p.hints = {{"START", g_editing ? "Back to the editor" : "Back to the viewer"}};
             }
+        } else if (g_editing && ui.picking) {
+            p.hints = {{"Stick", "Point"}, {D().buttons[0], "Take"}, {D().buttons[1], "Cancel"}};
         } else if (!p.shown) {
             if (ui.hintFor) {
                 p.hints = {{D().buttons[3], "Panel"}, {"<>", ui.paused ? "Frame" : "Animation"}, {"^v", "Size"}, {D().buttons[0], ui.paused ? "Play" : "Pause"}};
@@ -409,11 +544,30 @@ namespace {
             if (g.named > 0 && g.choice && p.note.empty()) {
                 p.note = AnimationName(g.choice);
             }
+        } else if (g_editing) {
+            const colour_editor::Page page = colour_editor::ShownPage();
+            const std::string aWhat = page == colour_editor::kColours ? "Pick" : page == colour_editor::kSet ? "Do" : ui.paused ? "Play" : "Pause";
+            p.hints = {{D().buttons[0], aWhat}, {D().buttons[1], "Undo / Move"}, {D().buttons[2], "Compare"},
+                       {D().buttons[3], page == colour_editor::kSet ? "Hide" : "Page"}, {"START", "Try"}};
+            const int place = static_cast<int>(std::lower_bound(g.all.begin(), g.all.end(), g.choice) - g.all.begin()) + 1;
+            std::string frame = "-";
+            if (g.choice) {
+                frame = std::to_string(g.frame + 1) + "/" + std::to_string(g.frames.size()) + "  " +
+                        std::to_string(g.frames[static_cast<size_t>(g.frame)].time) + "f" + (ui.paused ? "  Paused" : "");
+            }
+            std::vector<Panel::Row> viewer(colour_editor::kFighterRows);
+            viewer[colour_editor::kCharacter] = {"Character", D().characters[static_cast<size_t>(Character(values))], false, false, Value(values, kCharacter) != 0};
+            viewer[colour_editor::kBackground] = {"Background", named(kBackground), false, false, Value(values, kBackground) != 0};
+            viewer[colour_editor::kSize] = {"Size", named(kSize), false, false, Value(values, kSize) != 0};
+            viewer[colour_editor::kAnimation] = {"Animation", g.choice ? AnimationName(g.choice) + "  " + std::to_string(place) + "/" + std::to_string(g.all.size()) : "Standing", false, true, Value(values, kAnimation) != 0};
+            viewer[colour_editor::kFrame] = {"Frame", frame, !g.choice, false, g.choice && ui.paused};
+            viewer[colour_editor::kSpeed] = {"Speed", named(kSpeed), false, false, Value(values, kSpeed) != 0};
+            colour_editor::Fill(b, p, std::move(viewer));
         } else {
             const bool save = ui.row == kRowPicture || ui.row == kRowSaveAll;
             p.hints = {{D().buttons[0], save ? "Save" : ui.paused ? "Play" : "Pause"},
                        {std::string(D().buttons[1]) + "+stick", "Move"},
-                       {D().buttons[2], "Centre"},
+                       {D().buttons[2], "Center"},
                        {D().buttons[3], "Hide"},
                        {"START", "Control them"}};
             p.title = "Model viewer";
@@ -486,6 +640,10 @@ namespace {
         if (g_grab.wanted) {
             g_grab.wanted = false;
             g_grab.picture = video::DrawModel(pvr, pvr.renderData, g_view);
+        }
+        if (g_pick.wanted) {
+            g_pick.wanted = false;
+            g_pick.entries = video::ModelEntries(pvr, pvr.renderData, g_view);
         }
         return true;
     }
@@ -795,30 +953,52 @@ void Use(std::vector<int> *values) {
 }
 void SavesFolder(const std::string &folder) {
     g_folder = folder;
+    colours::SavesFolder(folder);
 }
 std::string ExportsFolder() {
     std::error_code error;
     std::filesystem::create_directories(PathOf(Folder()), error);
     return Folder();
 }
-Command CommandOf(size_t which) {
-    return Described() && which >= g_firstCommand && which < g_firstCommand + 6 ? static_cast<Command>(which - g_firstCommand + 1) : Command::None;
+std::string PalettesFolder() {
+    std::error_code error;
+    std::filesystem::create_directories(PathOf(colours::Folder()), error);
+    return colours::Folder();
 }
-void Do(Command command) {
+Command CommandOf(size_t which) {
+    if (Described() && which >= g_firstCommand && which < g_firstCommand + 6) {
+        return static_cast<Command>(which - g_firstCommand + 1);
+    }
+    if (colours::HasColours() && which >= g_editCommand && which < g_editCommand + 3) {
+        return static_cast<Command>(static_cast<size_t>(Command::EditStart) + (which - g_editCommand));
+    }
+    return Command::None;
+}
+void Do(Command command, Naomi *naomi) {
     if (command == Command::Reset) {
         for (size_t c = 0; c < kRows; c++) {
             SetChoice(Values(), static_cast<Choice>(c), 0);
         }
     } else if (command == Command::SavePicture || command == Command::SaveAnimation) {
         g.exportWanted = command;
+    } else if (command == Command::EditReload) {
+        const bool on = colour_editor::On();
+        if (on && naomi) {
+            colour_editor::End(*naomi);
+        }
+        colours::Reload();
+        if (on && naomi) {
+            colour_editor::Begin(*naomi, g.character);
+        }
     }
 }
 
-void Begin(bool again) {
+void Begin(bool again, bool editing) {
     const std::vector<int> &values = Values();
     const int stage = g.stage;
     const std::string said = g.said;
     const int saidFor = g.saidFor;
+    g_editing = editing && colours::HasColours();
     g = State();
     g.character = Character(values);
     g.background = Background(values);
@@ -829,6 +1009,7 @@ void Begin(bool again) {
     } else {
         ui = Ui();
     }
+    g_pick = {};
 }
 bool Changed() {
     // (a plain background needs no other stage)
@@ -874,8 +1055,24 @@ bool BeforeFrame(Naomi &naomi, JvsInputs &inputs) {
         naomi.onScene = [&naomi](const Pvr &pvr, std::vector<uint32_t> &out) { return MakeScene(naomi, pvr, out); };
         g_view = {};
         g_view.part = D().part;
+        if (g_editing) {
+            colour_editor::Begin(naomi, g.character);
+        }
     } else {
         Steer(naomi, values);
+    }
+    if (g_editing) {
+        colour_editor::Frame(naomi);
+        if (const int wanted = colour_editor::WantedAnimation(); wanted != -3) {
+            SetChoice(values, kAnimation, wanted >= 0 ? wanted + 1 : 0);
+            ui.paused = false;
+        }
+        if (const std::string said = colour_editor::Said(); !said.empty()) {
+            Say(said);
+        }
+        if (colour_editor::WantsPicture()) {
+            g.exportWanted = Command::SavePicture;
+        }
     }
     inputs.player[0] = ui.playing ? static_cast<uint16_t>(inputs.player[0] & ~kStart1) : uint16_t{0};
     if (Background(values) == g.stage || Background(values) >= Stages()) {
@@ -895,7 +1092,7 @@ bool BeforeFrame(Naomi &naomi, JvsInputs &inputs) {
         D().keep(naomi);
     }
     ShowAnimation(naomi, values);
-    MakePanel(values);
+    MakePanel(naomi, values);
     Place(values);
     if (g.exportWanted == Command::SavePicture && !g_grab.wanted) {
         g_grab = {true, {}};
@@ -933,9 +1130,12 @@ void Off(Naomi *naomi) {
         g_reporting = Reporting::Over;
     }
     if (naomi) {
+        colour_editor::End(*naomi);
         naomi->onScene = nullptr;
     }
+    g_editing = false;
     g_grab = {};
+    g_pick = {};
     g = State();
     ui = Ui();
     g_panel = Panel();
@@ -961,6 +1161,18 @@ void AddMenu(recomp::MenuConfig &menu) {
                              "Saves the animation as PNGs, one sheet and a GIF, in the exports folder."});
     menu.commands.push_back({kExportPage, "Show pictures folder",
                              "Opens the exports folder."});
+    if (colours::HasColours()) {
+        g_editCommand = menu.commands.size();
+        menu.pages.push_back({colour_editor::kPage, "Alternative modes",
+                              "Change a character's colors while you watch: point at one on the character and slide it and its shades.",
+                              false});
+        menu.commands.push_back({colour_editor::kPage, "Start",
+                                 "Opens the color editor, a set for each button. Changes are saved as you go and used in every fight (Display, Custom colors)."});
+        menu.commands.push_back({colour_editor::kPage, "Show palettes folder",
+                                 "Opens the palettes folder, a text file per character, to share them or add someone else's."});
+        menu.commands.push_back({colour_editor::kPage, "Load color files again",
+                                 "Reads the palettes folder again, for files changed while the game runs."});
+    }
 }
 
 std::vector<recomp::FeatureInfo> Features() {

@@ -71,7 +71,7 @@ constexpr const char *kStage = "training_stage"; // (0 the game's choice, else t
 void Begin();
 // The same for the model viewer (runtime/model.h): driven on past the choices, made for it, to its round. A choice of another
 // character or stage takes the board back to the first choice screen, kept, and there again
-void BeginViewer();
+void BeginViewer(bool editing = false);
 bool Viewer();
 // (checks: the session on where the board already is, not driven to the choices: a state loaded that was saved
 // without one; its round's start is kept the next time a round is fought)

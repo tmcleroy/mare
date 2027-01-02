@@ -2213,6 +2213,21 @@ inline constexpr recomp::i18n::Entry kSpanish[] = {
     {"{} more available", "{} más disponibles"},
     {"Status", "Estado"},
     {"Installed", "Instalado"},
+    {"Color editor", "Editor de colores"},
+    {"Custom colors", "Colores personalizados"},
+    {"Characters in the colors you made in the color editor (Alternative modes). Only the picture changes: online you see your colors, and the other player sees theirs.",
+     "Personajes con los colores que hiciste en el editor de colores (Modos alternativos). Solo cambia la imagen: en línea ves tus colores y el otro jugador ve los suyos."},
+    {"Change a character's colors while you watch: point at one on the character and slide it and its shades.",
+     "Cambia los colores de un personaje mientras lo miras: señala uno en el personaje y deslízalo junto con sus tonos."},
+    {"Opens the color editor, a set for each button. Changes are saved as you go and used in every fight (Display, Custom colors).",
+     "Abre el editor de colores, un conjunto por botón. Los cambios se guardan sobre la marcha y se usan en cada pelea (Pantalla, Colores personalizados)."},
+    {"Show palettes folder", "Mostrar carpeta de paletas"},
+    {"Opens the palettes folder, a text file per character, to share them or add someone else's.",
+     "Abre la carpeta de paletas, un archivo de texto por personaje, para compartirlas o añadir las de otra persona."},
+    {"Load color files again", "Volver a cargar archivos de color"},
+    {"Reads the palettes folder again, for files changed while the game runs.",
+     "Vuelve a leer la carpeta de paletas para los archivos cambiados mientras corre el juego."},
+    {"Color files loaded again.", "Archivos de color cargados de nuevo."},
 };
 
 } // namespace port

@@ -965,6 +965,20 @@ void Naomi::Write(uint32_t a, uint64_t v, unsigned size) {
                         m_boardLost = false;
                     }
                     Pvr &source = native && nativeVideo.drawNative ? nativeVideo.state : pvr;
+                    std::array<uint32_t, 1024> savedPalette;
+                    const uint32_t savedPaletteGen = source.paletteGen;
+                    bool paletteSwapped = false;
+                    if (onPalette && !(source.regs[0x060 >> 2] & 0x01000000u)) {
+                        std::copy_n(&source.regs[0x400], 1024, savedPalette.begin());
+                        if (onPalette(*this, source)) {
+                            paletteSwapped = true;
+                            if (!std::equal(&source.regs[0x400], &source.regs[0x400] + 1024, m_recolourLast.begin())) {
+                                std::copy_n(&source.regs[0x400], 1024, m_recolourLast.begin());
+                                m_recolourGen++;
+                            }
+                            source.paletteGen = savedPaletteGen ^ (m_recolourGen * 2654435761u | 1u);
+                        }
+                    }
                     if (onScene && !(source.regs[0x060 >> 2] & 0x01000000u)) {
                         m_sceneKept.clear();
                         if (onScene(source, m_sceneKept)) {
@@ -995,6 +1009,10 @@ void Naomi::Write(uint32_t a, uint64_t v, unsigned size) {
                         onRender(source);
                     } else {
                         DrawSoft(source);
+                    }
+                    if (paletteSwapped) {
+                        std::copy_n(savedPalette.begin(), 1024, &source.regs[0x400]);
+                        source.paletteGen = savedPaletteGen;
                     }
                 }
                 // When the chip's three stages are done with the scene (its clock is half the CPU's). Games set up what waits

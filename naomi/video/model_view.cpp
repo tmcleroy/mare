@@ -355,4 +355,72 @@ ModelPicture DrawModel(const Pvr &pvr, const std::vector<uint32_t> &data, const 
     return made;
 }
 
+std::vector<int16_t> ModelEntries(const Pvr &pvr, const std::vector<uint32_t> &data, const ModelView &view) {
+    // Draw only paletted Model polygons with a synthetic ARGB8888 palette encoding (entry + 1) in RGB and binary alpha
+    // from the real palette, nearest-neighbor, decal shading, over black (0x00000000).
+    ModelView pick = view;
+    pick.plain = true;
+    pick.plainColour = 0xFF000000u;
+    pick.shadow = false;
+    pick.part = [&view](const ModelPoly &p) {
+        if (!p.Textured() || (p.Format() != 5 && p.Format() != 6)) {
+            return ModelPart::Hidden;
+        }
+        return view.part(p) == ModelPart::Model ? ModelPart::Model : ModelPart::Hidden;
+    };
+    int seen = 0;
+    std::vector<uint32_t> scene = ModelScene(data, pick, seen);
+    if (!seen) {
+        return {};
+    }
+    // Force nearest-neighbor filtering, decal-alpha shading (no vertex color modulation), no fog, and straight alpha blend
+    for (Reader r(scene); r.Next();) {
+        if (r.what != Reader::Poly) {
+            r.list = -1;
+            continue;
+        }
+        uint32_t &tsp = scene[r.header + 2];
+        if ((scene[r.header] & 8) && !r.volume) { // textured
+            tsp &= ~(3u << 13);                   // nearest-neighbor
+            tsp = (tsp & ~(3u << 6)) | (2u << 6); // decal alpha
+            tsp = (tsp & ~(3u << 22)) | (2u << 22); // no fog
+            tsp = (tsp & ~(7u << 29)) | (4u << 29); // src = src_alpha
+            tsp = (tsp & ~(7u << 26)) | (5u << 26); // dst = inv_src_alpha
+        }
+    }
+    Pvr copy = pvr;
+    copy.wide = {};
+    const uint32_t palCtrl = copy.regs[ta::kPalRamCtrl >> 2] & 3;
+    copy.regs[ta::kPalRamCtrl >> 2] = 3; // ARGB8888
+    for (uint32_t i = 0; i < 1024; i++) {
+        const uint32_t raw = pvr.regs[(ta::kPalette >> 2) + i];
+        bool opaque = true;
+        if (palCtrl == 0) {
+            opaque = (raw & 0x8000u) != 0;
+        } else if (palCtrl == 2) {
+            opaque = (raw & 0xF000u) != 0;
+        } else if (palCtrl == 3) {
+            opaque = (raw & 0xFF000000u) != 0;
+        }
+        // SoftRenderer outputs 0xAABBGGRR, so put (i + 1) in low 16 bits (R, G) -> R = low byte, G = high byte
+        // In ARGB8888 palette: bits 23:16 = R, bits 15:8 = G, bits 7:0 = B
+        const uint32_t code = i + 1;
+        copy.regs[(ta::kPalette >> 2) + i] = opaque ? (0xFF000000u | ((code & 0xFFu) << 16) | (((code >> 8) & 0xFFu) << 8)) : 0u;
+    }
+    copy.regs[ta::kFbWCtrl >> 2] = 6; // 888, no dither
+    copy.renderData = std::move(scene);
+    SoftRenderer::Picture pic;
+    SoftRenderer renderer;
+    renderer.Draw(copy, pic);
+    std::vector<int16_t> out(static_cast<size_t>(pic.width) * pic.height, -1);
+    for (size_t i = 0; i < out.size() && i < pic.pixels.size(); i++) {
+        const uint32_t px = pic.pixels[i]; // 0xAABBGGRR -> R = px & 0xFF, G = (px >> 8) & 0xFF
+        const uint32_t code = (px & 0xFFu) | (((px >> 8) & 0xFFu) << 8);
+        if (code >= 1 && code <= 1024) {
+            out[i] = static_cast<int16_t>(code - 1);
+        }
+    }
+    return out;
+}
+
 } // namespace naomicomp::video
