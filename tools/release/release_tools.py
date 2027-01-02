@@ -10,6 +10,7 @@
                                                    one hasn't is taken away; build/, work/ and anything else there is left alone
     release_tools.py start TREE NAME               runs TREE/build/jobs/NAME.sh by itself, so that it goes on when the connection ends;
                                                    if it runs already, nothing
+    release_tools.py forget TREE NAME              takes away how an earlier run of it ended; if it runs now, nothing
     release_tools.py state TREE NAME               "running SECONDS", "done CODE SECONDS", "died SECONDS" or "none", then the free GB
     release_tools.py stop TREE NAME                ends it and what it started
 """
@@ -123,6 +124,14 @@ class Job:
             time.sleep(0.1)
         print("started" if self.pid.exists() else "error: it did not start")
 
+    def forget(self):  # (an earlier release's end of this job is not this one's)
+        if self.alive():
+            print("running already")
+            return
+        for path in (self.pid, self.end):
+            path.unlink(missing_ok=True)
+        print("forgotten")
+
     def run(self):  # (Windows' Linux: begun by a scheduled task of Windows', release_steps.sh)
         if self.alive():
             return
@@ -165,7 +174,7 @@ def main():
         translations(pathlib.Path(rest[0]), rest[1:])
     elif what == "place" and len(rest) == 2:
         place(rest[0], pathlib.Path(rest[1]))
-    elif what in ("start", "run", "state", "stop") and len(rest) == 2:
+    elif what in ("start", "forget", "run", "state", "stop") and len(rest) == 2:
         getattr(Job(pathlib.Path(rest[0]).absolute(), rest[1]), what)()
     else:
         sys.exit(__doc__)

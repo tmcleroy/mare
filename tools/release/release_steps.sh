@@ -155,8 +155,17 @@ run_job() { # SYSTEM STEP; its script on stdin. Its time goes into STATE/<name>.
     cat > "$STATE/$name.sh"
     begin() {
         put "$system" "$STATE/$name.sh" "$dir/build/jobs/$name.sh" || return 1
-        if [ "$system" = windows ]; then windows_task "$name" "python3 -I $dir/build/jobs/release_tools.py run $dir $name" || return 1
-        else [[ "$(echo "$tools start '$dir' $name" | on "$system")" =~ ^(started|running) ]] || return 1; fi
+        if [ "$system" = windows ]; then
+            # (the task begins some seconds later: until then the last release's end would be read as this one's)
+            [[ "$(echo "$tools forget '$dir' $name" | on "$system")" =~ ^(forgotten|running) ]] || return 1
+            windows_task "$name" "python3 -I $dir/build/jobs/release_tools.py run $dir $name" || return 1
+            for _ in 1 2 3 4 5 6 7 8 9 10; do
+                [[ "$(echo "$tools state '$dir' $name" | on "$system")" =~ ^(running|done) ]] && break
+                sleep 3
+            done
+        else
+            [[ "$(echo "$tools start '$dir' $name" | on "$system")" =~ ^(started|running) ]] || return 1
+        fi
         touch "$STATE/$name.started"
     }
     [ -f "$STATE/$name.started" ] || { rm -f "$STATE/$name.seconds"; begin || return 1; }
