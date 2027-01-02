@@ -34,6 +34,7 @@ What a player notices, newest first.
 - **Virtua Fighter 4 Final Tuned**: a fence or a pole between the camera and the fighters turns see-through, as the game means it to.
 - **Initial D Arcade Stage**: headlights light the road in front of the car, not the car's own front.
 - **Join Discord can be hidden**: a switch in Settings > General.
+- **The King of Fighters XI**: Hidden characters can now leave out Shion and Magaki, or bring in only them. It stays at All if you had it on.
 - **Import from another app** (Settings > Backups): copies ROM locations, settings, saves, replays, scenes and your own covers from CPS-2 Recomp, SF3comp,
   Neogecomp or Spelunkomp, for the games MARE has. That app's files stay as they are, and a backup is made first.
 - **Backups**: with no backup yet, Settings says when one is made, in place of a greyed Choose button. A backup copied into the folder shows up at once.
