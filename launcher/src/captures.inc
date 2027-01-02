@@ -116,6 +116,8 @@ struct Card {
     std::filesystem::path shows, folder;
     const mare::Icon *mark = nullptr; // (over its picture: Play)
     std::function<void()> open;
+    std::function<void()> big = nullptr; // (a 3D clip: into Big Picture, or out of it)
+    bool in_big = false;
 };
 static std::string day_of(std::time_t when) {
     char text[32] = "";
@@ -123,6 +125,21 @@ static std::string day_of(std::time_t when) {
         std::strftime(text, sizeof text, "%Y-%m-%d %H:%M", local);
     }
     return text;
+}
+// The recorded clip a game's Big Picture video was made from (its folder's name; "": none), and the games whose clip is gone
+std::string big_from(size_t which) const {
+    const auto found = a->saved_.custom.find(which);
+    return found == a->saved_.custom.end() ? "" : found->second;
+}
+std::vector<size_t> lost_clips() const {
+    std::vector<size_t> lost;
+    for (const auto &known : a->saved_.custom) {
+        const auto of = [&](const App::SavedScene &one) { return one.slot == known.first && recomp::scenes::detail::Utf8(one.scene.folder.filename()) == known.second; };
+        if (a->saved_shown(known.first) && std::none_of(a->saved_.scenes.begin(), a->saved_.scenes.end(), of)) {
+            lost.push_back(known.first);
+        }
+    }
+    return lost;
 }
 std::vector<Card> cards_of(Saved tab) {
     std::vector<Card> cards;
@@ -139,9 +156,22 @@ std::vector<Card> cards_of(Saved tab) {
             } else if (one.scene.kind == recomp::scenes::Saved::Stage) {
                 what = one.scene.stage.empty() ? std::string(Tr("Whole stage")) : TrFormat("Whole stage: {}", {one.scene.stage});
             }
+            const bool clip = one.scene.kind == recomp::scenes::Saved::Clip, in_big = clip && big_from(one.slot) == recomp::scenes::detail::Utf8(one.scene.folder.filename());
+            if (clip && a->clip_making_.valid() && a->clip_scene_ == one.scene.folder) {
+                what = Tr("Making video…");
+            }
             const bool opening = a->scene_opened_ == one.scene.folder;
             cards.push_back({one.slot, a->slots_[one.slot]->name, opening ? std::string(Tr("Opening…")) : what + ", " + day_of(one.scene.when), one.scene.picture, one.scene.folder,
                              one.scene.kind == recomp::scenes::Saved::Clip ? &mare::kPlay : nullptr, [this, scene = one.scene] { a->open_scene(scene); }});
+            if (clip) {
+                cards.back().in_big = in_big;
+                cards.back().big = [this, one, in_big] { in_big ? a->remove_clip(one.slot) : a->use_clip(one); };
+            }
+        }
+        for (const size_t which : lost_clips()) { // (still played in Big Picture: here to be taken out)
+            cards.push_back({which, a->slots_[which]->name, Tr("Your Big Picture video (its clip was deleted)"), {}, a->slots_[which]->folder, &mare::kTv, [] {}});
+            cards.back().in_big = true;
+            cards.back().big = [this, which = which] { a->remove_clip(which); };
         }
         return cards;
     }
@@ -162,7 +192,7 @@ size_t captures_in(Saved tab) const {
     const auto ours = [this](const auto &one) { return a->saved_shown(one.slot); };
     switch (tab) {
     case Saved::Recordings: return static_cast<size_t>(std::count_if(a->saved_.replays.begin(), a->saved_.replays.end(), ours));
-    case Saved::Scenes: return static_cast<size_t>(std::count_if(a->saved_.scenes.begin(), a->saved_.scenes.end(), ours));
+    case Saved::Scenes: return static_cast<size_t>(std::count_if(a->saved_.scenes.begin(), a->saved_.scenes.end(), ours)) + lost_clips().size();
     default:
         return static_cast<size_t>(std::count_if(captures.begin(), captures.end(), [&](const Capture &one) { return ours(one) && (one.made.kind == mare::captures::Made::Video) == (tab == Saved::Videos); }));
     }
@@ -196,20 +226,27 @@ void capture_cards(const std::vector<Card> &cards) {
                 icon(d, *one.mark, middle + ImVec2(px(1), 0), px(22), IM_COL32_WHITE);
             }
 #ifdef __ANDROID__
-            const float room = card - px(28);
+            const float room = card - px(one.big ? 28 + 44 : 28);
 #else
-            const float room = card - px(28 + 44);
+            const float room = card - px(one.big ? 28 + 88 : 28 + 44);
 #endif
             text(d, Face::Medium, 14.5f, where + ImVec2(px(14), tall + px(12)), c.ink, fitted(Face::Medium, 14.5f, one.name, room));
             text(d, Face::Regular, 13, where + ImVec2(px(14), tall + px(35)), c.dim, fitted(Face::Regular, 13, one.detail, room));
         }
 #ifdef __ANDROID__ // (no file manager to show it in)
         const bool folder = false;
+        const float big_at = 48;
 #else
+        const float big_at = 92;
         const bool folder = icon_button("##folder", mare::kFolder, where + ImVec2(card - px(48), tall + px(14)), Tr("Show in its folder"), false, 38).pressed;
 #endif
+        const bool big_now = one.big && icon_button("##big", mare::kTv, where + ImVec2(card - px(big_at), tall + px(14)), one.in_big ? Tr("Remove from Big Picture") : Tr("Use in Big Picture"), one.in_big, 38).pressed;
         ImGui::PopID();
-        if (folder) {
+        if (big_now) {
+            if (!a->clip_making_.valid()) {
+                one.big();
+            }
+        } else if (folder) {
             open_capture(one.folder);
         } else if (h.pressed) {
             one.open();

@@ -4,6 +4,8 @@ What a player notices, newest first.
 
 ## Unreleased
 
+- **Your own clip in Big Picture**: on Captures, under 3D scenes, press the screen button on a clip and Big Picture plays it for that game.
+  Press it again to go back.
 - **Guardian Force** (1998), Success's tank shooter for two on Sega's ST-V board: with practice tools (the practice stage and each of its seven stages,
   out of harm, tanks, bombs and full power), hit boxes, a custom soundtrack and online play. Its set is `grdforce`.
 - **Cotton 2 and Cotton Boomerang: hit boxes of big enemies** are drawn in their real shape, not as a circle at each corner. Cotton 2's hit boxes also

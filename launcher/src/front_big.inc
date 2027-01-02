@@ -1157,20 +1157,32 @@ void flow_covers(ImVec2 at, ImVec2 box, float u, float dt, size_t index) {
 }
 
 // The chosen game's own attract show over its cover, once it has been the chosen one a moment (App::big_picture_live: its
-// program, unseen)
+// program, unseen), or the clip of it the player chose on the Captures page (App::big_picture_clip), which needs no program
 void flow_live(ImVec2 at, ImVec2 box, float u, size_t index) {
     App::BigPictureState &big_now = a->big_picture_;
     const size_t which = version(pick);
-    const bool can = zone != Zone::Search && usable(which) && std::abs(flow_at - static_cast<float>(index)) < .02f && !flow_dragged;
+    const bool can = zone != Zone::Search && std::abs(flow_at - static_cast<float>(index)) < .02f && !flow_dragged;
     if (!can) {
         a->stop_live_picture();
         live_shown = 0;
         return;
     }
-    a->big_picture_live(which);
-    if (big_now.preview_for != which || !big_now.preview.any() || !big_now.live) {
-        live_shown = 0;
-        return;
+    int clip_w = 0, clip_h = 0;
+    SDL_Texture *shows = a->big_picture_clip(which, clip_w, clip_h);
+    if (shows) {
+        a->stop_live_picture();
+    } else {
+        if (!usable(which)) {
+            a->stop_live_picture();
+            live_shown = 0;
+            return;
+        }
+        a->big_picture_live(which);
+        if (big_now.preview_for != which || !big_now.preview.any() || !big_now.live) {
+            live_shown = 0;
+            return;
+        }
+        shows = big_now.live;
     }
     ui::request_frames(2); // (drawn as its frames come)
     live_shown = still ? 1 : std::min(1.0f, live_shown + ImGui::GetIO().DeltaTime * 3);
@@ -1178,7 +1190,7 @@ void flow_live(ImVec2 at, ImVec2 box, float u, size_t index) {
     const ImVec2 from = at + ImVec2((box.x - wide) / 2, (box.y - high) / 2), to = from + ImVec2(wide, high);
     const int alpha = static_cast<int>(255 * live_shown);
     d->AddRectFilled(from, to, IM_COL32(0, 0, 0, alpha), round);
-    d->AddImageRounded(ref(big_now.live), from, to, ImVec2(0, 0), ImVec2(1, 1), IM_COL32(255, 255, 255, alpha), round);
+    d->AddImageRounded(ref(shows), from, to, ImVec2(0, 0), ImVec2(1, 1), IM_COL32(255, 255, 255, alpha), round);
     d->AddRect(from, to, ui::fade(c.hot, live_shown * (zone == Zone::Covers ? 1 : .3f)), round, 6 * u);
 }
 
