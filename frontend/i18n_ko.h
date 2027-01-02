@@ -1888,6 +1888,8 @@ inline constexpr recomp::i18n::Entry kKorean[] = {
     {"ZN family", "ZN 계열"},
     {"Online play", "온라인 플레이"},
     {"Save states", "상태 저장"},
+    {"Console features", "가정용 기능"},
+    {"Translation", "번역"},
     {"Rollback", "롤백"},
     {"Host a match and share the code, or join with a friend's code. Uses the host's settings.", "대전을 열어 코드를 공유하거나 친구의 코드로 참가하세요. 호스트의 설정을 따릅니다."},
     {"Draws the picture through a RetroArch shader: a CRT look, scanlines, or smoothed pixel edges. Your own: a .slangp preset from the shaders folder. It takes the place of Scaling.", "RetroArch 셰이더로 화면을 그립니다(CRT 느낌, 스캔라인, 부드러운 픽셀). 직접 넣으려면 shaders 폴더에 .slangp 파일을 두세요. 크기 조절을 대신합니다."},
