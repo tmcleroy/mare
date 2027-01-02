@@ -69,7 +69,7 @@ check-game: check-native
 	boards/zn/checks/rollback.sh $(BUILD) $(GAME) $(GAME_ROMS)
 	boards/zn/checks/title.sh $(BUILD) $(GAME) $(GAME_ROMS)
 	@# (a play kept, then watched: the game's own program, so not with a board's that isn't the ZN's)
-	@if ! grep -qE '^board = (stv|model2|kaneko)' games/$(GAME)/game.cfg; then cmake --build $(BUILD) $(if $(JOBS),-j$(JOBS)) --target $(GAME) > /dev/null && python3 boards/zn/checks/replays.py $(BUILD) $(GAME) $(GAME_ROMS) 6000 plain; fi
+	@if ! grep -qE '^board = (stv|model2)' games/$(GAME)/game.cfg; then cmake --build $(BUILD) $(if $(JOBS),-j$(JOBS)) --target $(GAME) > /dev/null && python3 boards/zn/checks/replays.py $(BUILD) $(GAME) $(GAME_ROMS) 6000 plain; fi
 	$(if $(filter $(GAME),$(MODEL2)),boards/model2/checks/shown.sh $(BUILD) $(GAME) $(GAME_ROMS))
 	@grep -q '^players = 1$$' games/$(GAME)/game.cfg || boards/zn/checks/online.sh $(BUILD) $(GAME) $(GAME_ROMS)
 	@if grep -q fight:: games/$(GAME)/src/features.cpp; then $(MAKE) check-dummy GAME=$(GAME); fi
