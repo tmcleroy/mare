@@ -36,7 +36,7 @@ namespace {
 
     template <typename Do>
     void EachPlayer(const Board &b, Do what) {
-        stv::SuccessHits(b, kHits).EachOwner(kPlayers, [&](uint32_t player) {
+        stv::SuccessHits(b, kHits, kCamera).EachOwner(kPlayers, [&](uint32_t player) {
             if (Get(b, player + kNumber, 1) < 2 && Get(b, player + kFlying, 1) < kCharacters) {
                 what(player);
             }
@@ -93,18 +93,12 @@ namespace {
     }
 
     void HitBoxes(const Board &b, std::vector<HitBox> &out) {
-        const stv::SuccessHits hits(b, kHits);
+        const stv::SuccessHits hits(b, kHits, kCamera);
         hits.Add(kEnemies, HitBox::Body, out);
         hits.Add(kMagic, HitBox::Shot, out);
         hits.Add(kShots, HitBox::Shot, out);
         hits.Add(kBullets, HitBox::Bullet, out);
         hits.Add(kPlayers, HitBox::Ship, out);
-        const float right = static_cast<float>(static_cast<int32_t>(Get(b, kCamera, 4))) / 65536;
-        const float down = static_cast<float>(static_cast<int32_t>(Get(b, kCamera + 4, 4))) / 65536;
-        for (HitBox &box : out) {
-            box.x0 += right, box.x1 += right;
-            box.y0 += down, box.y1 += down;
-        }
     }
 
     // The custom soundtrack's songs: each is its sound driver's bank 0, song 0, as in Cotton 2, so a tune is told by its data

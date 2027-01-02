@@ -28,6 +28,7 @@
 {"ggisuka", {false, "console", false}, {false, "console", false}, {false, "console", false}},
 {"ggxx", {false, "console", false}, {false, "console", false}, {false, "console", false}},
 {"ggxxac", {false, "console", false}, {false, "console", false}, {false, "console", false}},
+{"grdforce", {false, "", true}, {false, "fpga", false}, {false, "", true}},
 {"groovef", {true, "fpga", false}, {true, "fpga", false}, {false, "", true}},
 {"hotd2", {false, "console", false}, {false, "console", false}, {false, "console", false}},
 {"ikaruga", {false, "console", false}, {false, "console", false}, {false, "console", false}},

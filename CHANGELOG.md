@@ -4,12 +4,16 @@ What a player notices, newest first.
 
 ## Unreleased
 
+- **Guardian Force** (1998), Success's tank shooter for two on Sega's ST-V board: with practice tools (the practice stage and each of its seven stages,
+  out of harm, tanks, bombs and full power), hit boxes, a custom soundtrack and online play. Its set is `grdforce`.
+- **Cotton 2 and Cotton Boomerang: hit boxes of big enemies** are drawn in their real shape, not as a circle at each corner. Cotton 2's hit boxes also
+  follow the picture when it moves up and down: they were up to 17 pixels off.
 - **Puyo Puyo Sun** (1996), Compile's puzzle game for two on Sega's ST-V board: start at any stage of its three courses, choose the next pair, no nuisance
-  Puyo, and online play, now in the 73 games for two players. Its set is `puyosun`.
+  Puyo, and online play, now in the 74 games for two players. Its set is `puyosun`.
 - **Cotton Boomerang** (1998), Success's shooter for two on Sega's ST-V board: with practice tools (each of its seven stages, out of harm, characters,
   crystals and full power), hit boxes, a custom soundtrack and online play. Its set is `cottonbm`.
 - **Soukyugurentai** (Terra Diver, 1996), Raizing's shooter for two on Sega's ST-V board: with practice tools (each of its six stages, out of harm, ships,
-  bombs and full power), hit boxes, a custom soundtrack and online play, now in the 73 games for two players. Its set is `sokyugrt`.
+  bombs and full power), hit boxes, a custom soundtrack and online play, now in the 74 games for two players. Its set is `sokyugrt`.
 - **Games is the launcher's one page of games**: Home, My Games and Catalog are now one. What you played last is at the top, and "more available" shows
   the games you haven't installed. Search looks through all of them.
 - **Groups**: Favorites, Recently played, and your collections and saved views in one place. Any of them can be pinned to the left menu. What you had is kept.
@@ -20,7 +24,7 @@ What a player notices, newest first.
 - **Tags**: press a heading of By genre, By series and the others to see only those games, then Save as a group. In a game's details the players and the
   extras (Online play, Training mode...) can be pressed too, as the genre and developer could.
 - **Clearer cards**: a game that isn't installed is faded and has an Install program button; one without its ROM set is dimmed.
-- **Side art in every game**: Settings > Pictures > Make side art now makes a title picture for all 77 games, up from 30.
+- **Side art in every game**: Settings > Pictures > Make side art now makes a title picture for all 79 games, up from 30.
 - **Side art** no longer depends on what you have saved: a game already played could get a picture of another scene.
 - **Rotate screen** in the in-game menu (Display): turn a vertical game right or left while you play, its menu with it. It was
   Vertical games, in the launcher alone.

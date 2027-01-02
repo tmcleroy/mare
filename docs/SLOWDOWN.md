@@ -64,7 +64,7 @@ runs of 29 seconds each; both runs agreed within 0.1 ms in the median and 0.2 in
 
 Both settings keep 60 frames a second there. Not timed: a weaker machine (the Steam Deck).
 
-Soukyugurentai and Cotton Boomerang have had less: each stage begun and played with Off, no steps counted and nothing timed. Puyo Puyo Sun too:
+Soukyugurentai, Cotton Boomerang and Guardian Force have had less: each stage begun and played with Off, no steps counted and nothing timed. Puyo Puyo Sun too:
 played for 9,000 frames with Off, and its save states checked.
 
 Checked in the other five (`off_check`: a play twice, run-ahead 1 and 2 with Rewind on and off, saves and recordings made with either setting
