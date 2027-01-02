@@ -26,7 +26,7 @@ https://github.com/user-attachments/assets/75391af7-2e33-4e59-88df-8c1f702f409a
 - **Widescreen** in 25 NAOMI and Atomiswave games.
 - **CRT shaders**.
 - **Arcade monitor and CRT TV output**, with a 240p launcher made for it.
-- **Custom soundtracks** in 11 games.
+- **Custom soundtracks** in 14 games.
 - **Input lag options**, off by default.
 - **Big Picture mode** for playing with a gamepad.
 

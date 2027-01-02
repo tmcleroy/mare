@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 Tommy McLeroy. Part of MARE.
-// The board's YM2203 (three FM voices, three square waves) at 3 MHz, with its timers and its interrupt: ymfm's (Aaron Giles,
-// BSD-3-Clause), with its times as boards/zn/taito_fx1a.cpp's YM2610B has them.
+// The board's YM2203 (three FM voices, three square waves) at 3 MHz, with its timers and its interrupt: ymfm's (Aaron Giles),
+// with its times as boards/zn/taito_fx1a.cpp's YM2610B has them.
 #pragma once
 
 #include <cstdint>
