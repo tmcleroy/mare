@@ -4,6 +4,8 @@ What a player notices, newest first.
 
 ## Unreleased
 
+- **Heavy Unit** (1988), Kaneko and Taito's shooter, on a board new to MARE: with practice tools (any scene from 1-2 to 5-5, out of harm, endless ships, full
+  power), hit boxes and a custom soundtrack. Two players take turns, so there is no online play. Its set is `hvyunit`.
 - **Puyo Puyo Sun** (1996), Compile's puzzle game for two on Sega's ST-V board: start at any stage of its three courses, choose the next pair, no nuisance
   Puyo, and online play, now in the 73 games for two players. Its set is `puyosun`.
 - **Cotton Boomerang** (1998), Success's shooter for two on Sega's ST-V board: with practice tools (each of its seven stages, out of harm, characters,

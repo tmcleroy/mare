@@ -15,7 +15,8 @@ build/sfex2p --roms ../zn-roms/sfex2p.zip
 ```
 
 Exploring takes a long time, once for each game. A game built without it runs in an interpreter, slowly.
-[RECOMPILER.md](RECOMPILER.md) says how it works. Virtua Fighter 2 is the same with `MODEL2_ROMS=`: [MODEL2.md](MODEL2.md).
+[RECOMPILER.md](RECOMPILER.md) says how it works. Virtua Fighter 2 is the same with `MODEL2_ROMS=`: [MODEL2.md](MODEL2.md);
+Heavy Unit with `KANEKO_ROMS=`: [KANEKO.md](KANEKO.md).
 
 ## A NAOMI or Atomiswave game
 

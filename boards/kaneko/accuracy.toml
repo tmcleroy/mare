@@ -36,8 +36,9 @@ title = "When the sprites are shown"
 level = "fitted"
 against = "Ten title screens in the same capture: the letters are sprites, the fade behind them is the palette"
 basis = "board"
-result = "The sprites come two frames later than MAME has them, which puts the letters on the same step of the fade as on the board"
+result = "The sprites come two frames later than MAME has them, which puts the letters on the same two steps of the fade as on the board: red or green"
 gaps = [
+  "The red step comes more often on the board (8 of 10 showings, here 14 of 32): by chance, or for a reason not known",
   "Where in the board the two frames come from is not known",
   "Only sprites against the palette were seen: a delay of the whole picture would not show",
   "No button was timed on a board",

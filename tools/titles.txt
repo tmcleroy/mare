@@ -27,6 +27,7 @@ ggxx 4200
 ggxxac 5600
 groovef 3410
 hotd2 4100
+hvyunit 400
 ikaruga 900 440:8:8000
 initdexp 3120
 kofnw 5330

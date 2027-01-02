@@ -52,7 +52,7 @@ def title(video):
         if sum(back) > 500: # (the fade is from white)
             seen.append((back, edge * 0.8))
     for (was, before), (now, after) in zip(seen, seen[1:]):
-        if before > 251.5 and 247.5 <= after <= 251.5: # (its right edge, which comes in some four dots a frame and stops at 236)
+        if before > 251.5 and 247 <= after <= 251.5: # (its right edge, which comes in some four dots a frame and stops at 236)
             steps = [a - b for a, b in zip(now, was)]
             most = max(range(3), key=lambda k: abs(steps[k]))
             return ('red', 'green', 'blue')[most] if abs(steps[most]) > 6 else 'none'

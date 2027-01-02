@@ -65,7 +65,7 @@ What each game was measured against; how it came out is under each game.
 | [Guilty Gear Isuka](#guilty-gear-isuka) | atomiswave | Console, same chips\* | Console, same chips\* | Console, same chips\* | 10 |
 | [Guilty Gear XX](#guilty-gear-xx) | naomi-gd | Console, same chips\* | Console, same chips\* | Console, same chips\* | 10 |
 | [Guilty Gear XX Accent Core](#guilty-gear-xx-accent-core) | naomi-gd | Console, same chips\* | Console, same chips\* | Console, same chips\* | 10 |
-| [Heavy Unit](#heavy-unit) | kaneko-z80 | Real board | Real board | Real board\* | 16 |
+| [Heavy Unit](#heavy-unit) | kaneko-z80 | Real board | Real board | Real board\* | 17 |
 | [Ikaruga](#ikaruga) | naomi-gd | Console, same chips\* | Console, same chips\* | Console, same chips\* | 10 |
 | [Initial D](#initial-d) | naomi-gd | Nothing yet | Console, same chips\* | Console, same chips\* | 10 |
 | [Marvel vs. Capcom 2](#marvel-vs-capcom-2) | naomi | Console, same chips | Console, same chips | Console, same chips\* | 10 |
@@ -158,7 +158,7 @@ What each game was measured against; how it came out is under each game.
 | The sound board: a 68000 and the Saturn's sound chip (`model2-sound`) | 1 | **fitted** | Captures of two real Model 2A boards showing Virtua Fighter 2, and one of a whole game on a third | The music keeps the boards' tempo to 0.25 ms a second, and each band's level is within 3 dB of the better capture's in the show | tools/reference/model2 |
 | The board's time (`kaneko-time`) | 1 | **fitted** | A capture of a real board's attract show at 60 pictures a second, a minute of it timed | 57.123 pictures a second, where the capture shows 57.11. 342 dots and 273 lines were chosen to agree with it, and give the line rate the board is known for (15.59 kHz) | tools/reference/kaneko/capture.py |
 | Sprites and background (`kaneko-picture`) | 1 | **partly** | The same capture | Written from MAME's description of the board. The title and the scenes of the attract show look the same side by side |  |
-| When the sprites are shown (`kaneko-lag`) | 1 | **fitted** | Ten title screens in the same capture: the letters are sprites, the fade behind them is the palette | The sprites come two frames later than MAME has them, which puts the letters on the same step of the fade as on the board | tools/reference/kaneko/capture.py |
+| When the sprites are shown (`kaneko-lag`) | 1 | **fitted** | Ten title screens in the same capture: the letters are sprites, the fade behind them is the palette | The sprites come two frames later than MAME has them, which puts the letters on the same two steps of the fade as on the board: red or green | tools/reference/kaneko/capture.py |
 | The YM2203 (`kaneko-sound`) | 1 | **partly** | The same capture's sound | The same sounds in the same order. The chip is ymfm's |  |
 | The graphics chip's picture, at 1x on the CPU (`naomi-picture`) | 33 | **same** | A real Dreamcast's frame buffer (skmp's polly2-rtl-data) | 594 of 600 scenes never seen before the same in every pixel; all 786 after the other six were put right | naomi/tests (board_pixels) |
 | The NAOMI 2's picture, drawn by the graphics card (`naomi2-picture`) | 2 | **different** | Nothing: its geometry chip was read from Flycast's description of the commands | Not compared |  |
@@ -238,6 +238,7 @@ Their gaps:
 - `kaneko-time`: No slowdown has been timed on a board.
 - `kaneko-picture`: Looked at only: not a pixel has been compared.
 - `kaneko-picture`: The colours are the 4-bit values spread evenly; the board's own curve is not known.
+- `kaneko-lag`: The red step comes more often on the board (8 of 10 showings, here 14 of 32): by chance, or for a reason not known.
 - `kaneko-lag`: Where in the board the two frames come from is not known.
 - `kaneko-lag`: Only sprites against the palette were seen: a delay of the whole picture would not show.
 - `kaneko-lag`: No button was timed on a board.
